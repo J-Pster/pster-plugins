@@ -35,11 +35,18 @@ export const CHECKS = {
   'no-filler': {
     question: 'No sentence or phrase can be deleted without the reader losing information (warm-up sentences, restating the title, "I myself", closing summaries fail).',
   },
+  context: {
+    question: 'A developer who does not know this subject can follow the argument: each term central to it is explained once and briefly (João puts the explanation in parentheses), terms that are not central and what every developer knows (git, API, deploy) are not explained, and no explanation the argument depends on was cut.',
+  },
   voice: {
     question: 'It reads like a developer talking in first person (I, my startup, I\'ve seen), conversational register, not ad copy, not corporate, not a motivational post.',
   },
   fidelity: {
-    question: 'Every number, name, product and factual claim also appears in the source post. Anything not supported by the source fails.',
+    question: 'Every number, name, product and factual claim also appears in the source post. Anything not supported by the source fails. A short explanation of a term or of something local is not a new claim.',
+    only: 'source',
+  },
+  localization: {
+    question: 'When the source post is in another language, what is specific to Brazil (R$, Pix, TabNews, a Brazilian company or law) is kept and, when the reader needs it, explained in a few words, instead of being swapped for a foreign equivalent or dropped.',
     only: 'source',
   },
 } as const satisfies Record<string, Check>;
@@ -132,13 +139,18 @@ export const CATALOG: readonly CatalogRule[] = [
     id: 'fewer-periods',
     category: 'Punctuation and rhythm',
     authorRule: 4,
-    rule: 'Fewer periods, more commas: join short sentences, in the description and in the text. Portuguese chains clauses with commas, so a period every few words reads as translated.',
+    rule: 'Fewer periods, more commas: join short sentences, in the description and in the text. Portuguese chains clauses with commas, so a period every few words reads as translated. Join them by the real relation (porque, quando, se, então, que, mas, só que), not by a chain of "e".',
     langs: ['pt'],
-    tests: [manual(`${MEASURE_VOICE}, more periods than commas is a warning`)],
+    tests: [manual(`${MEASURE_VOICE}, more periods than commas, or more "e" than subordinators, is a warning`)],
     cases: [
       {
         bad: 'Criei um workflow com 20 comandos. Hoje o Claude Code faz quase tudo sozinho. O que mudou no harness e o que eu ainda uso por fora.',
-        good: 'Criei um workflow com 20 comandos e 45 agentes e hoje o Claude Code faz quase tudo sozinho, então fui ver o que mudou no harness e o que eu ainda uso por fora',
+        good: 'Criei um workflow com 20 comandos, só que hoje o Claude Code faz quase tudo sozinho, então fui ver o que mudou no harness e o que eu ainda uso por fora',
+        where: 'post',
+      },
+      {
+        bad: 'O teste falhou e o build quebrou e a gente teve que investigar e no fim era o fuso.',
+        good: 'O build quebrou porque um teste, que só falhava com o fuso em UTC, rodou no CI.',
         where: 'post',
       },
     ],
@@ -187,10 +199,11 @@ export const CATALOG: readonly CatalogRule[] = [
     id: 'explainer-tail',
     category: 'Sentences',
     rule: 'No trailing gerund (", garantindo", ", ensuring") and no explaining clause at the end (", o que mostra", ", which shows"). The consequence gets its own sentence.',
-    tests: [lint('gerund-tail', 'tail-explainer')],
+    tests: [lint('gerund-tail', 'tail-explainer', 'tail-en')],
     cases: [
       { bad: 'O contexto enche rápido, o que explica por que o agente esquece as regras.', good: 'O contexto enche rápido e no meio da tarefa o agente esquece as regras, eu vi isso ontem.', where: 'post' },
       { bad: 'Migrei o pipeline para o harness, reduzindo o tempo de build.', good: 'Migrei o pipeline pro harness e o build caiu de 8 pra 3 minutos.', where: 'post' },
+      { bad: 'I moved the pipeline to the harness, making the build faster.', good: 'I moved the pipeline to the harness and the build went from 8 to 3 minutes.', where: 'post', lang: 'en' },
     ],
     research: ['Gerund tail (", garantindo", ", permitindo", ", tornando")', 'Explainer clause at the end (", o que explica por que", ", e é por isso que")'],
   },
@@ -220,9 +233,13 @@ export const CATALOG: readonly CatalogRule[] = [
   {
     id: 'label-as-subject',
     category: 'Sentences',
-    rule: 'No label as the subject ("O segredo é", "A verdade é que", "The secret is"). State the thing.',
-    tests: [lint('label-subject')],
-    cases: [{ bad: 'O pulo do gato é deixar o agente planejar antes de codar.', good: 'Eu peço o plano antes do código, e só isso já cortou metade das idas e voltas.', where: 'post' }],
+    rule: 'No label as the subject ("O segredo é", "A verdade é que", "The secret is") and no hinge phrase that sets up the point ("O primeiro passo é", "A boa notícia é que", "The key is"). State the thing.',
+    tests: [lint('label-subject', 'hinge-pt', 'hinge-en')],
+    cases: [
+      { bad: 'O pulo do gato é deixar o agente planejar antes de codar.', good: 'Eu peço o plano antes do código, e só isso já cortou metade das idas e voltas.', where: 'post' },
+      { bad: 'A boa notícia é que o cache resolveu, e o primeiro passo é medir.', good: 'Configurei o cache e medi antes e depois, a rota caiu de 800 ms pra 90 ms.', where: 'post' },
+      { bad: 'The key is to measure before you cache.', good: 'I measured before caching, and the route went from 800 ms to 90 ms.', where: 'post', lang: 'en' },
+    ],
     research: ['Label as subject ("O pulo do gato é", "A verdade é que", "O segredo é")'],
   },
   {
@@ -308,10 +325,11 @@ export const CATALOG: readonly CatalogRule[] = [
     id: 'inflated-vocabulary',
     category: 'Vocabulary',
     rule: 'A plain verb instead of an inflated one (usar, not utilizar; use, not leverage), and no corporate calque.',
-    tests: [lint('vocab-inflated', 'vocab-en')],
+    tests: [lint('vocab-inflated', 'vocab-en', 'copula-en')],
     cases: [
       { bad: 'Para realizar a migração, utilizei uma ferramenta que disponibiliza diversas funcionalidades.', good: 'Pra fazer a migração eu usei uma ferramenta que já tem hook nativo.', where: 'post' },
       { bad: 'I leverage a robust stack.', good: 'I use Postgres.', where: 'post', lang: 'en' },
+      { bad: 'Astro serves as the foundation of the site.', good: 'The site is built on Astro.', where: 'post', lang: 'en' },
     ],
     research: [
       'Long, Latinate words (utilizar, realizar, possuir, efetuar, disponibilizar, viabilizar, potencializar)',
@@ -325,6 +343,15 @@ export const CATALOG: readonly CatalogRule[] = [
     tests: [lint('vocab-neighborhood')],
     cases: [{ bad: 'No cenário atual, o ecossistema de IA muda rápido.', good: 'O Claude Code mudou três vezes desde março.', where: 'post' }],
     research: ['Measured words of generated PT (cenário, fundamental, essencial, crucial, especialmente, não apenas)', 'Empty nouns (algo, coisa, nada, tudo)'],
+  },
+  {
+    id: 'gerundism-and-calques',
+    category: 'Vocabulary',
+    rule: 'No gerundism ("vou estar migrando") and no calque from corporate English ("endereçar o problema"). Use the plain verb.',
+    langs: ['pt'],
+    tests: [lint('gerundism')],
+    cases: [{ bad: 'Semana que vem eu vou estar migrando o resto e endereçando esse problema.', good: 'Semana que vem eu migro o resto e resolvo esse problema.', where: 'post' }],
+    research: [],
   },
   {
     id: 'evaluative-adjective',
@@ -478,9 +505,12 @@ export const CATALOG: readonly CatalogRule[] = [
   {
     id: 'no-template',
     category: 'Structure',
-    rule: 'No template block (TL;DR, Key takeaways, FAQ, myth vs fact, before and after). Labels come from the subject.',
-    tests: [lint('template-columns')],
-    cases: [{ bad: 'Mito / Fato', good: 'A IA gera / Você decide', where: 'columns' }],
+    rule: 'No template block (TL;DR, Key takeaways, FAQ, myth vs fact, before and after, a "Conclusão" section). Labels and headings come from the subject.',
+    tests: [lint('template-columns', 'template-heading')],
+    cases: [
+      { bad: 'Mito / Fato', good: 'A IA gera / Você decide', where: 'columns' },
+      { bad: '## Conclusão', good: '## O que eu ainda não cacheio', where: 'post' },
+    ],
     research: ['Template blocks (TL;DR, Principais aprendizados, FAQ, mito contra fato, antes e depois, o que vem por aí)'],
   },
   {
@@ -559,6 +589,39 @@ export const CATALOG: readonly CatalogRule[] = [
     ],
   },
   {
+    id: 'calibrated-context',
+    category: 'Structure',
+    rule: 'Write for one reader, a developer who does not know this subject. Explain once, briefly and in parentheses, only the terms central to the argument, never what every developer knows, and keep that context when cutting.',
+    tests: [judge('context')],
+    cases: [
+      {
+        bad: 'Eu liguei o RLS e o vazamento parou.',
+        good: 'Eu liguei o RLS (a regra do Postgres que filtra quais linhas cada usuário enxerga) e o vazamento parou.',
+        where: 'post',
+      },
+      {
+        bad: 'Eu fiz o deploy (que é quando você publica o código no servidor) com o Git (um sistema de controle de versão).',
+        good: 'Eu fiz o deploy direto do main.',
+        where: 'post',
+      },
+    ],
+    research: [],
+  },
+  {
+    id: 'number-provenance',
+    category: 'Structure',
+    rule: 'Every number says how it was measured or where it comes from, and what it does not cover, and stays as measured instead of rounded into a nicer one.',
+    tests: [judge('technical-precision')],
+    cases: [
+      {
+        bad: 'O cache deixou a API 10x mais rápida.',
+        good: 'Com o cache, o p95 da rota /courses caiu de 820 ms pra 95 ms no meu teste local, com 50 requisições.',
+        where: 'post',
+      },
+    ],
+    research: [],
+  },
+  {
     id: 'fidelity',
     category: 'Structure',
     rule: 'When republishing, every number, name and promise in the text is in the original post.',
@@ -627,7 +690,7 @@ export const CATALOG: readonly CatalogRule[] = [
   {
     id: 'conversational-voice',
     category: 'Voice',
-    rule: 'Sound like a developer talking: oral markers, asides, self-correction, a question left open, complaining and laughing at yourself, a little looseness.',
+    rule: 'Sound like a developer talking: asides, self-correction, a question left open, complaining and laughing at yourself (humor in small doses), a little looseness. Oral markers ("né", "tipo", "na real") only where João uses them, never sprinkled as decoration.',
     tests: [judge('voice')],
     cases: [
       {
@@ -635,6 +698,7 @@ export const CATALOG: readonly CatalogRule[] = [
         good: 'Confesso que fiquei meio puto, passei um fim de semana montando 45 agentes pra descobrir que o Claude já fazia aquilo.',
         where: 'post',
       },
+      { bad: 'Tipo, o build ficou, né, bem mais rápido, tipo, muito.', good: 'O build caiu de 4 pra 1 minuto, e eu achei que tinha quebrado alguma coisa.', where: 'post' },
       { bad: 'Hired devs push AI code without reviewing it.', good: "I've seen hired devs push buggy AI code at more than one company.", where: 'body', lang: 'en' },
     ],
     research: [
@@ -673,6 +737,22 @@ export const CATALOG: readonly CatalogRule[] = [
       },
     ],
     research: ['Numbers, dates and currency without localization'],
+  },
+  {
+    id: 'keep-local-specifics',
+    category: 'Translation',
+    rule: 'The EN and ES versions keep what is Brazilian (R$, Pix, TabNews, the Brazilian company) and explain it in a few words when needed, instead of swapping it for a US equivalent.',
+    langs: ['en', 'es'],
+    tests: [judge('localization')],
+    cases: [
+      {
+        bad: 'I paid with Venmo and posted it on Hacker News.',
+        good: 'I paid with Pix (the instant payment system everyone uses in Brazil) and posted it on TabNews.',
+        where: 'post',
+        lang: 'en',
+      },
+    ],
+    research: [],
   },
   {
     id: 'natural-spanish',

@@ -195,6 +195,30 @@ export const RULES: readonly Rule[] = [
     message: 'Trailing explanatory clause.',
     fix: 'State the consequence in its own sentence, with a subject.',
   }),
+  pattern({
+    id: 'tail-en',
+    severity: 'warning',
+    langs: ['en'],
+    re: /, (?:making|ensuring|underscoring|emphasizing|reflecting|showcasing|demonstrating|which (?:means|shows|explains|is why))(?![\p{L}])/giu,
+    message: 'Trailing participle or explainer clause (", making it...", ", which means...").',
+    fix: 'State the consequence in its own sentence, with a subject.',
+  }),
+  pattern({
+    id: 'copula-en',
+    severity: 'warning',
+    langs: ['en'],
+    re: words('serves as', 'stands as', 'boasts', 'marks a (?:shift|turning point|milestone)'),
+    message: 'Inflated stand-in for "is" or "has".',
+    fix: 'Use "is" or "has", or say what the thing does.',
+  }),
+  pattern({
+    id: 'gerundism',
+    severity: 'warning',
+    langs: ['pt'],
+    re: /(?<![\p{L}])(?:vou|vai|vamos|vão|ia|iam|estarei|estaremos) estar \p{L}+ndo(?![\p{L}])|(?<![\p{L}])endereç\p{L}* (?:o|a|os|as|esse|essa|esses|essas|um|uma|este|esta) (?:problema|questão|ponto|issue|bug)s?(?![\p{L}])/giu,
+    message: 'Gerundism ("vou estar migrando") or calque ("endereçar o problema").',
+    fix: 'Use the plain verb: "vou migrar", "resolver o problema".',
+  }),
 
   // ---------- structure ----------
   pattern({
@@ -211,6 +235,22 @@ export const RULES: readonly Rule[] = [
     re: words('o pulo do gato é', 'o segredo é', 'a verdade é que', 'a real é que', 'the secret is', 'the truth is', 'the bottom line is'),
     message: 'Label as subject ("o segredo é").',
     fix: 'State the thing without the label.',
+  }),
+  pattern({
+    id: 'hinge-pt',
+    severity: 'warning',
+    langs: ['pt'],
+    re: words('o primeiro passo é', 'a chave é que', 'a boa notícia é que', 'a má notícia é que', 'o que ninguém (?:te )?(?:conta|fala|diz)', 'você já parou (?:pra|para) pensar'),
+    message: 'Hinge phrase that sets up the point instead of making it.',
+    fix: 'Cut the hinge and state the point.',
+  }),
+  pattern({
+    id: 'hinge-en',
+    severity: 'warning',
+    langs: ['en'],
+    re: words('the key is (?:to|that)', 'the good news is', 'the bad news is', "here'?s what nobody tells you", 'the first step is', 'let that sink in', 'read that again'),
+    message: 'Hinge phrase that sets up the point instead of making it.',
+    fix: 'Cut the hinge and state the point.',
   }),
   pattern({
     id: 'staccato-closer',
@@ -263,6 +303,15 @@ export const RULES: readonly Rule[] = [
     fix: 'Use labels from the subject ("A IA gera / Você decide").',
     formats: ['carousel'],
     roles: ['item'],
+  }),
+  pattern({
+    id: 'template-heading',
+    severity: 'warning',
+    re: /^(?:conclus(?:ão|ion|ión)|em resumo|resumo|considerações finais|final thoughts|tl;?dr|key takeaways|principais aprendizados)(?:[:.]?$| (?:e|and|y) )/iu,
+    message: 'Template section heading ("Conclusão", "Key takeaways").',
+    fix: 'Name the section after what it says, or end without a heading.',
+    formats: ['post'],
+    roles: ['heading'],
   }),
 
   // ---------- social copy ----------

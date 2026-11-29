@@ -16,6 +16,7 @@ References for this skill:
 - `references/engagement.md`: how to write a short post with a link that earns the click without being clickbait.
 - `../writing-rules/RULES.md`: what good and bad text is for João, one rule per row with a bad example, a good example and how it is tested (lint, judge or manual). It is the same table the `write-blog-post` skill uses. Follow the rules for the language of the text you are writing. **Read it in full before writing any text in this skill**, carousel included.
 - `references/voice.md`: the method for writing a slide or a short post from the blog post, and the check.
+- João's voice data in the project, `.claude/voice/` (`profile.md`, `samples/`, `corrections.md`), as described in `../writing-rules/references/voice-data.md`. The post gives the facts. The voice comes from this folder, never from other published posts (they were drafted with AI).
 
 ## What the skill delivers
 
@@ -98,14 +99,14 @@ node ${CLAUDE_SKILL_DIR}/../writing-rules/scripts/cli.ts republish/<slug>/carous
 node ${CLAUDE_SKILL_DIR}/../writing-rules/scripts/judge.ts republish/<slug>/carousel-pt.json --source src/content/blog/pt/<slug>.md
 ```
 
-Then, if the `humanizer` plugin is installed, `humanizer:humanizer` and both tests again: if that pass created a new error, what it changed is reverted. Dev.to is the blog post, already reviewed, and does not need it.
+Then, if the `humanizer` plugin is installed, run `humanizer:humanizer` as a flagger: it points out problems, you fix each sentence yourself, and both tests run again. If a fix created a new error or changed a fact, it is reverted. Dev.to is the blog post, already reviewed, and does not need it.
 
 Every number, name and quote in any version must be in the post. No version invents a new fact.
 
 ### 8. Deliver and wait for approval
 
 1. Send with SendUserFile the `carousel-en-preview.png` and `carousel-pt-preview.png` (to view), and the PDF and the `.md` files (to download).
-2. In the message, say where the folder is and ask whether he wants to change anything before publishing to TabNews and Dev.to. He iterates, and each request applies to this and to future republications.
+2. In the message, say where the folder is and ask whether he wants to change anything before publishing to TabNews and Dev.to. He iterates, and each request applies to this and to future republications. Every sentence he rewrites goes into `.claude/voice/corrections.md` as a before/after pair.
 
 ### 9. Publish to TabNews and Dev.to
 

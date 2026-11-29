@@ -18,6 +18,7 @@ A rule in a `.md` file is something the AI reads and forgets. A test is somethin
 | `scripts/judge.ts` | The AI judge. The checks, the rules each one covers and the calibration examples come from the catalog. |
 | `scripts/catalog.test.ts` | Proves consistency: every lint rule and every judge check is in the catalog, every research heading has a rule, each lint rule's bad example fails and its good one passes, and `RULES.md` is up to date. |
 | `scripts/prose-lint.test.ts` | Known false positives, the voice rule and the baseline. |
+| `references/voice-data.md` | Where João's voice comes from (the project's `.claude/voice/`: profile, samples written without AI, corrections log) and why the published posts are never a voice reference. |
 | `scripts/measure_voice.py` | Measures first person, rhythm and punctuation (rules `fewer-periods` and `varied-rhythm`). |
 | `scripts/extract.ts`, `lint.ts`, `cli.ts`, `baseline.ts`, `hook.ts` | Reading posts, carousels and copy, the report, the baseline and the plugin hook. |
 
@@ -28,7 +29,7 @@ Tests: `node --test *.test.ts` inside `scripts`.
 | Layer | What it catches | Cost |
 |---|---|---|
 | Lint (`scripts/cli.ts`) | What a regex sees: dash, colon in the middle of a sentence, Claude tics, "não é X, é Y" (it is not X, it is Y), inflated vocabulary, topic-style title, narration, social media hook, stacked hashtags, low first person | Zero, milliseconds, runs on its own through the hook |
-| Judge (`scripts/judge.ts`) | What requires reading: BLUF title, narration, technical term, transplant, filler, voice, fidelity to the post | One Sonnet call |
+| Judge (`scripts/judge.ts`) | What requires reading: BLUF title, narration, technical term, transplant, filler, calibrated context, voice, fidelity to the post, localization of translations | One Sonnet call |
 | Manual | Rhythm (with `measure_voice.py`), title, subheadings, lists, translation | Reading by whoever writes |
 
 Formats the lint understands: post (`.md` with frontmatter, skips code, tables and quotes), carousel (JSON spec, per field: title, body, item) and copy (`.md` from `republish/`, reads only what is inside the code fences). Text in quotation marks is a quote and stays out.
@@ -41,7 +42,7 @@ node ${CLAUDE_SKILL_DIR}/scripts/judge.ts <file> --source <post.md>
 ```
 
 1. **Lint until it passes.** It exits with code 1 and lists each error as `x [rule] where: "excerpt"` plus the fix. Fix it in the file and run again until 0 errors. A warning (`!`) does not block, but read it. The plugin hook already runs the lint after every Write or Edit in `src/content/blog/**` and `republish/**`.
-2. **Judge until it passes.** `bluf-title` only on carousels, `fidelity` only with `--source`. Each failure brings a critique, where, the exact excerpt and a suggestion. The script discards excerpts that do not exist in the text, so the judge cannot invent a problem.
+2. **Judge until it passes.** `bluf-title` only on carousels, `fidelity` and `localization` only with `--source`. Each failure brings a critique, where, the exact excerpt and a suggestion. The script discards excerpts that do not exist in the text, so the judge cannot invent a problem.
    - The judge's fix suggestion is not a fact. Check it in the post before using it.
    - If `claude -p` fails (expired login, no output), run it through a subagent: `--emit-prompt <out.md>` generates the prompt, a Sonnet subagent reads that file and writes only the JSON answer to a file, and `--verdict <answer.json>` evaluates it.
 3. **Manual.** Go through the rules with a `manual` test in `RULES.md` that apply to the format and the language.

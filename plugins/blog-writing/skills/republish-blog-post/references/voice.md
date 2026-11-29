@@ -2,7 +2,7 @@
 
 Applies to every text in this skill: slides, LinkedIn post, Instagram caption, TabNews and short posts.
 
-What good and bad text is lives in `../../writing-rules/RULES.md`, the same table the `write-blog-post` skill uses, with a bad example, a good example and how each rule is tested. Follow the rules for the language of the text you are writing. Read it in full before writing. This file is only the method for getting there in a short text that summarizes a post.
+What good and bad text is lives in `../../writing-rules/RULES.md`, the same table the `write-blog-post` skill uses, with a bad example, a good example and how each rule is tested. Follow the rules for the language of the text you are writing. Read it in full before writing. This file is only the method for getting there in a short text that summarizes a post. João's habits and the pairs of sentences he corrected are in the project's `.claude/voice/` (see `../../writing-rules/references/voice-data.md`): read `profile.md` and the last rows of `corrections.md` before writing, when they exist.
 
 ## The method
 
@@ -31,4 +31,4 @@ The text only moves on when both tests of the `writing-rules` skill pass. The fu
 1. **Lint** (regex, free). Runs on its own through the hook whenever a carousel or `.md` in `republish/` is saved. Exits with code 1 and lists each error with rule, location, excerpt and how to fix it. Fix and run again until `0 error(s)`. Never rewrite the rule or the baseline to pass: if the rule is wrong (false positive), show the case to João.
 2. **AI judge** (what regex cannot see). One binary check per group of rules in `RULES.md` marked `judge`, each failure with a critique and the exact excerpt. Run it with `--source` pointing to the post in the same language, for the fidelity check. The judge's suggested fix is not fact: check it against the post.
 3. Do the same for EN and for `linkedin.md`, `instagram.md`, `tabnews-devto.md` and `short-posts.md`, and go through the `manual` rules in `RULES.md` that apply to short text (real paragraphs, highlight, lists).
-4. Last, if the `humanizer` plugin is installed, `humanizer:humanizer` on the texts and both tests again. If that pass created a new error or the judge started failing it, what it changed is reverted.
+4. Last, if the `humanizer` plugin is installed, run `humanizer:humanizer` on the texts as a flagger, fix each point yourself, and run both tests again. If a fix created a new error, changed a fact, or the judge started failing it, it is reverted.
