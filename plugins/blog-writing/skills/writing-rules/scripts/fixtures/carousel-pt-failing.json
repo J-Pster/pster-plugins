@@ -1,0 +1,13 @@
+{
+  "lang": "pt",
+  "topic": "ai",
+  "slides": [
+    { "kind": "cover", "kicker": "Minha opinião", "title": "A IA não transforma ninguém em desenvolvedor", "subtitle": "Eu escrevi uns 87% do código da minha startup, perto de 2 milhões de linhas, e 100% passa por IA. A IA escreve, a arquitetura quem decide sou eu." },
+    { "kind": "compare", "title": "O que a IA gera e o que você ainda precisa decidir", "left": { "label": "A IA gera", "items": ["Uma tela funcionando a partir de um prompt", "Um protótipo pra validar uma ideia"] }, "right": { "label": "Você decide", "items": ["Monólito ou microsserviços, e quando usar cada", "Infraestrutura escalável e manutenível", "Modelagem de dados e regras de acesso (**RLS**)"] } },
+    { "kind": "flow", "title": "Como um app sem RLS expõe o banco inteiro", "steps": [ { "label": "A anon key do Supabase vai no front", "detail": "Ela é pública e fica no JavaScript do site" }, { "label": "As tabelas não têm policy de RLS", "detail": "Nenhuma regra de qual usuário lê qual linha" }, { "label": "Qualquer um consulta o Postgres", "detail": "Pela API REST, com a anon key do navegador" }, { "label": "Dados de usuário vazam", "detail": "E-mail, telefone, pagamento e chave de API" } ], "caption": "Eu mesmo já achei **chave exposta** analisando SaaS." },
+    { "kind": "point", "title": "Eu já mantive dado relacional no Firestore, sem join nem integridade", "body": "Algumas centenas de milhares de usuários, o banco no Firestore e o back-end em Cloud Functions. O custo era alto, a gente precisava de relação entre os dados e o banco **não é relacional**, as security rules deixavam quase qualquer coisa alterar qualquer documento e cada documento tinha uma estrutura. Migrar aquilo foi caro." },
+    { "kind": "stat", "value": "66%", "label": "dos devs reclamam do código da IA \"quase certo, mas não exatamente\"", "body": "É a frustração número um de quem programa com IA. Achar o bug no \"quase\" exige ler e entender o código, e quem não programa não consegue.", "source": "Stack Overflow Developer Survey 2025" },
+    { "kind": "point", "title": "Eu pedi pra IA um teste de integração sem entender, e travei num loop", "body": "Eu sabia teste unitário, integração não. A IA escrevia, quebrava, eu pedia o fix, quebrava de novo, e eu não sabia debugar. No estudo da Anthropic com 52 engenheiros, quem delegou o código tirou **17% a menos** em compreensão, e a maior diferença foi em debugging." },
+    { "kind": "cta", "title": "O post completo, com todas as fontes, tá no meu blog", "body": "Lá tem o meu setup de IA, com skills, hooks, lint e CI/CD, link na bio. Salva se te ajudou, e me segue, o próximo é sobre como eu controlo a qualidade do código com IA.", "button": "joaopster.com" }
+  ]
+}

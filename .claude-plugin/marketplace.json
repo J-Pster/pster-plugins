@@ -1,0 +1,18 @@
+{
+  "name": "pster-plugins",
+  "owner": {
+    "name": "João Pster",
+    "url": "https://github.com/J-Pster"
+  },
+  "metadata": {
+    "description": "João Pster's Claude Code plugins."
+  },
+  "plugins": [
+    {
+      "name": "blog-writing",
+      "source": "./plugins/blog-writing",
+      "description": "Write and republish blog posts in Portuguese, English and Spanish, and test every text against AI writing patterns with a deterministic lint and an AI judge, both driven by one rule catalog.",
+      "category": "productivity"
+    }
+  ]
+}

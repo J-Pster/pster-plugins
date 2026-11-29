@@ -1,0 +1,17 @@
+{
+  "hooks": {
+    "PostToolUse": [
+      {
+        "matcher": "Write|Edit",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node",
+            "args": ["${CLAUDE_PLUGIN_ROOT}/skills/writing-rules/scripts/hook.ts"],
+            "timeout": 30
+          }
+        ]
+      }
+    ]
+  }
+}

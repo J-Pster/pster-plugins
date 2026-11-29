@@ -1,0 +1,145 @@
+---
+name: write-blog-post
+description: Writes, rewrites, SEO-optimizes and publishes posts for João's personal blog at joaopster.com (Astro, PT/EN/ES). Use whenever João asks for a post, article or blog text, sends loose ideas or a voice transcript to turn into a post, asks to improve, structure, review the SEO of, translate or publish a post, or says "escrever sobre X no blog", "escreve um post", "melhora esse post", "write a blog post", "write about X on the blog", even without the word "post". Do not use to republish an already published post on other platforms (that is the republish-blog-post skill), nor for chat messages, email or technical code documentation.
+---
+
+# Write a post for João's blog
+
+This skill runs at the root of the site repository (`joaopster-dotcom`, Astro), where the posts live in `src/content/blog/`.
+
+The blog is personal and technical. João writes about applied AI, backend, infrastructure and what he builds. The reader is a developer, but often does not know the post's subject. João likes to give context and explain in an educational way, so someone who does not know the topic understands it, while staying fast, practical and to the point.
+
+A good post here does both: someone who knows nothing leaves understanding, and someone who already knows does not feel they wasted time. It is also the kind of page Google and AI search engines want to show: written for people, with real experience from someone who used the thing. João has that experience, and it is the blog's biggest SEO asset. Use it.
+
+Read before the first draft:
+
+- `../writing-rules/RULES.md`: what good and bad text is for João, one rule per row with a bad example, a good example and how it is tested. It is the same table the `republish-blog-post` skill uses and that the lint and the judge test. Follow the rules for the language of the text you are writing.
+- `references/structure.md`: how to build the title, opening, sections and closing, with the frameworks and the diagnostic checklist.
+- `references/seo.md`: what to optimize and what not to do, based on Google's documentation, and what the site already does on its own.
+
+During review, also use `../writing-rules/references/research.md` (the evidence and more examples for each rule) and `../writing-rules/scripts/measure_voice.py` (first person, rhythm and punctuation of a post).
+
+## Process
+
+### 1. Gather and check the material
+
+João sends loose ideas, often as a voice transcript. Before structuring:
+
+- **Fix the transcript.** Real errors that already happened: "All My Cloud Code" was oh-my-claudecode, "/ptw" was `/btw`, "Cloud" was Claude, "seção" was "sessão". If you are not sure about a name, check the source or ask.
+- **Read the sources.** If the post talks about a repository, tool, doc or earlier post, open it and take numbers, dates, command names and links from there. Concrete, verified facts are what give the post body and credibility.
+- **Do not make things up.** A command name, number, date, quote or product feature you have not confirmed does not go into the text. If the text needs it, ask João or write without the detail. The opinions are João's: organize his, do not create new ones.
+
+### 2. Define thesis, type, reader and search
+
+Before writing a single sentence of the post, answer for yourself:
+
+- **Thesis in one sentence.** E.g.: "o harness do Claude Code evoluiu tanto que deixou meu workflow e a maioria dos workflows obsoletos" (the Claude Code harness evolved so much that it made my workflow and most workflows obsolete). Every section serves it.
+- **Post type.** Opinion, practical guide, project report, curated list or analysis. The type changes the structure (see `structure.md`).
+- **Reader.** Who they are and what they already know. By default: a dev who uses AI daily but does not follow every release.
+- **Search.** What someone would type into Google or ask an AI to land on this post, in each language. This drives the title, slug, first paragraph and section headings (see `seo.md`).
+
+### 3. Interview João before writing (mandatory)
+
+After João explains the subject and asks for the post, do not write the draft yet. First interview him to get what only he knows, because that is what makes a post read as written by a person and not by AI, and no style rule makes up for its absence.
+
+There is no limit on questions or rounds. Ask as many things as you want, in as many rounds as you need, until you judge you have enough material. Each round can dig into what he answered in the previous one (a number that stayed vague, a decision with no reason, a half-told story). The questions are specific to the post and can be answered by voice too. Stop when every section of the outline has something only João knows, and tell him the interview is over. Cover what is missing from his material:
+
+- **The moment.** When it happened, the first time he saw it work or fail, what task he was doing.
+- **His numbers.** How long it took, how much it cost, how many agents, how much RAM, how many months of use, and if there is no number, why.
+- **Decisions.** When he switched tools or uninstalled something, and what made him decide.
+- **What went wrong or what bothers him.** The cost, the limit, the problem nobody talks about.
+- **Opinion and doubt.** What he thinks and what he cannot explain.
+- **Proof for general claims.** If the post says "most", "everyone" or "always", where he gets that, and whether there is a concrete case (including from earlier blog posts).
+- **Image.** Whether he has a real screenshot or diagram for the post.
+
+Use the answers in his own words whenever you can, without polishing. What he says he does not know goes into the text as doubt, it does not disappear. Only skip the interview if João explicitly asks to write without it, and even then say at the end which details were missing.
+
+### 4. Outline first
+
+List the sections and the point of each one before writing. This shows how many points the post has, how much each needs to grow and what is extra. An idea that does not serve the thesis goes to an "ideas left out" list, not into the post. It can become another post later.
+
+### 5. Write
+
+Follow `structure.md`. The summary:
+
+- **Title** that is descriptive, with the subject and the promise, without exaggeration.
+- **Opening** that says in a few sentences what the post is about, who it is for and what the reader gains.
+- **Context and terms.** Explain what the reader needs to know to follow along. Every term an average dev may not know (harness, subagent, skill, MCP) gets a short explanation the first time it appears. What every dev knows (git, API, deploy) needs no explanation.
+- **Sections** with headings that say the content, each with concrete examples, and varied rhythm between them.
+- **Limits.** When it fits, what still does not work or what João still does on the side. Honesty builds credibility.
+- **Practical closing:** what the reader does with this.
+
+**Voice.** The goal is that nobody notices the text went through AI. People who read Dev.to, TabNews and LinkedIn use LLMs every day, and that reader recognizes the set of signals (in an ACL 2025 study, five such readers got 1 of 300 articles wrong). Write following `../writing-rules/RULES.md` from the start, do not leave it for the review to fix. The ones that weigh most in a post are first person, conversational grammar, fewer periods and more commas (Portuguese), and the concrete detail only João has in every paragraph (date, version, how long it took, what went wrong). Without that detail, no style rule saves the text.
+
+Before writing, read the existing posts in `src/content/blog/pt/` to pick up the rhythm.
+
+
+### 6. Review (mandatory, in this order)
+
+No post goes to João without passing every one of these steps. Do not skip any, not in a hurry, not for a short post, not for a small edit.
+
+1. **Structure:** run the diagnostic checklist from `structure.md` (slow opening, identical sections, sentence that adds nothing, forced conclusion, title that does not match the opening).
+2. **SEO:** run the checklist from `seo.md`.
+3. **Humanizer, first pass:** if the `humanizer` plugin is installed, call the `humanizer:humanizer` skill with the whole post and apply what it points out, without changing facts or structure.
+4. **Writing rules (tests, not reading):** run the `writing-rules` skill's tests in a loop until they pass. The lint also runs on its own through the plugin hook on every save.
+
+   ```
+   node ${CLAUDE_SKILL_DIR}/../writing-rules/scripts/cli.ts src/content/blog/pt/<slug>.md
+   node ${CLAUDE_SKILL_DIR}/../writing-rules/scripts/judge.ts src/content/blog/pt/<slug>.md
+   ```
+
+   Then go through the rules with a `manual` test in `RULES.md` (rhythm and fewer periods with `python ${CLAUDE_SKILL_DIR}/../writing-rules/scripts/measure_voice.py <post>`, title, subheadings, nominalization, lists and, in translations, numbers and Spanish). Read each occurrence in context before changing it.
+5. **Humanizer, second pass:** if it is installed, call `humanizer:humanizer` again on the already corrected text. The first pass and the fixes tend to create new patterns by swapping one tic for another, and the second pass catches those.
+
+Do the same on the translations before publishing.
+
+Be careful that the review does not "polish" the text. Reviewing with an LLM tends to cut first person and speech markers and to lengthen words, even when the request is to preserve the voice (van Nuenen, 2026). After each pass, run `measure_voice.py` and the lint again and compare with the previous version. If first person dropped, if periods overtook commas or if the spread of sentence lengths shrank, the pass made the text worse, and what it removed goes back.
+
+### 7. Show João and iterate
+
+Show it in the chat message itself, with the post in normal markdown so it already renders formatted. Never put the post inside a triple-backtick code block: that breaks the rendering, and João wants to see headings, tables and bold rendered.
+
+1. 3 to 5 title options, with the recommended one marked and why.
+2. The proposed `description` and the tags.
+3. The full post in PT, rendered. The frontmatter does not need to appear as YAML: title, description and tags are already in the items above.
+4. The "ideas left out", if any.
+5. One line with what you could not confirm.
+
+Wait for him to review. He iterates several times, and each request of his applies to this version and the next ones.
+
+### 8. Publish only after approval
+
+1. Translate to EN and ES. Keep structure, links and code, and adapt the title, `description` and search terms to how people search in that language (see `seo.md`). Do not translate literally.
+2. Create the 3 files with the same slug (see "Files").
+3. Run `npm run build` and confirm it finished without errors.
+4. Commit and push to `master`, and only with João's approval. Deploy is automatic: Cloudflare Pages publishes on every push to `master`.
+
+## After publishing
+
+Republishing the post on other platforms (LinkedIn and Instagram carousel, TabNews, Dev.to, X, Bluesky, Discord) belongs to the `republish-blog-post` skill. This skill ends with the post live.
+
+## Files
+
+- Path: `src/content/blog/pt/<slug>.md`, `src/content/blog/en/<slug>.md` and `src/content/blog/es/<slug>.md`, always with the same slug. The slug becomes the URL (`/blog/<slug>/`, `/en/blog/<slug>/`, `/es/blog/<slug>/`) and the site links the three versions through hreflang.
+- Slug in Portuguese, short, with the search words separated by hyphens and no accents. E.g.: `claude-code-harness-workflows-obsoletos`.
+- Frontmatter, validated by `src/content.config.ts`:
+
+  ```yaml
+  ---
+  title: 'Título do post'
+  description: 'Resumo de 1 a 2 frases, usado na listagem, no Google e no preview de link.'
+  pubDate: '2026-11-26T18:11:31-03:00'
+  updatedDate: '2026-12-10T09:30:00-03:00'   # only when the post really changed
+  tags: ['ai', 'claude-code']
+  ---
+  ```
+
+  - `pubDate` carries date, hour, minute, second and time zone, the real moment of publication (the time of the commit that publishes the post), the same in all three languages. The listing sorts by it, and a date alone leaves posts from the same day tied.
+  - Get the time only with `powershell -NoProfile -Command "Get-Date -Format yyyy-MM-ddTHH:mm:sszzz"`, which already returns local time with the right offset, and paste the whole output untouched. Never use Git Bash's `date`: on Windows it returns UTC, and appending `-03:00` puts the post 3 hours in the future, above the newest posts. This already happened twice. The build now rejects a `pubDate` in the future.
+
+  - If the text has an apostrophe, use double quotes for the field.
+  - The tags are topic ids from `src/lib/blog/topics.ts`, the same in all three languages (the site shows each language's label). The build rejects any other value. Today: `ai`, `claude-code`, `programming`, `infra-cloud`, `setup`, `workflow`, `career`, `investments`, `courses`, `opinion` and `off-topic` (Baguncinha).
+  - 1 to 4 tags per post, in practice 2 or 3: the main topic and, when it fits, an axis like `opinion`. `claude-code` always goes together with `ai`. A post outside every topic gets `off-topic`.
+  - A new topic only goes into `topics.ts`, with a color and a label in all three languages, when there are about three posts that justify it and it is not a synonym of an existing one.
+- There are no drafts in the schema: any `.md` that reaches `master` is published. You also cannot schedule a post with a future `pubDate`, because the build rejects it.
+- For internal links, use the language's relative path: `/blog/<slug>/` in PT, `/en/blog/<slug>/` in EN and `/es/blog/<slug>/` in ES.
