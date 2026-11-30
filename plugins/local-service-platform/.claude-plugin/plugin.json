@@ -1,0 +1,11 @@
+{
+  "name": "local-service-platform",
+  "displayName": "Local Service Platform",
+  "version": "1.0.0",
+  "description": "Teaches an agent to install a dependency-free Node CLI (svc.mjs) in any repository that starts, stops, restarts, status-checks and tails every local dev service in dependency order with health checks: Docker Compose databases, APIs, web dev servers, Expo Metro, workers and one-shot steps such as migrations. Windows-safe.",
+  "author": { "name": "João Pster", "url": "https://github.com/J-Pster" },
+  "homepage": "https://github.com/J-Pster/pster-plugins",
+  "repository": "https://github.com/J-Pster/pster-plugins",
+  "license": "MIT",
+  "keywords": ["dev-services", "local-development", "docker-compose", "process-manager", "health-check", "expo", "windows"]
+}

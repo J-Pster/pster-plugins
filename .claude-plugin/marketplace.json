@@ -13,6 +13,12 @@
       "source": "./plugins/blog-writing",
       "description": "Write and republish blog posts in Portuguese, English and Spanish, and test every text against AI writing patterns with a deterministic lint and an AI judge, both driven by one rule catalog.",
       "category": "productivity"
+    },
+    {
+      "name": "local-service-platform",
+      "source": "./plugins/local-service-platform",
+      "description": "Installs a dependency-free Node CLI in any repository that starts, stops, restarts, status-checks and tails every local dev service in dependency order with health checks (Docker Compose, APIs, web dev servers, Expo Metro, workers, migrations), Windows-safe.",
+      "category": "development"
     }
   ]
 }

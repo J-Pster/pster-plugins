@@ -1,0 +1,7 @@
+{
+  "description": "Per-machine overrides. Copy to services.local.json (gitignored). Entries match services.json by name: fields replace, env merges key by key. A new name adds a local-only service and needs kind.",
+  "lanIp": "192.168.1.50",
+  "services": [
+    { "name": "api", "env": { "LOG_LEVEL": "debug" } }
+  ]
+}
