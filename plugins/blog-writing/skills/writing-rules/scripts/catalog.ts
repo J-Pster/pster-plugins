@@ -27,19 +27,35 @@ export const CHECKS = {
     question: 'Bodies give the proof (number, name, what broke, the consequence) in one or two sentences. Retelling events in the order they happened ("I knew X, then AI wrote, it broke, I asked, it broke again") fails.',
   },
   'technical-precision': {
-    question: 'Where a technical term exists, the text uses it instead of a vague paraphrase or figure of speech ("an infra that doesn\'t crash or ruin you" fails, "scalable, maintainable infrastructure" passes). A senior developer would agree every sentence is technically correct.',
+    question: 'Where a technical term exists, the text uses it instead of a vague paraphrase or figure of speech ("an infra that doesn\'t crash or ruin you" fails, "scalable, maintainable infrastructure" passes). A senior developer would agree every sentence is technically correct. An analogy whose source is another abstract system (an orchestra, air traffic, a restaurant, city traffic) mapped piece by piece, instead of something the author handled, fails. Every identifier presented as part of a public tool the reader would run (a package in an install command, a public CLI subcommand or flag, a public SDK method or config key) exists for the version the post describes or the one current at its pubDate: it fails only when the reference positively lacks the name, or an install command names a package that exists only in another ecosystem\'s registry. The author\'s own or private names, third-party plugin or slash commands, tools the post calls retired, and docs that could not be found never fail.',
   },
   transplant: {
-    question: 'No sentence could be moved unchanged into another author\'s post about the same topic. Generic truths with no detail from this post fail.',
+    question: 'No sentence could be moved unchanged into another author\'s post about the same topic. Generic truths with no detail from this post fail. A post that sells its subject as the modern answer to an old way named only in general terms ("legacy tools", "the old way", "a slower era"), with freshness words as selling points ("modern", "next-generation", "keeps up") carrying the argument instead of the author\'s own case, fails. A comparison with the author\'s own past setup, a named tool or version, a dated event or concrete side-by-side features passes, and "today", "used to" or "now" alone never fail.',
   },
   'no-filler': {
-    question: 'No sentence or phrase can be deleted without the reader losing information (warm-up sentences, restating the title, "I myself", closing summaries fail).',
+    question: 'No sentence or phrase can be deleted without the reader losing information (warm-up sentences, restating the title, "I myself", closing summaries fail). An intro that promises checklist coverage ("o que é X, vantagens, desafios e boas práticas") fails, and so does a closing value add-on (collaboration, inclusion, "trata-se de pessoas") that the body never argued or tied to a concrete action. Read the first and the last paragraph in a row: the last paragraph, or a final section of any name, fails when it only restates the opening claim or re-lists points already made, adding no new fact, number, verdict, caveat, next step, CTA, follow-up or personal note (an intro that states the thesis never fails, and a closing section that answers the title\'s question with new reasoning passes). The last paragraph also fails when it hands the verdict to time or an unnamed future ("só o tempo dirá") with no position from the author and no event that would settle it. An anecdote fails when a setback is undone in the very next sentence and closes on a general, optimistic lesson ("o time saiu mais unido"); a self-critical lesson or an anecdote that ends on a problem still open passes.',
   },
   context: {
     question: 'A developer who does not know this subject can follow the argument: each term central to it is explained once and briefly (João puts the explanation in parentheses), terms that are not central and what every developer knows (git, API, deploy) are not explained, and no explanation the argument depends on was cut.',
   },
   voice: {
-    question: 'It reads like a developer talking in first person (I, my startup, I\'ve seen), conversational register, not ad copy, not corporate, not a motivational post.',
+    question: 'It reads like a developer talking in first person (I, my startup, I\'ve seen), conversational register, not ad copy, not corporate, not a motivational post. Where it weighs positions it picks one or names when to pick each, instead of praising every side as valid and stopping there. A negative result about the author\'s own work gets the plain fact or number, not a wish ("would benefit from") or an understatement ("no small feat"). Advice given only through two or more suggestive frames ("you might want to consider", "it may be helpful to", "vale a pena considerar") with no direct instruction and no "I\'d do X" anywhere fails, while one frame next to direct advice passes.',
+  },
+  'scoped-claim': {
+    question: 'A result the author saw (in the past, in their repo, with their numbers) is not turned into a present-tense rule about a whole category ("Subagentes reduzem pela metade o review"), and every causal certainty ("garante", "consequentemente", "inevitavelmente", "X leva a Y", "ensures") shows the mechanism or the measurement. A generic opinion with no number, or reasoning with "porque"/"because", does not fail.',
+  },
+  'no-strawman': {
+    question: 'The text never rebuts an objection or rejects an option ("A tempting approach would be...", "Você pode pensar que...") that nobody raised in the post and that is not attributed to a real source. First-person stance disclaimers ("I\'m not saying", "Não tenho nada contra X") do not fail.',
+  },
+  'abstract-triad': {
+    question: 'The text does not characterize things with series of three abstract or evaluative qualities ("faster, simpler, and more reliable", "clareza, velocidade e confiança") more than once in a paragraph or in consecutive sentences. Triads of names, products, commands, numbers, concrete parts or concrete actions, and a single isolated triad, do not fail.',
+  },
+  'voice-survival': {
+    question: 'Comparing narrative paragraphs only (skip lists, code, commands): every first-person event or anecdote in the source (something the author did, saw, paid, broke) still appears in the text as something the author did or saw. It fails if one is missing, turned passive or impersonal, swapped for a statistic or a general claim, or lost a number, name or local detail. It also fails when the edit changed the stance: a strong negative in the source ("garbage", "hated", "a mistake", "puto") softened ("proved challenging"), hope, gratitude or a lesson the source lacks, a thesis or last paragraph moved to "it depends" or "both have merits", a scene or conversation that traces to nothing in the source (even with real names), or an `inline code` span that is not byte-equal to the source. A translated sentence that keeps the meaning and strength passes.',
+    only: 'source',
+  },
+  'reply-shape': {
+    question: 'When the text is a reply to someone else\'s post or comment, it goes straight to the author\'s own point in a few informal sentences, without praising or validating the other person first, restating their claim, a stock congratulation, or a closing "curioso pra saber como você...". A reply that only agrees or hands the other person\'s emotion back ("entendo sua frustração", "essa ansiedade é normal", "você está totalmente certo") and adds no first-person experience, fact, link or point of difference fails, while agreement that brings a concession or evidence ("concordo que X, mas comigo foi...") passes. Text that is not a reply passes.',
   },
   fidelity: {
     question: 'Every number, name, product and factual claim also appears in the source post. Anything not supported by the source fails. A short explanation of a term or of something local is not a new claim.',
@@ -56,10 +72,14 @@ export type CheckId = keyof typeof CHECKS;
 export type Category = 'Punctuation and rhythm' | 'Sentences' | 'Vocabulary' | 'Titles' | 'Structure' | 'Voice' | 'Translation' | 'Social media';
 
 /**
- * Where an example runs in the lint tests: a post paragraph, a carousel slide title or body,
- * a republish copy block, the two labels of a compare slide ("A / B"), or a six-slide deck.
+ * Where an example runs in the lint tests: a post paragraph, a post's frontmatter title (headline),
+ * a carousel slide title or body, a generic republish copy block (linkedin.md), the LinkedIn post
+ * (linkedin.md ## Post), the LinkedIn first comment, an Instagram caption (instagram.md), an X / Bluesky
+ * short post or a Threads post (short-posts.md), the cta slide of carousel-<lang>.json, a Dev.to block with a code
+ * fence (tabnews-devto.md), the caption of a carousel code slide whose code has "# comment" and
+ * "users[name]", the two labels of a compare slide ("A / B"), or a six-slide deck.
  */
-export type Where = 'post' | 'title' | 'body' | 'copy' | 'columns' | 'deck';
+export type Where = 'post' | 'headline' | 'title' | 'body' | 'copy' | 'linkedin' | 'linkedin-comment' | 'instagram' | 'short' | 'threads' | 'cta' | 'devto' | 'code-slide' | 'columns' | 'deck';
 
 export interface Case {
   readonly bad: string;
@@ -113,6 +133,11 @@ export const CATALOG: readonly CatalogRule[] = [
     cases: [
       { bad: 'O resultado foi claro: o harness venceu.', good: 'No fim o harness ganhou, e com folga.', where: 'post' },
       { bad: 'Dev bom com IA: entrega mais', good: 'Dev bom com IA entrega mais', where: 'title' },
+      {
+        bad: 'O hook roda em 3 segundos. O motivo: o cache.',
+        good: 'O hook roda em 3 segundos.\nPortuguês: https://joaopster.com/blog/x/?utm_source=linkedin\nEspañol: https://joaopster.com/es/blog/x/?utm_source=linkedin',
+        where: 'linkedin-comment',
+      },
     ],
     research: ['1. Colon only before a list, table or code block', 'Title with a colon ("Tema: subtítulo explicativo")'],
   },
@@ -128,10 +153,12 @@ export const CATALOG: readonly CatalogRule[] = [
   {
     id: 'dash',
     category: 'Punctuation and rhythm',
-    rule: 'No em dash or en dash in any language (translation tends to inject them).',
-    tests: [lint('dash')],
+    rule: 'No em dash or en dash in any language (translation tends to inject them), and no stand-in for one ("--", a spaced hyphen between words). A parenthesis is often the best swap for an aside, since models rarely use them.',
+    tests: [lint('dash', 'dash-substitute', 'dash-hyphen')],
     cases: [
       { bad: `O setup ${DASH} que levou meses ${DASH} ficou obsoleto em uma semana.`, good: 'O setup, que levou meses pra montar, ficou obsoleto em uma semana.', where: 'post' },
+      { bad: 'O plano -- que ninguém queria -- foi pro ar na sexta.', good: 'O plano (que ninguém queria) foi pro ar na sexta.', where: 'post' },
+      { bad: 'O plano - que ninguém queria - foi pro ar na sexta.', good: 'O plano, que ninguém queria, foi pro ar na sexta junto com a tradução pt-BR.', where: 'post' },
     ],
     research: ['Em dash (banned, and check again after translation)', 'Em dash injected by translation'],
   },
@@ -167,10 +194,22 @@ export const CATALOG: readonly CatalogRule[] = [
     research: ['Period staccato with a punchline closer (LinkedIn style)'],
   },
   {
+    id: 'no-staged-reveal',
+    category: 'Punctuation and rhythm',
+    rule: 'No staged reveal: no question answered at once ("O resultado? Metade do custo."), no run of short fragments that start with the same word ("É método. É consistência.", "No warning. No dialog."), no "Stop X. Start Y.". State the fact in a normal sentence.',
+    tests: [lint('staged-reveal')],
+    cases: [
+      { bad: 'Migrei tudo pro Postgres. O resultado? Metade do custo.', good: 'Migrei tudo pro Postgres e a conta caiu pela metade, de 80 pra 40 dólares por mês.', where: 'post' },
+      { bad: 'Não foi sorte, foi treino. É método. É consistência.', good: 'Foi o contexto que o harness monta antes de cada chamada.', where: 'post' },
+      { bad: 'Stop chasing likes. Start solving problems.', good: 'I moved the billing job to a queue, and the retries now take two minutes.', where: 'post', lang: 'en' },
+    ],
+    research: [],
+  },
+  {
     id: 'varied-rhythm',
     category: 'Punctuation and rhythm',
-    rule: 'Vary the length of sentences and paragraphs, and the shape of neighboring sentences. Parentheses, "!" and "?" in the body are human.',
-    tests: [manual(`${MEASURE_VOICE}, a sentence length standard deviation well below 9 is flat rhythm`)],
+    rule: 'Vary the length of sentences, paragraphs and sections, and the shape of neighboring sentences. Parentheses, "!", "?" and "..." in the body are human: a post with none of them, or under about 0.5 parentheses per 1,000 words, reads like a model writing only with periods and commas.',
+    tests: [manual(`${MEASURE_VOICE}, it prints a WARN line for flat rhythm (two of: under 10% short sentences, length deviation under 6, sections of nearly equal size) and for missing human punctuation`)],
     cases: [
       {
         bad: 'Esse hook roda antes de cada commit. Ele valida o lint. Isso evita retrabalho.',
@@ -210,23 +249,28 @@ export const CATALOG: readonly CatalogRule[] = [
   {
     id: 'not-x-but-y',
     category: 'Sentences',
-    rule: 'No "it\'s not X, it\'s Y" or its variants. State only the Y.',
-    tests: [lint('contrast-not-x-but-y', 'contrast-en')],
+    rule: 'No "it\'s not X, it\'s Y" or its variants ("rather than simply", "less like X and more like Y", "is more than a X, it\'s a Y", "no es solo un X, es"). State only the Y.',
+    tests: [lint('contrast-not-x-but-y', 'contrast-en', 'contrast-frames')],
     cases: [
       { bad: 'Não é sobre a ferramenta. É sobre o processo.', good: 'A ferramenta mudou pouco, mudou como eu organizo o trabalho antes de abrir ela.', where: 'post' },
       { bad: 'O Claude Code hoje é menos uma ferramenta e mais um colega de time.', good: 'Hoje eu deixo o Claude Code rodar os testes e abrir o PR sozinho, eu só reviso.', where: 'post' },
-      { bad: "It's not just about code, but design.", good: 'Design matters more than code.', where: 'post', lang: 'en' },
+      { bad: "It's not just about code, but design.", good: 'Design took me longer than the code.', where: 'post', lang: 'en' },
+      { bad: "It's not a bug, it's a design choice.", good: 'The parser drops the last byte on purpose, so the checksum stays aligned.', where: 'post', lang: 'en' },
+      { bad: 'We cache per request rather than simply relying on the CDN.', good: 'We cache per request, and the CDN only holds static assets.', where: 'post', lang: 'en' },
+      { bad: 'No es solo una herramienta, es un colega de equipo.', good: 'Lo uso para correr los tests y abrir el PR.', where: 'post', lang: 'es' },
     ],
     research: ['Variants of "não é X, é Y" (menos X e mais Y, em vez de simplesmente, ", não Y")', 'Negation in two sentences ("Não é X. É Y.")'],
   },
   {
     id: 'formal-connective',
     category: 'Sentences',
-    rule: 'At most one essay connective (além disso, no entanto, moreover, furthermore) per text. Use "mas", "e", "só que", "but", "and".',
-    tests: [lint('connective', 'connective-en')],
+    rule: 'At most one essay connective (além disso, no entanto, diante desse cenário, outrossim, moreover, furthermore) per text, and no claim flipped twice (", mas" and then "no entanto"). Use "mas", "e", "só que", "então", "but", "and".',
+    tests: [lint('connective', 'connective-en', 'adversative-flip')],
     cases: [
       { bad: 'Além disso, o harness gerencia contexto.', good: 'O harness também gerencia o contexto sozinho.', where: 'post' },
       { bad: 'Moreover, the harness manages context.', good: 'The harness also manages context.', where: 'post', lang: 'en' },
+      { bad: 'Diante desse cenário, o time revisou o fluxo inteiro.', good: 'Com o preço subindo assim, o time revisou o fluxo inteiro.', where: 'post' },
+      { bad: 'O agente é rápido, mas erra. No entanto, com revisão, funciona.', good: 'O agente é rápido, mas erra, então eu reviso tudo antes de subir.', where: 'post' },
     ],
     research: ['Formal contrast in series (mas, porém, contudo, no entanto)', 'Formal connective density (além disso, no entanto, dessa forma, nesse sentido)'],
   },
@@ -234,11 +278,12 @@ export const CATALOG: readonly CatalogRule[] = [
     id: 'label-as-subject',
     category: 'Sentences',
     rule: 'No label as the subject ("O segredo é", "A verdade é que", "The secret is") and no hinge phrase that sets up the point ("O primeiro passo é", "A boa notícia é que", "The key is"). State the thing.',
-    tests: [lint('label-subject', 'hinge-pt', 'hinge-en')],
+    tests: [lint('label-subject', 'hinge-pt', 'hinge-en', 'verdict-sentence')],
     cases: [
       { bad: 'O pulo do gato é deixar o agente planejar antes de codar.', good: 'Eu peço o plano antes do código, e só isso já cortou metade das idas e voltas.', where: 'post' },
       { bad: 'A boa notícia é que o cache resolveu, e o primeiro passo é medir.', good: 'Configurei o cache e medi antes e depois, a rota caiu de 800 ms pra 90 ms.', where: 'post' },
       { bad: 'The key is to measure before you cache.', good: 'I measured before caching, and the route went from 800 ms to 90 ms.', where: 'post', lang: 'en' },
+      { bad: 'Coverage stays low on purpose. That asymmetry is the point.', good: 'I kept coverage low on the scripts folder because nothing there runs in production.', where: 'post', lang: 'en' },
     ],
     research: ['Label as subject ("O pulo do gato é", "A verdade é que", "O segredo é")'],
   },
@@ -267,9 +312,20 @@ export const CATALOG: readonly CatalogRule[] = [
   {
     id: 'impersonal',
     category: 'Sentences',
-    rule: 'No impersonal report voice (pode-se, percebe-se, foi identificado, it was found). An ordinary conversational passive is fine.',
-    tests: [lint('impersonal')],
+    rule: 'No impersonal report voice (pode-se, percebe-se, infere-se, foi identificado, it was found) and no impersonal obligations with nobody doing anything ("é fundamental que", "é necessário"). Say who does what. An ordinary conversational passive is fine.',
+    tests: [lint('impersonal', 'deontic-density')],
     cases: [
+      {
+        bad: 'É fundamental a promoção da educação digital nas empresas. Também é necessário que os gestores revisem seus processos.',
+        good: 'Eu passei a rodar o lint antes de cada commit, porque o build quebrava sem aviso.',
+        where: 'post',
+      },
+      {
+        bad: 'It is essential to version your prompts. It\'s important to pin the model version in every repo.',
+        good: 'I version my prompts in git and pin the model in the config.',
+        where: 'post',
+        lang: 'en',
+      },
       {
         bad: 'Foi identificado que a orquestração externa tornou-se desnecessária.',
         good: 'Eu percebi que não precisava mais do meu orquestrador quando passei uma semana sem abrir ele.',
@@ -286,20 +342,38 @@ export const CATALOG: readonly CatalogRule[] = [
   {
     id: 'sincerity-tic',
     category: 'Vocabulary',
-    rule: 'No Claude sincerity tic (genuinamente, honestamente, de fato, genuinely, honestly) and no stock AI phrase in English.',
-    tests: [lint('tic-sincerity', 'tic-en')],
+    rule: 'No Claude sincerity tic (genuinamente, honestamente, de fato, genuinely, honestly), no stock AI phrase ("ever-evolving", and the 2026 ones: load-bearing, gremlin for a bug, "uma ressalva honesta", "the real bottleneck"), no formulaic hedge ("could potentially", "details are limited") and no cluster of precision hedges with no first-person doubt (largely, typically, essentially).',
+    tests: [lint('tic-sincerity', 'tic-en', 'hedge-en', 'tic-model-lexicon', 'authenticity-stamp-en', 'precision-hedge-en')],
     cases: [
+      {
+        bad: 'Tem um gremlinzinho no cache que só aparece em produção, e essa tag é load-bearing pro pipeline inteiro.',
+        good: 'O bug só aparece em produção, quando o cache expira antes do login, e sem essa tag o pipeline não publica nada.',
+        where: 'post',
+      },
+      {
+        bad: 'The cache is largely responsible for the gain, and cold starts are typically under a second. The real bottleneck was the cache key.',
+        good: 'I think the cache explains most of the gain, cold starts dropped from 1.4 s to roughly 300 ms after I changed the key.',
+        where: 'post',
+        lang: 'en',
+      },
       { bad: 'Isso é genuinamente melhor que o setup antigo, e honestamente eu não esperava.', good: 'Ficou melhor que o setup antigo, e eu não esperava isso não.', where: 'post' },
       { bad: "Here's the thing, I migrated.", good: 'I migrated.', where: 'post', lang: 'en' },
+      { bad: 'In the ever-evolving world of web development, teams must ship faster.', good: 'Claude Code changed three times since March, and each change broke my hooks.', where: 'post', lang: 'en' },
+      { bad: 'This change could potentially impact build times.', good: 'The cold build went from 41 s to 58 s on my laptop after the change.', where: 'post', lang: 'en' },
     ],
     research: ['Claude\'s sincerity tics (genuinamente, honestamente, sinceramente, de fato, realmente)', 'EN list for translations (secondary, ages)'],
   },
   {
     id: 'announced-importance',
     category: 'Vocabulary',
-    rule: 'Do not announce that something matters (vale ressaltar, isso importa, it\'s worth noting). Say the fact.',
-    tests: [lint('tic-importance')],
-    cases: [{ bad: 'Vale ressaltar que os hooks continuam úteis.', good: 'Os hooks continuam úteis, eu uso um pra bloquear commit com segredo.', where: 'post' }],
+    rule: 'Do not announce or grade importance (vale ressaltar, isso importa, isso ressalta a importância, reflete uma mudança mais ampla, it\'s worth noting, this matters, that\'s the whole point). Say the fact or its consequence.',
+    tests: [lint('tic-importance', 'importance-verdict')],
+    cases: [
+      { bad: 'Vale ressaltar que os hooks continuam úteis.', good: 'Os hooks continuam úteis, eu uso um pra bloquear commit com segredo.', where: 'post' },
+      { bad: 'A migração para o Worker reflete uma mudança mais ampla na forma como eu penso infraestrutura.', good: 'A migração para o Worker cortou o build de 4 minutos pra 40 segundos.', where: 'post' },
+      { bad: 'The cache is shared across workers. This matters because a stale key poisons the others.', good: 'The cache is shared across workers, so a stale key written by one is read by all the others.', where: 'post', lang: 'en' },
+      { bad: 'What I keep coming back to is how little of the harness I actually use.', good: 'I use two of the harness\'s eleven hooks, the secret scanner and the pre-push test run.', where: 'post', lang: 'en' },
+    ],
     research: [
       'Announcing that it matters ("isso importa", "por que isso importa", "o que realmente importa")',
       'Announcement crutch and the "vale X" family (vale ressaltar, é importante destacar, cabe mencionar, vale lembrar)',
@@ -309,8 +383,10 @@ export const CATALOG: readonly CatalogRule[] = [
     id: 'vague-future-benefit',
     category: 'Vocabulary',
     rule: 'No vague look ahead, no benefit for the reader and no benefit without a cost. Say the concrete result and what it cost.',
-    tests: [lint('tic-future-benefit')],
+    tests: [lint('tic-future-benefit', 'cost-free-benefit')],
     cases: [
+      { bad: 'Dá pra automatizar o review sem perder qualidade.', good: 'Automatizei o review e no primeiro mês ele deixou passar dois bugs.', where: 'post' },
+      { bad: 'Faster builds without sacrificing type safety.', good: 'Builds dropped from 4 minutes to 90 seconds, and tsc still runs in strict mode.', where: 'post', lang: 'en' },
       { bad: 'Olhando pra frente, isso adiciona mais uma camada à discussão.', good: 'Semana que vem eu testo o mesmo fluxo no repo do trabalho, que é bem maior.', where: 'post' },
       { bad: 'Esse hook é especialmente útil e pode te ajudar a evitar erros.', good: 'Esse hook me salvou de commitar um .env pelo menos duas vezes.', where: 'post' },
       { bad: 'Simplifiquei o setup sem abrir mão da flexibilidade.', good: 'Simplifiquei o setup e perdi o comando de review que eu tinha.', where: 'post' },
@@ -325,8 +401,9 @@ export const CATALOG: readonly CatalogRule[] = [
     id: 'inflated-vocabulary',
     category: 'Vocabulary',
     rule: 'A plain verb instead of an inflated one (usar, not utilizar; use, not leverage), and no corporate calque.',
-    tests: [lint('vocab-inflated', 'vocab-en', 'copula-en')],
+    tests: [lint('vocab-inflated', 'vocab-en', 'copula-en', 'vocab-en-trend')],
     cases: [
+      { bad: 'The intricate interplay between the cache and the database plays a key role.', good: 'The cache sits in front of Postgres, so a hit skips the 40 ms query.', where: 'post', lang: 'en' },
       { bad: 'Para realizar a migração, utilizei uma ferramenta que disponibiliza diversas funcionalidades.', good: 'Pra fazer a migração eu usei uma ferramenta que já tem hook nativo.', where: 'post' },
       { bad: 'I leverage a robust stack.', good: 'I use Postgres.', where: 'post', lang: 'en' },
       { bad: 'Astro serves as the foundation of the site.', good: 'The site is built on Astro.', where: 'post', lang: 'en' },
@@ -354,11 +431,49 @@ export const CATALOG: readonly CatalogRule[] = [
     research: [],
   },
   {
+    id: 'ai-word-density',
+    category: 'Vocabulary',
+    rule: 'No cluster of Portuguese AI-marker words (especialmente, sobretudo, posteriormente, se tornou, destacando, promovendo, ressalta, em última análise, "Enquanto isso,"): two within 300 words is a warning. Use virou, depois, principalmente, or cut.',
+    langs: ['pt'],
+    tests: [lint('vocab-density-pt')],
+    cases: [
+      { bad: 'O Claude Code se tornou a ferramenta padrão do time, sobretudo depois dos hooks.', good: 'O Claude Code virou a ferramenta padrão do time depois que saíram os hooks.', where: 'post' },
+    ],
+    research: [],
+  },
+  {
+    id: 'stock-narrative',
+    category: 'Vocabulary',
+    rule: 'No stock narrative phrasing in anecdotes: emotion containers ("a sense of", "the weight of", "a mix of X and Y"), "a poignant reminder of", the narrative words models overuse (palpable, unease, unspoken, amidst, grapple), the stock insomniac-desk opening ("três da manhã", "café frio", "cursor piscando") and an epiphany announced with a hinge ("foi aí que eu entendi", "a lição que fica"). Say the feeling plainly or show the event.',
+    langs: ['en', 'pt'],
+    tests: [lint('stock-narrative-en', 'stock-scene-pt', 'redemptive-arc-hinges')],
+    cases: [
+      {
+        bad: 'São três da manhã, o café já esfriou e o cursor pisca na tela do terminal. Abri o log de produção e comecei a ler.',
+        good: 'Às 9h14 o deploy falhou, o health check do Worker voltou 502 em 3 de 5 regiões. Abri o log e achei a migration que não tinha rodado.',
+        where: 'post',
+      },
+      {
+        bad: 'O deploy quebrou a produção numa sexta. Foi aí que eu entendi que o problema nunca foi o código. A lição que fica é confiar no time.',
+        good: 'O deploy quebrou a produção numa sexta. Foi aí que eu fui ler o changelog, e a 3.2 tinha mudado o default do pool. Voltei a versão e o bug do cache segue aberto.',
+        where: 'post',
+      },
+      { bad: 'Amidst the release there was a palpable unease, a poignant reminder of the stakes.', good: 'During the release nobody had tested the rollback plan, so we picked the smaller change.', where: 'post', lang: 'en' },
+    ],
+    research: [],
+  },
+  {
     id: 'evaluative-adjective',
     category: 'Vocabulary',
-    rule: 'Replace the adjective that judges (fundamental, significativo, incrivelmente, significant) with the data that justifies the judgment.',
-    tests: [lint('vocab-evaluative')],
-    cases: [{ bad: 'Uma solução incrivelmente prática e consistente.', good: 'Rodou 40 dias sem eu precisar mexer.', where: 'post' }],
+    rule: 'Replace the adjective that judges (fundamental, significativo, incrivelmente, significant), the intensifier or superlative ("absolutamente essencial", "de longe o melhor"), the hype word (vibrante, disruptivo, insights valiosos), the pair of near-synonyms ("claro e objetivo", "clear and concise") and the 2026-era judgment words (quietly, dependable, steady, deliberate) with the data that justifies the judgment.',
+    tests: [lint('vocab-evaluative', 'synonym-pair', 'vocab-era-en')],
+    cases: [
+      { bad: 'Uma solução incrivelmente prática e consistente.', good: 'Rodou 40 dias sem eu precisar mexer.', where: 'post' },
+      { bad: 'É absolutamente essencial configurar o RLS, e o livro traz insights valiosos.', good: 'Sem RLS, qualquer usuário logado lia a tabela inteira.', where: 'post' },
+      { bad: 'Uma experiência imersiva, com uma comunidade vibrante.', good: 'A plataforma mostra a nota de cada aula e a média da turma.', where: 'post' },
+      { bad: 'O review dá um feedback claro e objetivo.', good: 'O review apontou o null do PR #212 antes do merge.', where: 'post' },
+      { bad: 'The team quietly shipped a dependable fix.', good: 'The fix shipped on a Tuesday and ran 40 days without a restart.', where: 'post', lang: 'en' },
+    ],
     research: [
       'Adjectives that judge without describing (deliberado, consistente, sólido, significativo, robusto, prático)',
       'Pairs joined by "e" (rápido e confiável, segurança e escalabilidade)',
@@ -369,8 +484,9 @@ export const CATALOG: readonly CatalogRule[] = [
     id: 'technical-term',
     category: 'Vocabulary',
     rule: 'Use the field\'s technical term, never a vague paraphrase, a metaphor, a stock analogy or a component with a will of its own.',
-    tests: [lint('vague-phrase'), judge('technical-precision')],
+    tests: [lint('vague-phrase', 'stock-analogy-en'), judge('technical-precision')],
     cases: [
+      { bad: 'Think of an API as a waiter in a restaurant.', good: 'The API returns the order list, and the front end renders it in under 200 ms.', where: 'post', lang: 'en' },
       { bad: 'Qual é a coisa certa pra pedir', good: 'Modelagem de dados e regras de acesso (RLS)', where: 'title' },
       { bad: 'Uma infra que não cai nem te arruína', good: 'Infraestrutura escalável e manutenível', where: 'title' },
       { bad: 'Um projeto de fim de semana pra jogar fora', good: 'Um protótipo pra validar uma ideia', where: 'title' },
@@ -430,9 +546,13 @@ export const CATALOG: readonly CatalogRule[] = [
   {
     id: 'concrete-title',
     category: 'Titles',
-    rule: 'A short title with one strong fact from the post, no discovery verb, no SEO power word and no "and what I learned".',
-    tests: [manual('compare the title with the positive models in the research')],
-    cases: [{ bad: 'Desvendando o harness do Claude Code: o que muda para devs', good: 'Joguei fora 45 agentes que eu mesmo criei', where: 'post' }],
+    rule: 'A short title with one strong fact from the post, no discovery verb, no formula ("Unlocking the Power of X", "Beyond X", "From X to Y"), no promise of a result to the reader ("Como reduzir X", "em 5 minutos", "tudo o que você precisa saber") and no "and what I learned".',
+    tests: [manual('compare the title with the positive models in the research'), lint('payoff-promise-title', 'title-formula')],
+    cases: [
+      { bad: 'Desvendando o harness do Claude Code', good: 'Joguei fora 45 agentes que eu mesmo criei', where: 'headline' },
+      { bad: 'Como reduzir o custo da AWS pela metade', good: 'Cortei a conta da AWS de 800 pra 390 dólares desligando três NAT Gateways', where: 'headline' },
+      { bad: 'Unlocking the Power of Edge Caching', good: 'Edge caching cut our p95 from 900 ms to 120 ms', where: 'headline', lang: 'en' },
+    ],
     research: [
       'Long title that tries to hold the whole post',
       'Discovery verb opening the title (Desvendando, Desbloqueando, Dominando, Explorando, Revolucionando)',
@@ -483,15 +603,37 @@ export const CATALOG: readonly CatalogRule[] = [
   {
     id: 'no-filler',
     category: 'Structure',
-    rule: 'Every sentence carries information: no essay opening, no thesis roadmap, no conclusion that repeats, no moral at the end of a section, no optimistic closer.',
-    tests: [judge('no-filler')],
+    rule: 'Every sentence carries information: no essay opening ("No mundo atual", an exclamation like "Ah, o eterno debate!"), no thesis roadmap, checklist agenda or section announcement ("Neste post vamos ver o que é X, vantagens e desafios", "In this section, we..."), no conclusion that repeats the opening ("In short", "Together, these..."), no moral at the end of a section, no verdict handed to time ("só o tempo dirá", "a questão segue em aberto"), no optimistic closer or unargued value add-on ("construir um futuro mais justo", "trata-se de pessoas").',
+    tests: [judge('no-filler'), lint('exclamatory-opener', 'agenda-sentence', 'essay-cliche', 'summary-closer-en', 'summative-bundler', 'section-opener-en')],
     cases: [
+      { bad: 'Ah, o eterno debate de tabs contra espaços!', good: 'O formatter decidiu tabs contra espaços faz dois anos, com 2 espaços.', where: 'post' },
+      { bad: 'Neste post vamos ver o que é RLS, suas vantagens e desafios.', good: 'Só vou falar da policy de UPDATE, que foi onde o vazamento aconteceu.', where: 'post' },
+      { bad: 'No mundo atual, aprender a programar virou questão de sobrevivência.', good: 'Em março eu desliguei o Copilot por duas semanas e medi quanto tempo cada PR levava.', where: 'post' },
+      {
+        bad: 'Mais do que tecnologia, trata-se de pessoas, e no fim a gente precisa construir juntos.',
+        good: 'Se você usa o Claude no trabalho, desliga a chave de treino antes de colar código da empresa.',
+        where: 'post',
+      },
       {
         bad: 'Em um mundo cada vez mais dominado por agentes de IA, neste artigo vamos explorar como o harness evoluiu.',
         good: 'Abri meu ~/.claude ontem e tinha 20 comandos que eu não uso faz três meses.',
         where: 'post',
       },
       { bad: '...e o build caiu de 4 min pra 1 min. Isso mostra como simplificar o setup pode trazer ganhos reais.', good: '...e o build caiu de 4 min pra 1 min.', where: 'post' },
+      {
+        bad: 'Structured onboarding cut our ramp-up time in half.\n\nIn short, structured onboarding saves time, and a clear checklist and a buddy make new hires productive faster.',
+        good: 'Structured onboarding cut our ramp-up time in half.\n\nIf you want to try it, copy the 12-item checklist from our repo and give the next hire a bug from the backlog on day two.',
+        where: 'post',
+        lang: 'en',
+      },
+      { bad: 'Together, these changes cut the review time and made the team more confident.', good: 'The hook cut review time from two days to four hours, and nobody asked for the old flow back.', where: 'post', lang: 'en' },
+      {
+        bad: '## Setting up the hook\n\nIn this section, we walk through setting up the hook.',
+        good: '## So, is it the Evil Corp or not?\n\nI don\'t think so yet, since they still ship the opt-out and I tested it last week.',
+        where: 'post',
+        lang: 'en',
+      },
+      { bad: 'Se os agentes vão substituir o dev júnior, só o tempo dirá, e a questão segue em aberto.', good: 'Meu palpite é que em dois anos o dev júnior escreve menos código e revisa mais, e eu volto a medir isso em março.', where: 'post' },
     ],
     research: [
       'Conclusion that repeats the opening ("Em resumo", "Em suma", "Conclusão")',
@@ -505,20 +647,23 @@ export const CATALOG: readonly CatalogRule[] = [
   {
     id: 'no-template',
     category: 'Structure',
-    rule: 'No template block (TL;DR, Key takeaways, FAQ, myth vs fact, before and after, a "Conclusão" section). Labels and headings come from the subject.',
+    rule: 'No template block (TL;DR, Key takeaways, FAQ, myth vs fact, before and after, a "Conclusão" or "The bigger picture" section, a "Challenges and opportunities" bin). Labels and headings come from the subject.',
     tests: [lint('template-columns', 'template-heading')],
     cases: [
       { bad: 'Mito / Fato', good: 'A IA gera / Você decide', where: 'columns' },
       { bad: '## Conclusão', good: '## O que eu ainda não cacheio', where: 'post' },
+      { bad: '## Challenges and opportunities', good: '## The hook I couldn\'t kill', where: 'post', lang: 'en' },
+      { bad: '## The bigger picture', good: '## What broke on the second deploy', where: 'post', lang: 'en' },
     ],
     research: ['Template blocks (TL;DR, Principais aprendizados, FAQ, mito contra fato, antes e depois, o que vem por aí)'],
   },
   {
     id: 'lists-only-for-data',
     category: 'Structure',
-    rule: 'Arguments go in prose. Lists and tables only for data (names, measured numbers), with no bold-labeled bullets and no symmetric list of three.',
-    tests: [manual('look at each list and table: does it hold data or is it opinion shaped as a table?')],
+    rule: 'Arguments go in prose. Lists and tables only for data (names, measured numbers), with no bold-labeled bullets, no symmetric list of three, and no repeated triads of abstract qualities inside sentences ("faster, simpler, and more reliable").',
+    tests: [manual('look at each list and table: does it hold data or is it opinion shaped as a table?'), judge('abstract-triad')],
     cases: [
+      { bad: 'The new setup is faster, simpler, and more reliable. It all comes down to focus, discipline and consistency.', good: 'It builds in four minutes instead of nine, and I deleted fifteen commands.', where: 'post', lang: 'en' },
       {
         bad: '- **Velocidade:** mais rápido / - **Simplicidade:** menos comandos / - **Confiabilidade:** menos erros',
         good: 'Ficou mais rápido e eu apaguei uns quinze comandos, erro eu ainda tenho, mas são outros.',
@@ -554,9 +699,12 @@ export const CATALOG: readonly CatalogRule[] = [
   {
     id: 'concrete-detail',
     category: 'Structure',
-    rule: 'Concrete, true detail: a date, a version, how long it took, an episode told in the past, a number that does not look made up.',
-    tests: [judge('transplant')],
+    rule: 'Concrete, true detail: a date, a version, how long it took, an episode told in the past, a number that does not look made up, never a made-up stand-in ("Imagine a startup", "Imagine uma empresa", "Marcus Chen, a senior backend engineer", Acme).',
+    tests: [judge('transplant'), lint('stand-in-example')],
     cases: [
+      { bad: 'Imagine a startup that ships three times a day.', good: 'In March I moved the backend to Node 22 and the cold start fell from 4.1 s to 1.3 s.', where: 'post', lang: 'en' },
+      { bad: 'Imagine uma startup que faz deploy três vezes por dia e começa a perder pedidos.', good: 'Em março eu migrei o backend pro Node 22 e o cold start caiu de 4,1 s pra 1,3 s.', where: 'post' },
+      { bad: 'Marcus Chen, a senior backend engineer, told me the migration took a week.', good: 'Rafael, who runs the backend at BidChex, told me the migration took nine days.', where: 'post', lang: 'en' },
       {
         bad: 'Após a atualização, o desempenho melhorou significativamente.',
         good: 'Depois que eu atualizei pra 2.1 numa terça, o build caiu de uns 40 segundos pra 12.',
@@ -573,9 +721,14 @@ export const CATALOG: readonly CatalogRule[] = [
   {
     id: 'real-technical-example',
     category: 'Structure',
-    rule: 'A real technical example (version, exact error, command), with no "basta", "é só", "just" or "simply" and no code comment narrating the obvious.',
-    tests: [judge('technical-precision')],
+    rule: 'A real technical example (version, exact error, command), with no "basta", "é só", "just" or "simply" and no code comment narrating the obvious or left over from a chat ("# Example usage", "# Import the necessary libraries").',
+    tests: [judge('technical-precision'), lint('code-comment-boilerplate')],
     cases: [
+      {
+        bad: '```python\n# Example usage:\nprint(hashlib.sha256(b"post").hexdigest())\n```',
+        good: '```python\n# o hash do slug vira a chave no R2\nprint(hashlib.sha256(b"post").hexdigest())\n```',
+        where: 'post',
+      },
       {
         bad: 'Primeiro, certifique-se de ter o Node.js instalado. Em seguida, basta configurar suas variáveis de ambiente.',
         good: 'Eu tava no Node 20.11 e o npm run build cuspia ERR_REQUIRE_ESM no astro.config.mjs.',
@@ -618,6 +771,70 @@ export const CATALOG: readonly CatalogRule[] = [
         good: 'Com o cache, o p95 da rota /courses caiu de 820 ms pra 95 ms no meu teste local, com 50 requisições.',
         where: 'post',
       },
+    ],
+    research: [],
+  },
+  {
+    id: 'scoped-claim',
+    category: 'Structure',
+    rule: 'A result you saw stays scoped to where you saw it (your repo, your numbers, the times you tested), never a present-tense rule about a whole category, and every "garante", "consequentemente", "inevitavelmente", "ensures" shows the mechanism or the measurement.',
+    tests: [judge('scoped-claim')],
+    cases: [
+      {
+        bad: 'Subagentes reduzem pela metade o tempo de code review, o que consequentemente garante entregas mais rápidas.',
+        good: 'No meu repo, com três subagentes, o review do PR #212 levou uns 20 minutos, antes levava uma hora.',
+        where: 'post',
+      },
+    ],
+    research: [],
+  },
+  {
+    id: 'named-sources',
+    category: 'Structure',
+    rule: 'Every claim credited to others names the source and the year or links it ("especialistas apontam" and "studies show" fail), a famous name enters only when the paragraph needs its argument, a polished quote never comes from an unnamed "colleague", and no allusion credits an unnamed book or saying ("as a classic book puts it").',
+    tests: [lint('vague-attribution', 'decorative-authority', 'unnamed-quote', 'vague-allusion')],
+    cases: [
+      { bad: 'As a classic book on distributed systems puts it, the network is never reliable.', good: 'Kleppmann says it plainly in Designing Data-Intensive Applications (2017), the network is never reliable.', where: 'post', lang: 'en' },
+      { bad: 'Especialistas apontam que agentes de IA já são o padrão do mercado.', good: 'Na pesquisa do Stack Overflow de 2025, 84% dos devs disseram usar IA.', where: 'post' },
+      { bad: 'Segundo o filósofo John Locke, isso rompe o contrato social.', good: 'Quando o Copilot sugeriu apagar a migration, eu li o diff linha por linha.', where: 'post' },
+      {
+        bad: '"This change fundamentally improves how our team collaborates," my colleague explained.',
+        good: 'My colleague read the diff and said "huh, so that is why it is slow" before lunch.',
+        where: 'post',
+        lang: 'en',
+      },
+    ],
+    research: [],
+  },
+  {
+    id: 'no-strawman',
+    category: 'Structure',
+    rule: 'Do not argue with no one: never rebut an objection or reject an option ("A tempting approach would be...", "Você pode pensar que...") that nobody raised. Delete the defense, and if it guarded a real claim, state that claim.',
+    tests: [lint('strawman-setup'), judge('no-strawman')],
+    cases: [
+      { bad: 'Você pode pensar que é só aumentar o timeout.', good: 'Eu aumentei o timeout pra 30 segundos e o erro continuou.', where: 'post' },
+      { bad: 'A tempting approach would be to retry forever, but that would drop every session.', good: 'I set the retry limit to three, because the fourth attempt always hit the same expired token.', where: 'post', lang: 'en' },
+    ],
+    research: [],
+  },
+  {
+    id: 'no-chat-residue',
+    category: 'Structure',
+    rule: 'No residue of the chat that drafted the text: assistant openers and offers ("Claro! Aqui está", "Certainly!", "Espero ter ajudado", "If you want, I can"), knowledge-cutoff stubs ("As of my last knowledge update", "Até a minha última atualização"), citation tokens and tracking tags (utm_source=chatgpt.com, oaicite, [cite: 1]), interface symbols in prose (arrows and approx signs as shorthand, status emoji, box drawing), and the marks a humanizer leaves (a word mixing Latin and Cyrillic letters, a thin space, "multi, tenant", "week-and", "Results?, mixed").',
+    tests: [lint('chat-residue', 'chat-link-residue', 'unicode-residue', 'cleanup-residue')],
+    cases: [
+      { bad: 'As of my last knowledge update, Astro does not support server islands.', good: 'Astro 5 shipped server islands in December 2024, and I moved the blog to it in March.', where: 'post', lang: 'en' },
+      { bad: 'Até a minha última atualização, o Bun ainda não suportava Windows.', good: 'Em março de 2026 a doc do Bun já listava suporte a Windows, e o build passou no meu notebook.', where: 'post' },
+      { bad: 'O dеploy falhou na sexta.', good: 'O deploy falhou na sexta.', where: 'post' },
+      { bad: 'The multi, tenant cache broke, and it shipped in a week-and it shows. Results?, mixed.', good: 'The multi-tenant cache broke, and it shipped in a week, and it shows. Results were mixed.', where: 'post', lang: 'en' },
+      { bad: 'Claro! Aqui está uma versão mais enxuta do post.', good: 'O harness falhou duas vezes antes de eu trocar o modelo.', where: 'post' },
+      { bad: 'Yes, on Postgres 16. I hope this helps!', good: 'Yes, on Postgres 16. On 15 the planner ignores the index.', where: 'post', lang: 'en' },
+      {
+        bad: 'O Pix passou o cartão em 2023 ([bcb.gov.br](https://www.bcb.gov.br/pix?utm_source=chatgpt.com)).',
+        good: 'O Pix passou o cartão em 2023, como mostra o [relatório anual do Banco Central](https://www.bcb.gov.br/pix).',
+        where: 'post',
+      },
+      { bad: 'O build caiu de 4 → 1 minuto.', good: 'O build caiu de 4 pra 1 minuto.', where: 'post' },
     ],
     research: [],
   },
@@ -671,9 +888,15 @@ export const CATALOG: readonly CatalogRule[] = [
   {
     id: 'take-a-side',
     category: 'Voice',
-    rule: 'Take a side with personal conviction and say when you don\'t know or changed your mind, with no artificial balance, litotes or empty superlative.',
+    rule: 'Take a side with personal conviction and say when you don\'t know or changed your mind, with no artificial balance, no praising every side as valid without choosing, no litotes or empty superlative.',
     tests: [judge('voice')],
     cases: [
+      {
+        bad: 'Both approaches are completely valid, and there is real wisdom on both sides of the monolith vs microservices debate.',
+        good: "I'd stay on the monolith, we're three devs and deploy once a day.",
+        where: 'post',
+        lang: 'en',
+      },
       {
         bad: 'O harness é poderoso, mas workflows customizados também têm seu valor, e o ideal é encontrar um equilíbrio.',
         good: 'Pra mim o harness ganhou. Mantive só dois comandos.',
@@ -708,6 +931,131 @@ export const CATALOG: readonly CatalogRule[] = [
       'Complaining, being ironic and laughing at yourself',
       'A little looseness is human (tem um, muito, meio que, o fato de que, o melhor que eu já usei)',
     ],
+  },
+
+  {
+    id: 'no-unasked-validation',
+    category: 'Voice',
+    rule: 'Do not validate a feeling the reader never expressed ("it\'s completely normal to feel frustrated", "you\'re not alone"). Say what happened or what to do.',
+    langs: ['en'],
+    tests: [lint('therapeutic-en')],
+    cases: [
+      {
+        bad: "If you've been fighting this error for hours, it's completely normal to feel frustrated.",
+        good: 'I fought this error for four hours before I saw the cache key changed on every run.',
+        where: 'post',
+        lang: 'en',
+      },
+    ],
+    research: [],
+  },
+  {
+    id: 'voice-survives-editing',
+    category: 'Voice',
+    rule: 'After any AI edit, polish or translation, every first-person event in João\'s draft is still something he did or saw, not turned passive or impersonal, not swapped for a statistic or a general claim, and with its numbers, names and local details intact.',
+    tests: [judge('voice-survival')],
+    cases: [
+      {
+        bad: 'The deploy failed twice before the missing environment variable was identified.',
+        good: 'I broke the deploy twice before I noticed the env var was missing.',
+        where: 'post',
+        lang: 'en',
+      },
+    ],
+    research: [],
+  },
+
+  // ---------- added in the second research round (2026-11-29) ----------
+  {
+    id: 'commit-to-a-verdict',
+    category: 'Voice',
+    rule: 'Commit to a verdict: do not announce that the subject is complex or "depends" without naming the condition ("é uma questão complexa", "não existe bala de prata"), do not settle on a stock middle ground ("o segredo está no equilíbrio", "nem oito nem oitenta"), say a negative result about your own work plainly ("would benefit from", "no small feat" fail), and give advice directly instead of only through suggestions ("you might want to consider").',
+    tests: [lint('complexity-tokens', 'golden-mean-verdict', 'softened-verdict-en', 'indirect-advice-en'), judge('voice')],
+    cases: [
+      {
+        bad: 'Escolher entre monolito e microsserviços é uma questão complexa, cheia de nuances, e não existe bala de prata.',
+        good: 'Eu ficaria no monolito, porque com 3 devs e um deploy por dia microsserviço só adiciona rede e mais um pipeline pra quebrar.',
+        where: 'post',
+      },
+      {
+        bad: 'O problema não é a IA, é o excesso de confiança nela. Nem oito nem oitenta, o segredo está no equilíbrio.',
+        good: 'Deixo o agente abrir o PR, mas leio o diff inteiro antes do merge, semana passada ele apagou um teste pra fazer a suíte passar.',
+        where: 'post',
+      },
+      {
+        bad: 'The migration script would benefit from better error handling, and getting the Worker to read from R2 was no small feat.',
+        good: 'The migration script crashed on the first bad row and left half the users migrated, and getting the Worker to read from R2 took two days.',
+        where: 'post',
+        lang: 'en',
+      },
+      {
+        bad: 'You might want to consider adding a retry before the job gives up. It may be helpful to explore a queue instead of a cron.',
+        good: 'Add a retry before the job gives up. I\'d move this to a queue and drop the cron.',
+        where: 'post',
+        lang: 'en',
+      },
+      { bad: 'The setup is less than ideal and leaves something to be desired.', good: 'The outage stems from a missing index.', where: 'post', lang: 'en' },
+    ],
+    research: [],
+  },
+  {
+    id: 'no-stock-slots',
+    category: 'Voice',
+    rule: 'No fixed evaluation slots ("oportunidades e desafios", a "por um lado / por outro lado" balance filled with benefícios and desafios). Name the concrete gain and the concrete problem, and say which one wins for you.',
+    langs: ['pt'],
+    tests: [lint('opportunities-challenges-pair', 'on-one-hand-slots')],
+    cases: [
+      {
+        bad: 'Os devs têm se deparado com oportunidades e desafios. Por um lado, os agentes oferecem maior eficiência e agilidade. Por outro lado, trazem desafios de segurança e privacidade.',
+        good: 'O agente cortou meu tempo de revisão pela metade, mas vazou um token num log, e por isso não uso mais ele em repo com secret.',
+        where: 'post',
+      },
+    ],
+    research: [],
+  },
+  {
+    id: 'dated-present',
+    category: 'Structure',
+    rule: 'The text\'s present is its pubDate: no claim anchored to an older year as if it were still current ("As of 2024, Astro 5 is still in beta" in a 2026 post), and no date placeholder ("2025-XX-XX", "[date]"). Check versions, prices and beta status against a source dated near the pubDate.',
+    tests: [lint('stale-present', 'date-placeholder')],
+    cases: [
+      { bad: 'As of 2024, Astro 5 is still in beta, so I kept the blog on Astro 4.', good: 'Astro 5 shipped in December 2024, and I moved this blog to it the next spring.', where: 'post', lang: 'en' },
+      { bad: 'Última atualização em 2025-XX-XX.', good: 'Atualizei este post em 20 de novembro de 2026.', where: 'post' },
+    ],
+    research: [],
+  },
+  {
+    id: 'alt-text',
+    category: 'Structure',
+    rule: 'Alt text and captions say what is in the image and why it is in the post, without a meta opener ("Essa imagem mostra", "Fotografia de") or a mood verdict ("transmitindo uma sensação de paz").',
+    langs: ['pt'],
+    tests: [lint('alt-text-no-mood')],
+    cases: [
+      {
+        bad: '![Essa imagem mostra uma praia ao pôr do sol, transmitindo uma sensação de paz e tranquilidade.](./praia.jpg)',
+        good: '![Painel de progresso do curso de AWS no celular, com 31 de 234 aulas lidas e o botão Continuar na aula 5.1](./progresso.png)',
+        where: 'post',
+      },
+    ],
+    research: [],
+  },
+  {
+    id: 'sources-resolve',
+    category: 'Structure',
+    rule: 'Every link, identifier, quote and package opens the exact item it claims: links resolve (no 404 or 410), a DOI or arXiv id lands on the cited title and year, a quote is found verbatim in the cited work, every package in an install command exists on its registry, and every API in a snippet shown as current exists in the version the post states. No placeholder identifier ("rbca.2021.xxxx", "REsp 1.234.567/XX").',
+    tests: [
+      manual('run scripts/check-sources.ts on the post (it lists every link that fails and every npm package that is not on the registry), open the 401/403/429 links by hand, search each quote verbatim in the cited work, and check each API in a snippet against the changelog of the version the post states'),
+      lint('source-placeholder'),
+    ],
+    cases: [
+      {
+        bad: 'O estudo de Silva et al. (2021) cortou 40% das falhas (https://doi.org/10.5753/rbca.2021.xxxx).',
+        good: 'O repositório que eu uso é o https://github.com/Yeachan-Heo/oh-my-claudecode, e o 84% vem da pesquisa do Stack Overflow de 2025 (https://survey.stackoverflow.co/2025/ai).',
+        where: 'post',
+      },
+      { bad: 'O STJ já decidiu isso no REsp 1.234.567/XX, Rel. Min. XXX.', good: 'O STJ decidiu isso no REsp 1.810.444/SP, em 2021.', where: 'post' },
+    ],
+    research: [],
   },
 
   // ---------- Translation ----------
@@ -797,6 +1145,135 @@ export const CATALOG: readonly CatalogRule[] = [
     research: ['Bait closer ("E você, o que acha? 👇", "Concorda?")'],
   },
   {
+    id: 'platform-fit',
+    category: 'Social media',
+    rule: 'Each republish file fits where it is published: no Markdown where it shows as plain text (LinkedIn, Instagram, X, Bluesky, Threads, a carousel label), "link na bio" only on Instagram, "link in the comments" only on LinkedIn, "swipe" only where there are slides, no pointer to a link the block does not have, and no unfilled placeholder ("[link do vídeo]").',
+    tests: [lint('unrendered-markdown', 'format-mismatched-directive', 'dangling-link-pointer')],
+    cases: [
+      { bad: '**Lesson 1** Ship small. I lost a week to one 2,000-line PR.', good: 'Lesson one, ship small. I lost a week to one 2,000-line PR.', where: 'copy', lang: 'en' },
+      { bad: 'Post completo no meu blog, link na bio. Assista aqui [link do vídeo].', good: 'O post completo tá no blog, link no primeiro comentário.', where: 'copy' },
+      { bad: 'O post completo tá no blog, link nos comentários.', good: 'Post completo no meu blog, link na bio.', where: 'instagram' },
+      { bad: 'O checklist completo tá no link abaixo.', good: 'O checklist completo tá em https://joaopster.com/pt/blog/x', where: 'copy' },
+      { bad: '**A IA gera** / Você decide', good: 'A IA gera / Você decide', where: 'columns' },
+      { bad: 'O passo a passo tá na [doc do Supabase](https://supabase.com/docs).', good: 'O passo a passo tá na doc do Supabase, em supabase.com/docs.', where: 'body' },
+      { bad: 'Arrasta pro lado pra ver os 3 erros. https://joaopster.com/pt/blog/x', good: 'Os 3 erros que eu cometi tão no post: https://joaopster.com/pt/blog/x', where: 'short' },
+      { bad: 'Roda em 3 minutos, o vídeo tá aqui [link do vídeo].', good: 'Roda em 3 minutos antes de cada push.', where: 'code-slide' },
+      { bad: 'O exemplo completo tá em [link do repo].', good: 'O exemplo completo tá em https://github.com/joaopster/exemplo.', where: 'devto' },
+    ],
+    research: [],
+  },
+  {
+    id: 'no-platform-ask',
+    category: 'Social media',
+    rule: 'The LinkedIn post and cta slide never ask for a comment, a repost or a DM (at most one save or follow ask). The Instagram caption and cta slide never ask for comments, tags, likes or shares, only "Salva pra consultar depois".',
+    tests: [lint('platform-engagement-ask')],
+    cases: [
+      { bad: 'The sources and my setup are on the blog. Repost it for your team.', good: 'The sources and my setup are on the blog. Save it for later.', where: 'cta', lang: 'en' },
+      { bad: 'Eu medi o tempo de review. Comente aqui qual ferramenta você usa.', good: 'Eu medi o tempo de review. Salva pra consultar depois.', where: 'instagram' },
+      {
+        bad: 'O Stryker gera um relatório em HTML. Compartilhe com quem revisa PR.',
+        good: 'O Stryker compartilha o relatório em HTML e o Fowler comenta isso. Quem curte TypeScript vai reconhecer o padrão.',
+        where: 'instagram',
+      },
+      {
+        bad: 'Comment below with your setup.\n\nhttps://joaopster.com/en/blog/x/?utm_source=linkedin',
+        good: 'Comment density in the generated code dropped by half.\n\nhttps://joaopster.com/en/blog/x/?utm_source=linkedin&utm_medium=social',
+        where: 'linkedin',
+        lang: 'en',
+      },
+      {
+        bad: 'I cut my review time in half with one hook. Let me know how you do it.\n\nhttps://joaopster.com/en/blog/x/?utm_source=linkedin',
+        good: 'I cut my review time in half with one hook.\n\nhttps://joaopster.com/en/blog/x/?utm_source=linkedin',
+        where: 'linkedin',
+        lang: 'en',
+      },
+    ],
+    research: [],
+  },
+  {
+    id: 'linkedin-link-in-post',
+    category: 'Social media',
+    rule: 'The LinkedIn post ends with the EN blog URL alone on its last line (João, 2026-11-29), and the cta slide does not send readers to the comments. The first comment opens with one extra fact from the post, then the PT and ES links. Every blog link João posts himself on LinkedIn and Discord carries ?utm_source=<network>.',
+    tests: [lint('linkedin-link-placement', 'first-comment-fact', 'missing-utm')],
+    cases: [
+      {
+        bad: 'I cut my review time in half with one hook. The full post is on my blog.',
+        good: 'I cut my review time in half with one hook. The full post is on my blog.\n\nhttps://joaopster.com/en/blog/x/?utm_source=linkedin',
+        where: 'linkedin',
+        lang: 'en',
+      },
+      { bad: 'The sources are on the blog. Link in the comments.', good: 'The sources are on the blog, linked in the post text.', where: 'cta', lang: 'en' },
+      {
+        bad: 'https://joaopster.com/blog/x/?utm_source=linkedin',
+        good: 'O hook roda em 3 segundos.\nPortuguês: https://joaopster.com/blog/x/?utm_source=linkedin',
+        where: 'linkedin-comment',
+      },
+      {
+        bad: 'O hook roda em 3 segundos.\nPortuguês: https://joaopster.com/blog/x/',
+        good: 'O hook roda em 3 segundos.\nPortuguês: https://joaopster.com/blog/x/?utm_source=linkedin',
+        where: 'linkedin-comment',
+      },
+    ],
+    research: [],
+  },
+  {
+    id: 'short-post-shape',
+    category: 'Social media',
+    rule: 'The X / Bluesky post ends with the post URL on its last line, never in a reply. The Threads post has at most 500 characters, one topic tag and no generic question ("O que vocês acham?") or request for replies.',
+    tests: [lint('x-link-last', 'threads-post-shape')],
+    cases: [
+      {
+        bad: 'Eu cortei 40% do tempo de CI com um cache do Claude Code. Link na resposta.',
+        good: 'Eu cortei 40% do tempo de CI com um cache do Claude Code.\nhttps://joaopster.com/blog/x/',
+        where: 'short',
+      },
+      {
+        bad: 'Eu cortei 40% do tempo de CI com um cache. O que vocês acham? #ci #devops',
+        good: 'Eu cortei 40% do tempo de CI com um cache. Quem mais mede o CI por etapa? #ci',
+        where: 'threads',
+      },
+      {
+        bad: 'Eu cortei 40% do tempo de CI com um cache. O que vocês acham? #ci',
+        good: 'Eu cortei 40% do tempo de CI com um cache. O que vocês acham de medir o CI por etapa? #ci',
+        where: 'threads',
+      },
+    ],
+    research: [],
+  },
+  {
+    id: 'no-unicode-styling',
+    category: 'Social media',
+    rule: 'Plain letters, never Unicode "bold" or "italic" generators: screen readers and search do not read them as words.',
+    tests: [lint('unicode-styled-text')],
+    cases: [{ bad: '\u{1D5D8}\u{1D5F0} migrei pro Postgres.', good: 'Eu migrei pro Postgres.', where: 'instagram' }],
+    research: [],
+  },
+  {
+    id: 'no-stock-social-frame',
+    category: 'Social media',
+    rule: 'No stock LinkedIn frame or CTA ("Read that again.", "Let that sink in.", "Full stop.", "Follow for more", "Comenta GUIA que eu te mando"). A real closing question or a P.S. is fine.',
+    tests: [lint('stock-social-frame')],
+    cases: [
+      { bad: 'Comenta GUIA que eu te mando o checklist.', good: 'O checklist completo tá no post do blog.', where: 'copy' },
+      { bad: 'I moved to Postgres. Read that again.', good: 'I moved to Postgres and the bill fell by half.', where: 'copy', lang: 'en' },
+    ],
+    research: [],
+  },
+  {
+    id: 'direct-replies',
+    category: 'Social media',
+    rule: 'A reply to a post or comment goes straight to João\'s point in a few informal sentences, without praising the author first, restating their claim, a stock congratulation or a closing "curioso pra saber como você...".',
+    tests: [lint('reply-stock'), judge('reply-shape')],
+    cases: [
+      {
+        bad: 'Que reflexão importante! Curioso pra saber como você lida com isso no seu time.',
+        good: 'Passei por isso ano passado com o Supabase, migra logo que dói menos.',
+        where: 'copy',
+      },
+    ],
+    research: [],
+  },
+  {
     id: 'no-emoji-bullets',
     category: 'Social media',
     rule: 'No emoji as a line bullet.',
@@ -807,9 +1284,17 @@ export const CATALOG: readonly CatalogRule[] = [
   {
     id: 'few-hashtags',
     category: 'Social media',
-    rule: 'At most three hashtags, specific ones, at the end.',
-    tests: [lint('hashtag-pile')],
-    cases: [{ bad: 'Eu migrei.\n\n#IA #ClaudeCode #Produtividade #Inovação', good: 'Eu migrei.\n\n#claudecode', where: 'copy' }],
+    rule: 'No hashtag in the LinkedIn post (the topic words go in the text). Elsewhere at most three, specific ones, at the end.',
+    tests: [lint('hashtag-pile', 'linkedin-hashtag')],
+    cases: [
+      { bad: 'Eu migrei.\n\n#IA #ClaudeCode #Produtividade #Inovação', good: 'Eu migrei.\n\n#claudecode', where: 'copy' },
+      {
+        bad: 'I moved our CI to Claude Code hooks.\n\n#claudecode\n\nhttps://joaopster.com/en/blog/x/?utm_source=linkedin',
+        good: 'I moved our CI to Claude Code hooks.\n\nhttps://joaopster.com/en/blog/x/?utm_source=linkedin',
+        where: 'linkedin',
+        lang: 'en',
+      },
+    ],
     research: ['Stack of generic hashtags'],
   },
   {

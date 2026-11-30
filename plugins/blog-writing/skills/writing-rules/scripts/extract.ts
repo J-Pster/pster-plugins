@@ -68,6 +68,16 @@ interface Line {
   readonly text: string;
 }
 
+/** Alt text and captions of a line (![alt](src), alt="...", <figcaption>), which plainText() drops. */
+function altTexts(line: string): string[] {
+  const found = [
+    ...[...line.matchAll(/!\[([^\]]+)\]\([^)]*\)/g)].map((m) => m[1]),
+    ...[...line.matchAll(/\balt="([^"]+)"/g)].map((m) => m[1]),
+    ...[...line.matchAll(/<figcaption>(.*?)<\/figcaption>/g)].map((m) => m[1]),
+  ];
+  return found.map((t) => t.trim()).filter(Boolean);
+}
+
 /** Groups prose lines into paragraphs, headings and list items, skipping tables, quotes and imports. */
 function proseSegments(lines: readonly Line[], fixedLang: Lang | undefined): Segment[] {
   const out: Segment[] = [];
@@ -80,6 +90,7 @@ function proseSegments(lines: readonly Line[], fixedLang: Lang | undefined): Seg
   };
   for (const line of lines) {
     const t = line.text.trim();
+    for (const alt of altTexts(t)) out.push({ text: alt, role: 'alt', lang: fixedLang ?? guessLang(alt), where: `line ${line.n} (alt)` });
     if (t === '' || t === '---' || /^(\||>|import |export )/.test(t)) {
       flush();
       continue;
@@ -151,10 +162,13 @@ function copySegments(source: string): Segment[] {
       block.push({ n: idx + 1, text: '' });
       return;
     }
-    block.push({ n: idx + 1, text: innerCode ? '' : raw });
+    block.push({ n: idx + 1, text: innerCode || LANGUAGE_LINK.test(raw) ? '' : raw });
   });
   return out;
 }
+
+/** A "Português: <url>" line of a first comment is a labeled link, not a sentence, so prose rules skip it. */
+const LANGUAGE_LINK = /^\s*(?:Português|Portuguese|Inglês|English|Espanhol|Español|Spanish|PT|EN|ES)\s*:\s*https?:\/\/\S+\s*$/u;
 
 export function formatOf(path: string, source: string): Format {
   if (path.endsWith('.json')) return 'carousel';
@@ -165,14 +179,14 @@ export function parseDoc(path: string, source: string): Doc {
   const format = formatOf(path, source);
   if (format === 'carousel') {
     const spec = JSON.parse(source) as { lang: Lang; slides: Record<string, unknown>[] };
-    return { path, format, lang: spec.lang, segments: carouselSegments(spec) };
+    return { path, format, lang: spec.lang, segments: carouselSegments(spec), raw: source };
   }
   if (format === 'post') {
     const lang = langFromPath(path) ?? guessLang(source);
-    return { path, format, lang, segments: postSegments(source, lang) };
+    return { path, format, lang, segments: postSegments(source, lang), raw: source };
   }
   const segments = copySegments(source);
-  return { path, format, lang: langFromPath(path) ?? guessLang(source), segments };
+  return { path, format, lang: langFromPath(path) ?? guessLang(source), segments, raw: source };
 }
 
 export function loadDoc(path: string): Doc {

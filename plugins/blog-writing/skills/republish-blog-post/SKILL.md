@@ -1,6 +1,6 @@
 ---
 name: republish-blog-post
-description: Republishes a post that is already live on João's blog (joaopster.com) on other platforms, adapted to each one, never copied. Generates the LinkedIn carousel (PDF, in English) and the Instagram carousel (PNGs, in Portuguese) in the site's design, the LinkedIn post text without a link, the TabNews and Dev.to versions (and publishes to both through the API), and the short posts for X, Bluesky, Threads and Discord. Use when João asks to republish, promote, distribute or share a post, make the carousel, the LinkedIn or Instagram post, send it to TabNews or Dev.to, or make the versions for other platforms or social networks, e.g. "republica o post", "divulga o post", "faz o carrossel", "faz o post do LinkedIn", "manda pro TabNews", "manda pro Dev.to", "faz as versões pras redes sociais", "republish the post", "make the carousel", "post it to Dev.to".
+description: Republishes a post that is already live on João's blog (joaopster.com) on other platforms, adapted to each one, never copied. Generates the LinkedIn carousel (PDF, in English) and the Instagram carousel (PNGs, in Portuguese) in the site's design, the LinkedIn post text (with the EN link on its last line), the TabNews and Dev.to versions (and publishes to both through the API), and the short posts for X, Bluesky, Threads and Discord. Use when João asks to republish, promote, distribute or share a post, make the carousel, the LinkedIn or Instagram post, send it to TabNews or Dev.to, or make the versions for other platforms or social networks, e.g. "republica o post", "divulga o post", "faz o carrossel", "faz o post do LinkedIn", "manda pro TabNews", "manda pro Dev.to", "faz as versões pras redes sociais", "republish the post", "make the carousel", "post it to Dev.to".
 ---
 
 # Republish a blog post
@@ -25,11 +25,12 @@ Everything goes to `republish/<slug>/`, at the root of the repository (outside g
 | File | Platform | Language |
 |---|---|---|
 | `carousel-en.pdf` | LinkedIn, document carousel | EN |
-| `linkedin.md` | LinkedIn, post text and first comment | EN |
-| `carousel-pt/01.png` onward | Instagram, carousel | PT |
-| `instagram.md` | Instagram, caption | PT |
+| `linkedin.md` | LinkedIn, post text, first comment, optional repost line and format | EN |
+| `carousel-en/01.png` | LinkedIn, optional single-image post (the cover slide) | EN |
+| `carousel-pt/01.png` onward | Instagram, carousel (3:4) | PT |
+| `instagram.md` | Instagram, caption, alt text per slide and bio link | PT |
 | `tabnews-devto.md` | TabNews (summary) and Dev.to (full) | PT and EN |
-| `short-posts.md` | X, Bluesky and Threads, and Discord | PT and EN |
+| `short-posts.md` | X and Bluesky, Threads, and Discord | PT and EN (Threads and Discord in PT) |
 
 The languages are João's decision: LinkedIn and Dev.to in English, Instagram, TabNews and Discord in Portuguese, the short post in both.
 
@@ -45,21 +46,26 @@ Post URLs: `https://joaopster.com/blog/<slug>/` (PT), `https://joaopster.com/en/
 
 ### 2. Carousel (the main piece)
 
-Follow `references/carousel.md` and write each slide with the method in `references/voice.md` (mine the post's sentences, in first person, instead of writing labels). In short: write `carousel-en.json` from the EN version and `carousel-pt.json` from the PT one, with the same slides, run `npm run carousel -- republish/<slug>/carousel-en.json` and the same for PT, open each preview with Read and fix anything ugly or cramped until the carousel looks good. Put real care here: it is the piece João most wants to get right.
+Follow `references/carousel.md` and write each slide with the method in `references/voice.md` (mine the post's sentences, in first person, instead of writing labels). In short: write `carousel-en.json` from the EN version and `carousel-pt.json` from the PT one, with the same slides (`carousel-pt.json` carries `"format": "3:4"` for Instagram, `carousel-en.json` keeps the default 4:5 for LinkedIn), run `npm run carousel -- republish/<slug>/carousel-en.json` and the same for PT, open each preview with Read and fix anything ugly or cramped until the carousel looks good. Put real care here: it is the piece João most wants to get right.
 
 ### 3. `linkedin.md`
 
 The post that goes with the carousel on LinkedIn, in English. File format:
 
-- `## Post`: the text in a code block, plain text, no markdown, 800 to 1,300 characters (in a document post the text length barely changes reach, with a small peak between 800 and 1,000). It opens with a lived moment or the strongest fact in the post (never with a question), states the thesis, one concrete case from João and one or two of his numbers, and says what the reader will take away by swiping through the slides. It ends by saying the full post is on the blog and the link is in the first comment, plus the sentence saying the post is in three languages. **No link in the post body.**
-- `## Primeiro comentário` (first comment): in a code block, one short sentence and the EN link to the post, plus the PT and ES links with the language name. João posts this comment right after publishing.
+- `## Post`: the text in a code block, plain text, no markdown, about 1,200 to 1,800 characters (roughly 200 to 300 words), never under about 100 words. [F] This is engagement, not reach: in AuthoredUp (702k posts, Jul 2025 to Jun 2026), document posts of 200 to 300 words scored 1.24x the document median and those under 100 words 0.72x. Correlational, not split by follower count, and nothing is gained past 300 words (1.44x vs 1.46x). The first sentence is short: under 40 characters ideally, 80 at most (AuthoredUp, 323k posts: median engagement 2.61% under 40 characters vs 2.08% over 200, falling steadily). The whole hook (a lived moment or the strongest fact, plus the tool or number) is complete within the first ~140 characters and 3 rendered lines. Blank lines count, and a document post shows less, so aim lower (Inkpost/Growtempo: about 140 characters on mobile, 210 on desktop). Do not make that first sentence its own one-line paragraph, and never open with a question. The hook carries one detail only João could know (his number, his incident, his decision) and a clear stance (LinkedIn limits the reach of generic AI-looking posts, see `references/carousel.md`). The body states 2 to 4 of the carousel's actual claims in plain sentences, not "swipe to see": the post text is the only searchable and accessible version of a PDF document, which gets a title but no per-page alt text (Kalovio, 2026-09). Then the sentence saying the post is in three languages, with the Portuguese and Spanish versions in the first comment. **The last line is the EN post URL alone**, `https://joaopster.com/en/blog/<slug>/?utm_source=linkedin` (João's decision of 2026-11-29, evidence in `references/platforms.md`). Count the characters with a script.
+- `## Primeiro comentário` (first comment): in a code block, it opens with one extra fact from the post that is not in the carousel, then the PT and ES links with the language name, each with `?utm_source=linkedin`. João posts it right after publishing and pins it (pinning came back in mid-October 2026).
+- `## Repost` (optional): in a code block, one new sentence of context (a different fact, not the hook) for a single self-repost about 6 hours after publishing. Never a second one.
 - `## Título do documento` (document title): in a code block, the title LinkedIn asks for when uploading the PDF and shows next to the cover in the feed. A statement that complements the cover rather than repeating it (the English post title usually works).
+- `## Formato` (format): one line, `Format: document` (the default, `carousel-en.pdf`) or `Format: image` (the single-image option, `carousel-en/01.png` with the same post text as caption). João sets it after publishing, so a comparison after ~5 posts has data. "Single-image option" in `references/carousel.md` says when to prefer the image. João alternates formats across posts, never both for the same post.
 
-LinkedIn rules are in `references/platforms.md`: no stacked hashtags (at most three at the end, specific ones), no emoji bullets, no one-sentence paragraphs, no empty hook and no closer like "What do you think?".
+LinkedIn rules are in `references/platforms.md`: zero hashtags (the topic words go in the text), no emoji bullets, no one-sentence paragraphs, no empty hook, no closer like "What do you think?", and no ask for a comment, a repost or a DM (at most one save or follow ask). The `writing-rules` lint checks the hashtags, the asks, the last-line URL, the first comment and the `utm_source`.
 
 ### 4. `instagram.md`
 
-The Instagram carousel caption, in Portuguese, in a code block. 600 to 1,500 characters, the same strong opening, a summary of what the slides show, and "Post completo no meu blog, link na bio" at the end (a link in an Instagram caption is not clickable). The words someone would search for on Instagram ("Claude Code", "programação", "segurança") go in the caption text, because Instagram search matches on text. At most three specific hashtags at the end (the limit is five, and Mosseri says they help search but do not increase reach). Do not ask for comments, tags or shares: that removes the post from recommendations. "Salva pra consultar depois" (save it for later) is fine.
+- `## Legenda` (caption): in Portuguese, in a code block, about 1,000 to 1,500 characters, 600 as the floor, with no padding: every sentence adds something the slides do not show (the story, what extra is on the blog, the sources). [F] Virev (within account, 4.49M posts, Oct 2026): carousels with 1,001+ characters got 1.20x likes vs 1.14x at 501 to 1,000 (likes only, not clicks). The first sentence holds the claim and the phrase a Brazilian reader would search ("Claude Code", "programação", "segurança"), within about 125 characters, because only that much shows before "mais" and Instagram search matches on text. Plain letters, never Unicode bold, so screen readers and search read it (a reasoned choice, not a finding; the lint rejects it). "Post completo no meu blog, link na bio" near the end (a link in an Instagram caption is not clickable). At most three specific hashtags at the end (the limit is five, and Mosseri says they help search but do not increase reach). Do not explicitly ask for comments, shares, likes or tags, and never ask for a specific word, number or emoji: Instagram does not recommend those posts to non-followers (Instagram via Social Media Today, 2024-06-05). A genuine open question is not bait. The one ask is "Salva pra consultar depois" (save it for later). Count the characters with a script.
+- `## Alt text`: in a code block, one PT line per slide, numbered like the PNGs (`01: ...`), saying what the slide shows with its key claim or number. João pastes each line in the slide's advanced settings (Acessibilidade) when publishing.
+- `## Bio`: the link João puts in the bio while the post is fresh, `https://joaopster.com/blog/<slug>/?utm_source=instagram`.
+- Optional, at publish time: a quiet instrumental track from the Instagram library. Reportedly it lets a carousel appear in the Reels viewer (Uppbeat, Nov 2026, not a direct Mosseri quote, no reach data).
 
 ### 5. `tabnews-devto.md` and publishing
 
@@ -85,10 +91,11 @@ Publishing to both is step 9, after João approves the texts.
 
 ### 6. `short-posts.md`
 
-- `## X / Bluesky / Threads`: one version in Portuguese and one in English, each in a code block, plain text with the post link in its own language on the last line. Up to 280 characters counting the full link (fits X without a subscription, Bluesky's 300 and Threads' 500). Count with a script.
-- `## Discord`: in Portuguese, in a code block, 500 to 1,000 characters, Discord markdown used sparingly (bold title, at most one inline code) and the PT link alone on the last line, so Discord builds the card. More detail than the short post, with one or two concrete facts from the post. Servers are listed in the blog repository's `.claude/pesquisas/distribuicao-de-posts.md` (Discord section), when present.
+- `## X / Bluesky`: one version in Portuguese and one in English, each in a code block, plain text, with the post link in its own language on the last line (never in a reply). Up to 280 characters counting the full link (fits X without a subscription and Bluesky's 300). Count with a script. On X the opening is the post's most surprising true number plus the tool name (see `references/engagement.md`). On Bluesky never attach a slide image: it replaces the link card, which is the click path.
+- `## Threads`: a separate text in Portuguese, in a code block, up to 500 characters, that works without the click: João's opinion plus one concrete fact from the post. It may end with one specific question about the topic, never a generic "O que vocês acham?" and never a request for replies (Meta's creator page suggests "uma pergunta ou uma história pessoal"). The opening still follows rule 1 of `references/engagement.md`. One topic tag, chosen by subject (Threads counts only one). The PT link may close the text, but João attaches slide 1 (`carousel-pt/01.png`) or the OG image instead of relying on the bare link card ([O] Buffer 2026: image 4.55% vs link 2.34% median engagement, no Threads sample size).
+- `## Discord`: in Portuguese, in a code block, 500 to 1,000 characters, Discord markdown used sparingly (bold title, at most one inline code) and the PT link with `?utm_source=discord` alone on the last line, so Discord builds the card. More detail than the short post, with one or two concrete facts from the post. Servers are listed in the blog repository's `.claude/pesquisas/distribuicao-de-posts.md` (Discord section), when present.
 
-Write both following `references/engagement.md`.
+Write all three following `references/engagement.md`. The lint checks that the X / Bluesky texts end with the URL, the Threads shape (500 characters, one tag, no generic question) and the Discord `utm_source`.
 
 ### 7. Review every text (required)
 
@@ -107,6 +114,13 @@ Every number, name and quote in any version must be in the post. No version inve
 
 1. Send with SendUserFile the `carousel-en-preview.png` and `carousel-pt-preview.png` (to view), and the PDF and the `.md` files (to download).
 2. In the message, say where the folder is and ask whether he wants to change anything before publishing to TabNews and Dev.to. He iterates, and each request applies to this and to future republications. Every sentence he rewrites goes into `.claude/voice/corrections.md` as a before/after pair.
+3. Remind him of the LinkedIn single-image option (`carousel-en/01.png` with the same post text, see "Single-image option" in `references/carousel.md`). The PDF document stays the default, and he records the format that went out in `linkedin.md`.
+4. Add this short block to the message:
+   - **Posting time:** on LinkedIn the hour moves final reach by about +/-2% (MagicPost, 2026-10), so any weekday slot while the audience is awake works. For the other networks this is a default, not data.
+   - **When to judge:** never at 1 hour (a median LinkedIn post has 8% of its final views at 1 h, 23% at 4 h, 72% at 3 days). Record LinkedIn at day 7, Instagram at day 3 (saves per reach and shares per reach, not raw reach), and X within 48 hours (it stops ranking older posts).
+   - **Replies:** answer real comments with substance while they arrive over the first days, starting with Threads, then LinkedIn, then Instagram. Replying in the first hour showed no measurable gain (MagicPost). Buffer's per-network lift (Threads +42%, LinkedIn +30%, Instagram +21%, X +8%, Bluesky +5%) is a correlation, so use it only to decide where replies are worth the time.
+   - **Clicks:** links João writes himself carry `?utm_source=<network>` (linkedin, instagram, discord, tabnews, devto). Bluesky needs none (its referrer is go.bsky.app), and on X read the t.co referrer.
+   - **AI-slop tip:** if LinkedIn Post analytics shows the AI-slop feedback tip (it appears only after enough member reports), log it in `.claude/voice/corrections.md`.
 
 ### 9. Publish to TabNews and Dev.to
 

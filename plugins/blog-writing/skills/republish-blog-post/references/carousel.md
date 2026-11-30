@@ -5,9 +5,9 @@ The carousel is the main piece of the republication. It has to look good, but be
 One set of slides comes out as two spec files (JSON), with the same design:
 
 - `carousel-en.json`, in English, becomes the LinkedIn PDF (`carousel-en.pdf`).
-- `carousel-pt.json`, in Portuguese, becomes the Instagram PNGs (`carousel-pt/01.png` onward).
+- `carousel-pt.json`, in Portuguese, with `"format": "3:4"`, becomes the Instagram PNGs (`carousel-pt/01.png` onward). Instagram keeps 3:4 at full resolution when João publishes in the app (see `platforms.md`).
 
-The generator is `npm run carousel -- republish/<slug>/carousel-<lang>.json`, at the root of the repository (`scripts/carousel/`). It draws with the same stack and the same design as the site's preview images (Satori + sharp, tokens from `DESIGN.md`), at 1080x1350 (4:5), and writes next to the spec the PNGs, the PDF (each page at 2x) and a `carousel-<lang>-preview.png` with all slides side by side.
+The generator is `npm run carousel -- republish/<slug>/carousel-<lang>.json`, at the root of the repository (`scripts/carousel/`). It draws with the same stack and the same design as the site's preview images (Satori + sharp, tokens from `DESIGN.md`), at 1080x1350 (4:5) by default or 1080x1440 (3:4) when the spec says `"format": "3:4"`, and writes next to the spec the PNGs, the PDF (each page at 2x) and a `carousel-<lang>-preview.png` with all slides side by side.
 
 ## What the research says (2026-11-29)
 
@@ -17,32 +17,36 @@ The generator is `npm run carousel -- republish/<slug>/carousel-<lang>.json`, at
 
 - [F] **A visual that explains beats text alone, a visual that decorates gets in the way.** Words with an explanatory graphic beat words alone in 11 of 11 of Mayer's experiments (median d 1.39). The "seductive detail", the interesting but irrelevant decoration, makes learning worse (g = -0.16 across 50 studies, 2026). NN/g eyetracking: people look at images that carry information and ignore decorative ones. That is why the carousel uses no decorative illustration, no decorative icon and no stock image. It uses diagrams, comparisons, charts, code and screenshots. Sources: Mayer, Multimedia Learning; link.springer.com/article/10.1007/s10648-025-10099-z (Mar 2026); nngroup.com/articles/photos-as-web-content (revised Aug 2026).
 - [F] **AI-generated images cost credibility** (score 3.53 against 4.20 out of 5, n = 161). No AI illustration. Source: doi.org/10.3390/jimaging11070227 (Jul 2025).
-- [F] **Real screenshots.** In the study of 513 LinkedIn carousels, 21% of the top ones had a slide with a screenshot, against 8% of the rest. Tables and generic charts showed up more in the worst ones, so use a chart only when the number is the point of the slide. Source: postinstantly.com/guides/linkedin-carousel-examples (2026-11-23).
+- [F] **Real screenshots.** In the study of 513 LinkedIn carousels, 21% of the top ones had a slide with a screenshot, against 8% of the rest. Tables and generic charts showed up more in the worst ones, so use a chart only when the number is the point of the slide. Source: postinstantly.com/guides/linkedin-carousel-examples (2026-11-23). [O] A short label or highlight box on the key line of a real screenshot helps (van der Blom, early signal, single-image infographics).
+- [F] **Third-party content needs João's take.** Since 2026-04-30, Instagram's originality rule covers photos and carousels. An account whose posts in the last 30 days are mostly other people's content loses recommendations to non-followers (reach to followers is unaffected). A border, watermark, caption or credit does not make a repost original; content "wholly created" or reflecting "your unique perspective" does. When a slide shows third-party content (someone else's post, tweet or chart), its title or caption carries João's own context or verdict, never a bare screenshot with a credit. Source: creators.instagram.com/blog/rewarding-original-creators-on-instagram.
 - [O] **The fastest-growing tech creators live on diagrams.** ByteByteGo (Alex Xu, 1M on LinkedIn, 583k on Instagram) makes one diagram per concept, white background, boxes and arrows that never cross, flow in one direction only, and grew through people forwarding the diagrams. His biggest posts are numbered reference lists. Sources: magicpost.in (2026-06-04), quidproquo.cc (2026-08-26).
 
 ### Cover and slide 2
 
 - [F] **Cover with a statement, a face and a visual.** Across the 513 carousels, the top ones had more photos of a person (64% against 39%) and more covers with a title and an illustration (19% against 11%), and fewer title-only covers (20% against 31%). A cover phrased as a question almost never made the top (1% against 7%). Source: postinstantly (2026-11-23).
-- [F] **6 to 10 words on the cover, a number helps, all caps and questions hurt.** Covers of 6 to 10 words reached 2x the creator's own average in 25.6% of cases, against 20.4% with 1 to 5 words. A number on the cover: 24.6% against 21.4%. Source: topcarousels.com/blog/instagram-carousel-study (Oct 2026).
+- [F] **6 to 10 words on the cover, a number helps (written as a digit), all caps and questions hurt.** Covers of 6 to 10 words reached 2x the creator's own average in 25.6% of cases, against 20.4% with 1 to 5 words. A number on the cover: 24.6% against 21.4%. Source: topcarousels.com/blog/instagram-carousel-study (Oct 2026).
 - [F] **Instagram shows the carousel again starting from slide 2** to people who did not swipe (the "second chance", as Mosseri put it). Slide 2 is a second cover and has to work on its own, never "neste post vamos ver" (in this post we will see). Source: clicky.co.uk/blog/instagram-carousels-reach-mosseri (Nov 2026).
 - [F] On LinkedIn, before someone swipes, only the first page shows, together with the document title.
 
 ### Length and completion
 
 - [F] **Completion matters on LinkedIn.** Only 9% of 6 to 10 page documents are read to the end (against 58% of 2 to 3 page ones), and an average completion below ~35% can cost up to 80% of visibility. At the same time, 6 to 10 page documents reach 27% more than those of up to 5. Source: van der Blom's Nov 2026 report, summarized at pettauer.net (2026-11-17).
-- [F] **8 to 12 slides.** On LinkedIn, 8 to 10 was the most common length among the best and 2 to 4 the worst (postinstantly). On Instagram, for accounts under 10k followers, 11 to 20 slides gave a 23.5% chance of beating 2x the median, against 18% for 2 to 4 (eden.so, Aug 2026, 655k carousels). The middle ground is 8 to 12: deliver the best early and cut every slide that repeats.
+- [F] **Completion is an official ranking input on Instagram too.** Meta's Instagram Feed ranking page (updated 2026-06-29) predicts "how likely you are to swipe through the whole carousel" from swipes to the next card, how many cards were viewed and how many cards the carousel has. It also uses how much text is overlaid on a photo for time spent. The page does not say which way card count pushes, so keep 8 to 12 slides and cut repeats. Source: transparency.meta.com/features/explaining-ranking/ig-feed.
+- [F] **8 to 12 slides.** On LinkedIn, 8 to 10 was the most common length among the best and 2 to 4 the worst (postinstantly). On Instagram, for accounts under 10k followers, 11 to 20 slides gave a 23.5% chance of beating 2x the median, against 18% for 2 to 4 (eden.so, Aug 2026, 655k carousels). The middle ground is 8 to 12: deliver the best early and cut every slide that repeats. [F] MagicPost (67,765 PDF carousels, June 2026, raw medians of likes, effort-confounded): under 5k followers, 9 to 12 slides had 16 median likes vs 13 for 2 to 8. Likes only, not reach.
 - [F] **Words per slide did not change the result** (31 at the top against 34 for the rest), but one idea per slide did. [O] 15 to 40 words per slide, and if it does not fit, split the slide instead of shrinking the font.
 
 ### Saves, reposts and the last slide
 
-- [F] **Documents are the most saved format on LinkedIn** (2.6x their share of posts) and carousels are the most saved on Instagram (median of 37 saves, against 10 for an image). Saving and clicking on a carousel weigh more than liking. That is why the second-to-last slide is a summary worth keeping. Sources: authoredup.com (2026-11-05), socialinsider.io (May 2026).
-- [F] **CTA on the last slide:** asking for a repost (12% against 5%), a follow (17% against 11%) and a save (7% against 4%) showed up more among the best (postinstantly). But LinkedIn has been demoting "engagement bait" since Mar 2026, and Instagram removes from recommendations any post that asks for comments or tags. So the ask is to save, follow or repost, never "comente SIM" (comment YES) or "marque alguém" (tag someone). Sources: news.linkedin.com/2026/ImprovingTheFeed (2026-03-12), fastclips.app (Oct 2026).
-- [F] **On Instagram, sends per reach is the signal that brings in the most new people** (Mosseri, Oct 2026). A slide someone sends to a colleague (a flow, a comparison, a checklist) is worth more than a pretty slide.
+- [F] **Documents are the most saved format on LinkedIn** (2.6x their share of posts) and carousels are the most saved on Instagram (median of 37 saves, against 10 for an image). [F] AuthoredUp (66,373 posts, same-creator comparison, about Oct/Nov 2026): a document gets about 1.6x the saves of that creator's image posts (not split by account size; see the small-account bullets below). Saving and clicking on a carousel weigh more than liking. That is why the second-to-last slide is a summary worth keeping. Sources: authoredup.com (2026-11-05), socialinsider.io (May 2026).
+- [F] **CTA on the last slide.** postinstantly found asks for repost (12% vs 5%), follow (17% vs 11%) and save (7% vs 4%) more often among the top carousels. LinkedIn has since started penalizing asks. In MagicPost's same-author data (687k posts), from the week of 2026-07-27: "Comment KEYWORD" went from +9% to -52% impressions (60 of 79 creators dropped), other comment or repost requests from -2% to -19%, and "DM me" from -16% to -26%. On LinkedIn the cta slide therefore never asks for a comment, a repost or a DM. It has at most one save or follow ask, or none. Save asks were never measured, so treat them as untested, not safe. On Instagram the save ask stays: in Metricool data (24.4M posts, 2026-06-16, correlational, no method or account-size split), asking for saves went with +92% saves and asking for likes with -4.9% likes. Never "comente SIM" or "marque alguém". The lint (`platform-engagement-ask`) rejects these asks. Sources: magicpost.in/studies/linkedin-comment-bait (2026-09-30), magicpost.in/studies/linkedin-algorithm-changes, metricool.com/instagram-trends.
+- [F] **On Instagram, sends per reach is the signal that brings in the most new people** (Mosseri, Oct 2026). A slide someone sends to a colleague (a flow, a comparison, a checklist) is worth more than a pretty slide. Write that slide with a named recipient in mind ("quem revisa PR", "quem lidera time pequeno"). Since April 2026, per-post Insights show share rate: compare carousels by share rate, not likes. It counts every kind of share, so it stands in for DM sends rather than measuring them. Judgment, not data: the same slide-worth-sending rule helps the LinkedIn document.
 
 ### Small accounts and AI-written text
 
-- [F] **Under 5k followers, image posts do better than documents on LinkedIn.** With fewer than 1k, documents sit at 0.86x the profile median, and only pull ahead above 20k. Source: authoredup.com/blog/best-performing-content-on-linkedin (2026-11-05). The carousel is still the format, but João needs to know this when measuring.
-- [F] **Posts written 100% by AI lost 25 to 35% of reach, and posts without concrete detail or lived experience lost 28%.** Posts with both gained 14%. Source: pettauer.net (2026-11-17). The carousel carries João's numbers and stories, not generic sentences.
+- [F] **LinkedIn, under 5k followers, image posts beat documents.** AuthoredUp (3M+ personal-profile posts, Mar 2025 to Feb 2026, updated 2026-11-18): under 1k, image 1.10x vs document 0.86x of the band median; 1k to 5k, 1.06x vs 0.94x; parity at 5k to 20k. Its advice below 5k: "post the same content as an image and a longer caption". [O] van der Blom (40k+ carousels): carousel reach -40% and engagement -30% in 2026. MagicPost: the carousel's lead over photos shrank from +21% to +9% in mid-March 2026, but it is still a lead.
+- **Single-image option (João, 2026-11-29).** The PDF document stays the default. The optional extra is the cover slide PNG, `carousel-en/01.png`, posted as a single image with the `linkedin.md` post text as its caption. Prefer it when the post's strength is one self-contained idea the cover already carries, or when the last few document posts underperformed; prefer the document when the value is the step-by-step middle or the summary slide people save. João alternates formats across posts (never both for the same post) and records the one that went out in the `## Formato` line of `linkedin.md`. A comparison over ~5 posts is a rough signal, not a rule.
+- [F] **Instagram, under 10k followers, carousels have the lowest reach per follower.** Fanpage Karma (3M+ posts, Jan to Apr 2026, medians): Reels 4.9%, images 3.5%, carousels 2.6%, and Reels reach about 3x more non-followers. The carousel stays the format for saves and depth, so judge it by saves per reach and shares per reach, not raw reach. Optional and untested: when a post deserves non-follower reach, a Reel made from the slides can go out as a Trial Reel. Trial mode exists only for Reels (Kontentino 2026-10-05); Mosseri said in Aug 2026 that trial carousels "really should" exist, with no timeline.
+- [F] **LinkedIn limits the distribution of "AI slop"**, which it defines as low-effort, likely AI-generated content that may sound polished but lacks a clear point of view. Flagged posts stay visible to direct connections but are not pushed wider. LinkedIn's own early tests claim about 94% accuracy, with no false-positive rate published. Since the "Seems Like AI Slop" button launched in Aug 2026, slop views are down 40%. Sources: news.linkedin.com/2026/how-linkedin-is-tackling-ai-slop (2026-09-15), news.linkedin.com/2026/keeping-conversations-real-on-linkedin. [F] pettauer (2026-11-17): posts without concrete detail or lived experience lost 28% of reach. The cover, slide 2 and the LinkedIn post text each carry one detail only João could know (his number, his incident, his decision) and a clear stance. After publishing, if Post analytics shows the AI-slop feedback tip (it appears only after enough member reports), log it in `.claude/voice/corrections.md`.
 
 ## Script
 
@@ -62,14 +66,15 @@ The generator is `npm run carousel -- republish/<slug>/carousel-<lang>.json`, at
    - a strong sentence from João himself: `quote`
 
    At least half of the middle should be visual (`flow`, `compare`, `bars`, `stat`, `code`, `image`). A carousel of only `point` and `list` is text on slides, and that is what looks nice but does not teach.
-4. **Summary (`summary`).** The second-to-last slide gathers what to do with this in 3 to 5 checked items. It is the slide people save.
-5. **Call to action (`cta`).** A title saying the full post is on the blog, and a `body` saying what extra is there (the sources, the whole story, the code), where the link is ("link in the comments" on LinkedIn, "link na bio" on Instagram) and a single ask to save or follow. The `button` is always `joaopster.com`.
+4. **Summary (`summary`).** The second-to-last slide gathers what to do with this in 3 to 5 checked items. It is the slide people save, so make it stand alone: each item names the concrete tool, command or step, and none restates the thesis.
+5. **Call to action (`cta`).** A title saying the full post is on the blog, and a `body` saying what extra is there (the sources, the whole story, the code), where the link is (in the post text on LinkedIn, "link na bio" on Instagram) and at most one ask: save or follow on LinkedIn (or none), save on Instagram; never comment, repost, tag or DM. The `button` is always `joaopster.com`.
 
 Every number, name and quote on the slides comes from the post. No new fact in the carousel. A number in `stat` and `bars` needs the source the post cites, in the `source` field.
 
 ## Writing the slides
 
 - **Voice comes before format.** Write each slide with the method in `voice.md`: mine the fact from the post in first person and write it with the field's technical term, never a paraphrase or a figure of speech ("infraestrutura escalável e manutenível" (scalable, maintainable infrastructure), not "uma infra que não cai" (an infra that does not fall over)). Vague sentences, impersonal label titles, two clipped sentences with a period, and a "myth versus fact" column are what make the carousel look AI-made.
+- When the post has a figure, write it as a digit ("3 bugs", "1 em cada 10") on the cover, slide titles and the first lines of short posts, never spelled out ("três") or vague ("vários", "a maioria"). [F] Sci Rep 2026-10-31 (doi 10.1038/s41598-026-77133-0): a numeral lifted headline CTR 3.6% across 7,371 Washington Post tests and 5.2% at Upworthy, and a preregistered experiment found numerals beat both vague labels and written-out numbers.
 - A slide is text to glance at, not to read. The title is a statement that already delivers the idea ("1 in 10 Lovable apps was exposing user data", not "Security"), the body has at most three short sentences, a number instead of an adjective.
 - `**highlight**` marks the number or phrase the reader has to take from the slide, with a background in the topic color. At most one per slide, and never the whole title.
 - The PT version is not a literal translation of the EN one. Adapt it to João's spoken Portuguese, keeping the same slides and the same numbers.
@@ -83,7 +88,7 @@ Every number, name and quote on the slides comes from the post. No new fact in t
   "topic": "ai",
   "slides": [
     { "kind": "cover", "kicker": "My opinion", "title": "...", "subtitle": "..." },
-    { "kind": "compare", "title": "...", "left": { "label": "Myth", "items": ["..."] }, "right": { "label": "Fact", "items": ["..."] } },
+    { "kind": "compare", "title": "...", "left": { "label": "Before the hook", "items": ["..."] }, "right": { "label": "After the hook", "items": ["..."] } },
     { "kind": "flow", "title": "...", "steps": [{ "label": "...", "detail": "..." }], "caption": "..." },
     { "kind": "bars", "title": "...", "bars": [{ "label": "...", "value": 1645, "display": "1,645" }], "highlight": "<label of one bar>", "source": "..." },
     { "kind": "stat", "value": "66%", "label": "...", "body": "...", "source": "..." },
@@ -98,15 +103,16 @@ Every number, name and quote on the slides comes from the post. No new fact in t
 }
 ```
 
-`topic` is the post's main topic (the first frontmatter tag that is not `opinion`), and its color becomes the carousel's accent. The `src` of `image` is relative to the spec: copy the screenshot into `republish/<slug>/` (from `src/assets/blog/` if the post has an image, or ask João). Limits are in visible characters (the `**` does not count) and the generator checks them before drawing. They were measured with every field at its maximum, so whatever passes validation fits on the slide. `**` only works in title, body, items and caption; in kicker, label, value, display, source, attribution and button it is rejected:
+`format` is `'4:5'` (the default, LinkedIn) or `'3:4'` (Instagram, `carousel-pt.json`). `topic` is the post's main topic (the first frontmatter tag that is not `opinion`), and its color becomes the carousel's accent. The `src` of `image` is relative to the spec: copy the screenshot into `republish/<slug>/` (from `src/assets/blog/` if the post has an image, or ask João). Limits are in visible characters (the `**` does not count) and the generator checks them before drawing. They were measured with every field at its maximum, so whatever passes validation fits on the slide. They are the same at 4:5 and 3:4. `**` only works in title, body, items and caption; in kicker, label, value, display, source, attribution and button it is rejected:
 
 | Type | Fields and limits |
 |---|---|
-| `cover` | kicker 32, title 80, subtitle 150 |
-| `compare` | title 70, label 20, 1 to 3 items of 50 per side |
+| spec (top level) | `format`: `'4:5'` (default, 1080x1350) or `'3:4'` (1080x1440); the field limits below are the same in both |
+| `cover` | kicker 32, title 64, subtitle 150 |
+| `compare` | title 70, label 16, 1 to 3 items of 50 per side |
 | `flow` | title 56, 2 to 4 steps (label 36, detail 46), caption 80 |
-| `bars` | title 70, 2 to 4 bars (label 34, display 10, value > 0), highlight, source 80 |
-| `stat` | value 9, label 70, body 180, source 80 |
+| `bars` | title 70, 2 to 4 bars (label 34, display 10, value > 0), highlight, source 50 |
+| `stat` | value 9, label 70, body 180, source 50 |
 | `code` | title 70, code up to 10 lines of 38, caption 70 |
 | `image` | title 70, src (.png, .jpg, .webp), caption 140 |
 | `point` | title 70, body 330 |

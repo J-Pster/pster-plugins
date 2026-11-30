@@ -3,7 +3,8 @@ export type Lang = 'pt' | 'en' | 'es';
 /** post: blog post with frontmatter. carousel: slide spec JSON. copy: republish .md whose deliverables sit in fenced blocks. */
 export type Format = 'post' | 'carousel' | 'copy';
 
-export type Role = 'title' | 'body' | 'item' | 'heading' | 'paragraph';
+/** alt: an image's alt text or caption, read only by rules that ask for it (roles: ['alt']). */
+export type Role = 'title' | 'body' | 'item' | 'heading' | 'paragraph' | 'alt';
 
 export type Severity = 'error' | 'warning';
 
@@ -22,6 +23,8 @@ export interface Doc {
   readonly format: Format;
   readonly lang: Lang;
   readonly segments: readonly Segment[];
+  /** The file as written, for rules that look at what extraction drops (link targets, code blocks). */
+  readonly raw: string;
 }
 
 export interface Finding {
@@ -52,5 +55,7 @@ export interface DocRule {
   readonly id: string;
   readonly severity: Severity;
   readonly formats?: readonly Format[];
+  /** Languages whose text the rule reads (it filters by segment language itself). */
+  readonly langs?: readonly Lang[];
   readonly test: (doc: Doc) => readonly Finding[];
 }

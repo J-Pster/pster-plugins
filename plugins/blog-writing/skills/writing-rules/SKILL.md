@@ -20,6 +20,7 @@ A rule in a `.md` file is something the AI reads and forgets. A test is somethin
 | `scripts/prose-lint.test.ts` | Known false positives, the voice rule and the baseline. |
 | `references/voice-data.md` | Where João's voice comes from (the project's `.claude/voice/`: profile, samples written without AI, corrections log) and why the published posts are never a voice reference. |
 | `scripts/measure_voice.py` | Measures first person, rhythm and punctuation (rules `fewer-periods` and `varied-rhythm`). |
+| `scripts/check-sources.ts` | Fetches every link of a post (fenced code skipped) and looks up every package of an `npm install` line on the npm registry (rule `sources-resolve`). Needs the network, so it is not in the lint. |
 | `scripts/extract.ts`, `lint.ts`, `cli.ts`, `baseline.ts`, `hook.ts` | Reading posts, carousels and copy, the report, the baseline and the plugin hook. |
 
 Tests: `node --test *.test.ts` inside `scripts`.
@@ -28,24 +29,25 @@ Tests: `node --test *.test.ts` inside `scripts`.
 
 | Layer | What it catches | Cost |
 |---|---|---|
-| Lint (`scripts/cli.ts`) | What a regex sees: dash, colon in the middle of a sentence, Claude tics, "não é X, é Y" (it is not X, it is Y), inflated vocabulary, topic-style title, narration, social media hook, stacked hashtags, low first person | Zero, milliseconds, runs on its own through the hook |
-| Judge (`scripts/judge.ts`) | What requires reading: BLUF title, narration, technical term, transplant, filler, calibrated context, voice, fidelity to the post, localization of translations | One Sonnet call |
-| Manual | Rhythm (with `measure_voice.py`), title, subheadings, lists, translation | Reading by whoever writes |
+| Lint (`scripts/cli.ts`) | What a regex sees: dash and its stand-ins, colon in the middle of a sentence, Claude tics, "não é X, é Y" (it is not X, it is Y) and its disguised frames, importance verdicts, inflated and hype vocabulary, staged reveals, chat residue (assistant openers, citation tokens, tracking tags, interface symbols), unnamed sources, school-essay register, topic-style title, narration, social media hook and stock frames, stacked hashtags, low first person, dodged verdicts ("é uma questão complexa", "would benefit from"), stock analogies, stand-ins and scenes, formula titles, 2026 model vocabulary, a present older than the pubDate, humanizer residue, Markdown or a directive that does not fit the platform, asks a platform demotes, the LinkedIn post's last-line link, hashtags and first comment, a missing utm_source, the X and Threads shapes, Unicode bold letters, mood in alt text | Zero, milliseconds, runs on its own through the hook |
+| Judge (`scripts/judge.ts`) | What requires reading: BLUF title, narration, technical term, transplant, filler, calibrated context, voice, scoped claims, objections nobody raised, abstract triads, a close that only restates the opening, old way against new way, reply shape and stance, fidelity to the post, localization of translations, voice and stance that survive editing | One Sonnet call |
+| Manual | Rhythm and human punctuation (with `measure_voice.py`, which prints WARN lines), sources that resolve (with `check-sources.ts`), title, subheadings, lists, translation | Reading by whoever writes, plus one network run before publishing |
 
-Formats the lint understands: post (`.md` with frontmatter, skips code, tables and quotes), carousel (JSON spec, per field: title, body, item) and copy (`.md` from `republish/`, reads only what is inside the code fences). Text in quotation marks is a quote and stays out.
+Formats the lint understands: post (`.md` with frontmatter, skips code, tables and quotes; image alt text is read only by the alt-text rule), carousel (JSON spec, per field: title, body, item) and copy (`.md` from `republish/`, reads only what is inside the code fences). Text in quotation marks is a quote and stays out.
 
 ## Run (always from the project root)
 
 ```
 node ${CLAUDE_SKILL_DIR}/scripts/cli.ts <file>... [--json]
 node ${CLAUDE_SKILL_DIR}/scripts/judge.ts <file> --source <post.md>
+node ${CLAUDE_SKILL_DIR}/scripts/check-sources.ts <post.md>
 ```
 
 1. **Lint until it passes.** It exits with code 1 and lists each error as `x [rule] where: "excerpt"` plus the fix. Fix it in the file and run again until 0 errors. A warning (`!`) does not block, but read it. The plugin hook already runs the lint after every Write or Edit in `src/content/blog/**` and `republish/**`.
-2. **Judge until it passes.** `bluf-title` only on carousels, `fidelity` and `localization` only with `--source`. Each failure brings a critique, where, the exact excerpt and a suggestion. The script discards excerpts that do not exist in the text, so the judge cannot invent a problem.
+2. **Judge until it passes.** `bluf-title` only on carousels, `fidelity`, `localization` and `voice-survival` only with `--source` (after an AI edit, the source is João's draft; for a translation, the Portuguese post). Each failure brings a critique, where, the exact excerpt and a suggestion. The script discards excerpts that do not exist in the text, so the judge cannot invent a problem.
    - The judge's fix suggestion is not a fact. Check it in the post before using it.
    - If `claude -p` fails (expired login, no output), run it through a subagent: `--emit-prompt <out.md>` generates the prompt, a Sonnet subagent reads that file and writes only the JSON answer to a file, and `--verdict <answer.json>` evaluates it.
-3. **Manual.** Go through the rules with a `manual` test in `RULES.md` that apply to the format and the language.
+3. **Manual.** Go through the rules with a `manual` test in `RULES.md` that apply to the format and the language. Before publishing a post, run `check-sources.ts` on it: an `x` line (404, 410, DNS error, a package not on npm) must be fixed, a `?` line (401, 403, 429, timeout) is a bot wall to open by hand.
 4. **Never loosen a rule or the baseline to pass.** If the rule was wrong (false positive), show the case to João and, with his ok, fix the rule as in "Create a rule".
 
 ## Baseline (only shrinks)

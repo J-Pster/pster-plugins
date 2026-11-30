@@ -100,7 +100,7 @@ No post goes to João without passing every one of these steps. Do not skip any,
    Then go through the rules with a `manual` test in `RULES.md` (rhythm and fewer periods with `python ${CLAUDE_SKILL_DIR}/../writing-rules/scripts/measure_voice.py <post>`, title, subheadings, nominalization, lists and, in translations, numbers and Spanish). Read each occurrence in context before changing it.
 5. **Humanizer, second flag pass:** if it is installed, run it again the same way on the corrected text. Fixes tend to swap one tic for another, and this pass catches those. Same fact check after it.
 
-Do the same on the translations before publishing, and run the judge on each translation with the Portuguese post as the source, so the `fidelity` and `localization` checks run:
+Do the same on the translations before publishing, and run the judge on each translation with the Portuguese post as the source, so the `fidelity`, `localization` and `voice-survival` checks run (after a humanizer or other AI edit of the Portuguese post, run the judge the same way with João's previous version as the source):
 
    ```
    node ${CLAUDE_SKILL_DIR}/../writing-rules/scripts/judge.ts src/content/blog/en/<slug>.md --source src/content/blog/pt/<slug>.md

@@ -5,6 +5,8 @@ function applies(rule: Rule, doc: Doc, segment: Segment): boolean {
   if (rule.langs && !rule.langs.includes(segment.lang)) return false;
   if (rule.formats && !rule.formats.includes(doc.format)) return false;
   if (rule.roles && !rule.roles.includes(segment.role)) return false;
+  // Alt text is a separate channel: only the rules written for it read it.
+  if (segment.role === 'alt' && !rule.roles) return false;
   if (segment.slideKind && rule.skipSlideKinds?.includes(segment.slideKind)) return false;
   return true;
 }

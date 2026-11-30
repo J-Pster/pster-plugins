@@ -23,13 +23,32 @@ function lintCase(text: string, example: Case): string[] {
   const findings = ((): Finding[] => {
     switch (example.where) {
       case 'post':
-        return lintDoc(parseDoc(`src/content/blog/${lang}/x.md`, `---\ntitle: "Um post"\ndescription: "Eu escrevi."\n---\n\n${text}\n`));
+        return lintDoc(parseDoc(`src/content/blog/${lang}/x.md`, `---\ntitle: "Um post"\ndescription: "Eu escrevi."\npubDate: '2026-11-20'\n---\n\n${text}\n`));
+      case 'headline':
+        return lintDoc(parseDoc(`src/content/blog/${lang}/x.md`, `---\ntitle: "${text}"\ndescription: "Eu escrevi."\npubDate: '2026-11-20'\n---\n\n${filler}\n`));
       case 'title':
         return carousel(lang, [{ kind: 'point', title: text, body: filler }]);
       case 'body':
         return carousel(lang, [{ kind: 'point', title: lang === 'en' ? 'I got stuck' : 'Eu travei', body: text }]);
       case 'copy':
+        // A generic block of linkedin.md: the rules for the post and the first comment read their own headings.
+        return lintDoc(parseDoc('republish/x/linkedin.md', `## Texto\n\n\`\`\`\n${text}\n\`\`\`\n`));
+      case 'linkedin':
         return lintDoc(parseDoc('republish/x/linkedin.md', `## Post\n\n\`\`\`\n${text}\n\`\`\`\n`));
+      case 'linkedin-comment':
+        return lintDoc(parseDoc('republish/x/linkedin.md', `## Primeiro comentário\n\n\`\`\`\n${text}\n\`\`\`\n`));
+      case 'instagram':
+        return lintDoc(parseDoc('republish/x/instagram.md', `## Legenda\n\n\`\`\`\n${text}\n\`\`\`\n`));
+      case 'short':
+        return lintDoc(parseDoc('republish/x/short-posts.md', `## X / Bluesky\n\n\`\`\`\n${text}\n\`\`\`\n`));
+      case 'threads':
+        return lintDoc(parseDoc('republish/x/short-posts.md', `## Threads\n\n\`\`\`\n${text}\n\`\`\`\n`));
+      case 'cta':
+        return lintDoc(parseDoc(`republish/x/carousel-${lang}.json`, JSON.stringify({ lang, slides: [{ kind: 'cta', title: lang === 'en' ? 'The full post is on my blog' : 'O post completo tá no meu blog', body: text, button: 'joaopster.com' }] })));
+      case 'devto':
+        return lintDoc(parseDoc('republish/x/tabnews-devto.md', `## Dev.to\n\n~~~~\n${text}\n\n\`\`\`ts\nconst user = users[name];\nconst img = cache[image];\n\`\`\`\n~~~~\n`));
+      case 'code-slide':
+        return carousel(lang, [{ kind: 'code', title: lang === 'en' ? 'The hook I use' : 'O hook que eu uso', code: '# run before every push\nnpm test\nconst u = users[name]', caption: text }]);
       case 'columns': {
         const [left, right] = text.split(' / ');
         return carousel(lang, [{ kind: 'compare', title: 'Eu decido a arquitetura', left: { label: left, items: ['a'] }, right: { label: right, items: ['b'] } }]);
@@ -43,7 +62,7 @@ function lintCase(text: string, example: Case): string[] {
 
 const lintIds = (r: CatalogRule): readonly string[] => r.tests.flatMap((t) => (t.layer === 'lint' ? t.rules : []));
 const checkIds = (r: CatalogRule): readonly CheckId[] => r.tests.flatMap((t) => (t.layer === 'judge' ? [t.check] : []));
-const lintLangs = new Map(RULES.map((r) => [r.id, r.langs]));
+const lintLangs = new Map([...RULES, ...DOC_RULES].map((r) => [r.id, r.langs]));
 
 describe('catalog', () => {
   it('unique ids', () => {
