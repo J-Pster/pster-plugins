@@ -42,11 +42,11 @@ After approval (step 9), `npm run syndicate:build -- <slug>` turns these files i
 
 ### 1. Check the post
 
-1. Find the post in `src/content/blog/pt/<slug>.md` and `src/content/blog/en/<slug>.md` (the slug is the same in all three languages). Read both versions in full, with title, `description` and tags.
-2. Confirm it is live: `curl -s -o /dev/null -w "%{http_code}" https://joaopster.com/blog/<slug>/` must return 200, and the same for `/en/blog/<slug>/`. If it is not, stop and tell João, because every version points to that URL.
+1. Find the post in `src/content/blog/pt/<slug>.md` and `src/content/blog/en/<slug>.md` (the file name, the post's key, is the same in all three languages; the EN and ES versions set their own URL slug in the `slug:` frontmatter). Read both versions in full, with title, `description` and tags.
+2. Confirm it is live: `curl -s -o /dev/null -w "%{http_code}" https://joaopster.com/blog/<en-slug>/` must return 200, and the same for `/pt/blog/<pt-slug>/`. If it is not, stop and tell João, because every version points to that URL.
 3. Create `republish/<slug>/`.
 
-Post URLs: `https://joaopster.com/blog/<slug>/` (PT), `https://joaopster.com/en/blog/<slug>/` (EN), `https://joaopster.com/es/blog/<slug>/` (ES). Preview image: `https://joaopster.com/og/<lang>/<slug>.png`.
+Post URLs (English is the site's default language since 2026-11-30): `https://joaopster.com/blog/<slug>/` (EN), `https://joaopster.com/pt/blog/<slug>/` (PT), `https://joaopster.com/es/blog/<slug>/` (ES), each with its own slug. Preview image: `https://joaopster.com/og/<lang>/<slug>.png`.
 
 ### 2. Carousel (the main piece)
 
@@ -68,7 +68,7 @@ LinkedIn rules are in `references/platforms.md`: zero hashtags (the topic words 
 
 - `## Legenda` (caption): in Portuguese, in a code block, about 1,000 to 1,500 characters, 600 as the floor, with no padding: every sentence adds something the slides do not show (the story, what extra is on the blog, the sources). [F] Virev (within account, 4.49M posts, Oct 2026): carousels with 1,001+ characters got 1.20x likes vs 1.14x at 501 to 1,000 (likes only, not clicks). The first sentence holds the claim and the phrase a Brazilian reader would search ("Claude Code", "programação", "segurança"), within about 125 characters, because only that much shows before "mais" and Instagram search matches on text. Plain letters, never Unicode bold, so screen readers and search read it (a reasoned choice, not a finding; the lint rejects it). "Post completo no meu blog, link na bio" near the end (a link in an Instagram caption is not clickable). At most three specific hashtags at the end (the limit is five, and Mosseri says they help search but do not increase reach). Do not explicitly ask for comments, shares, likes or tags, and never ask for a specific word, number or emoji: Instagram does not recommend those posts to non-followers (Instagram via Social Media Today, 2024-06-05). A genuine open question is not bait. The one ask is "Salva pra consultar depois" (save it for later). Count the characters with a script.
 - `## Alt text`: in a code block, one PT line per slide, numbered like the PNGs (`01: ...`), saying what the slide shows with its key claim or number. João pastes each line in the slide's advanced settings (Acessibilidade) when publishing.
-- `## Bio`: the link João puts in the bio while the post is fresh, `https://joaopster.com/blog/<slug>/?utm_source=instagram`.
+- `## Bio`: the link João puts in the bio while the post is fresh, `https://joaopster.com/pt/blog/<slug>/?utm_source=instagram`.
 - Optional, at publish time: a quiet instrumental track from the Instagram library. Reportedly it lets a carousel appear in the Reels viewer (Uppbeat, Nov 2026, not a direct Mosseri quote, no reach data).
 
 ### 5. `tabnews-devto.md` and publishing

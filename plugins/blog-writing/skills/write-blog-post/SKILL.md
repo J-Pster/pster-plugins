@@ -157,4 +157,4 @@ Republishing the post on other platforms (LinkedIn and Instagram carousel, TabNe
   - 1 to 4 tags per post, in practice 2 or 3: the main topic and, when it fits, an axis like `opinion`. `claude-code` always goes together with `ai`. A post outside every topic gets `off-topic`.
   - A new topic only goes into `topics.ts`, with a color and a label in all three languages, when there are about three posts that justify it and it is not a synonym of an existing one.
 - There are no drafts in the schema: any `.md` that reaches `master` is published. You also cannot schedule a post with a future `pubDate`, because the build rejects it.
-- For internal links, use the language's relative path: `/blog/<slug>/` in PT, `/en/blog/<slug>/` in EN and `/es/blog/<slug>/` in ES.
+- For internal links, use the language's relative path: `/blog/<slug>/` in EN (the site's default language), `/pt/blog/<slug>/` in PT and `/es/blog/<slug>/` in ES.

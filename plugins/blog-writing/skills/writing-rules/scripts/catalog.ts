@@ -135,7 +135,7 @@ export const CATALOG: readonly CatalogRule[] = [
       { bad: 'Dev bom com IA: entrega mais', good: 'Dev bom com IA entrega mais', where: 'title' },
       {
         bad: 'O hook roda em 3 segundos. O motivo: o cache.',
-        good: 'O hook roda em 3 segundos.\nPortuguês: https://joaopster.com/blog/x/?utm_source=linkedin\nEspañol: https://joaopster.com/es/blog/x/?utm_source=linkedin',
+        good: 'O hook roda em 3 segundos.\nPortuguês: https://joaopster.com/pt/blog/x/?utm_source=linkedin\nEspañol: https://joaopster.com/es/blog/x/?utm_source=linkedin',
         where: 'linkedin-comment',
       },
     ],
@@ -1176,14 +1176,14 @@ export const CATALOG: readonly CatalogRule[] = [
         where: 'instagram',
       },
       {
-        bad: 'Comment below with your setup.\n\nhttps://joaopster.com/en/blog/x/?utm_source=linkedin',
-        good: 'Comment density in the generated code dropped by half.\n\nhttps://joaopster.com/en/blog/x/?utm_source=linkedin&utm_medium=social',
+        bad: 'Comment below with your setup.\n\nhttps://joaopster.com/blog/x/?utm_source=linkedin',
+        good: 'Comment density in the generated code dropped by half.\n\nhttps://joaopster.com/blog/x/?utm_source=linkedin&utm_medium=social',
         where: 'linkedin',
         lang: 'en',
       },
       {
-        bad: 'I cut my review time in half with one hook. Let me know how you do it.\n\nhttps://joaopster.com/en/blog/x/?utm_source=linkedin',
-        good: 'I cut my review time in half with one hook.\n\nhttps://joaopster.com/en/blog/x/?utm_source=linkedin',
+        bad: 'I cut my review time in half with one hook. Let me know how you do it.\n\nhttps://joaopster.com/blog/x/?utm_source=linkedin',
+        good: 'I cut my review time in half with one hook.\n\nhttps://joaopster.com/blog/x/?utm_source=linkedin',
         where: 'linkedin',
         lang: 'en',
       },
@@ -1198,19 +1198,19 @@ export const CATALOG: readonly CatalogRule[] = [
     cases: [
       {
         bad: 'I cut my review time in half with one hook. The full post is on my blog.',
-        good: 'I cut my review time in half with one hook. The full post is on my blog.\n\nhttps://joaopster.com/en/blog/x/?utm_source=linkedin',
+        good: 'I cut my review time in half with one hook. The full post is on my blog.\n\nhttps://joaopster.com/blog/x/?utm_source=linkedin',
         where: 'linkedin',
         lang: 'en',
       },
       { bad: 'The sources are on the blog. Link in the comments.', good: 'The sources are on the blog, linked in the post text.', where: 'cta', lang: 'en' },
       {
-        bad: 'https://joaopster.com/blog/x/?utm_source=linkedin',
-        good: 'O hook roda em 3 segundos.\nPortuguês: https://joaopster.com/blog/x/?utm_source=linkedin',
+        bad: 'https://joaopster.com/pt/blog/x/?utm_source=linkedin',
+        good: 'O hook roda em 3 segundos.\nPortuguês: https://joaopster.com/pt/blog/x/?utm_source=linkedin',
         where: 'linkedin-comment',
       },
       {
-        bad: 'O hook roda em 3 segundos.\nPortuguês: https://joaopster.com/blog/x/',
-        good: 'O hook roda em 3 segundos.\nPortuguês: https://joaopster.com/blog/x/?utm_source=linkedin',
+        bad: 'O hook roda em 3 segundos.\nPortuguês: https://joaopster.com/pt/blog/x/',
+        good: 'O hook roda em 3 segundos.\nPortuguês: https://joaopster.com/pt/blog/x/?utm_source=linkedin',
         where: 'linkedin-comment',
       },
     ],
@@ -1224,7 +1224,7 @@ export const CATALOG: readonly CatalogRule[] = [
     cases: [
       {
         bad: 'Eu cortei 40% do tempo de CI com um cache do Claude Code. Link na resposta.',
-        good: 'Eu cortei 40% do tempo de CI com um cache do Claude Code.\nhttps://joaopster.com/blog/x/',
+        good: 'Eu cortei 40% do tempo de CI com um cache do Claude Code.\nhttps://joaopster.com/pt/blog/x/',
         where: 'short',
       },
       {
@@ -1248,12 +1248,12 @@ export const CATALOG: readonly CatalogRule[] = [
     cases: [
       {
         bad: 'Eu cortei 40% do tempo de CI com um cache do Claude Code. Link na resposta.',
-        good: 'Eu cortei 40% do tempo de CI com um cache do Claude Code.\nhttps://joaopster.com/blog/x/?utm_source=x',
+        good: 'Eu cortei 40% do tempo de CI com um cache do Claude Code.\nhttps://joaopster.com/pt/blog/x/?utm_source=x',
         where: 'x',
       },
       {
-        bad: 'Eu cortei 40% do tempo de CI com um cache do Claude Code: https://joaopster.com/blog/x/\n---\nO cache guarda o node_modules por hash do lockfile.\n---\nO post tem o workflow inteiro.\nhttps://joaopster.com/blog/x/',
-        good: 'Eu cortei 40% do tempo de CI com um cache do Claude Code.\n---\nO cache guarda o node_modules por hash do lockfile.\n---\nO post tem o workflow inteiro.\nhttps://joaopster.com/blog/x/',
+        bad: 'Eu cortei 40% do tempo de CI com um cache do Claude Code: https://joaopster.com/pt/blog/x/\n---\nO cache guarda o node_modules por hash do lockfile.\n---\nO post tem o workflow inteiro.\nhttps://joaopster.com/pt/blog/x/',
+        good: 'Eu cortei 40% do tempo de CI com um cache do Claude Code.\n---\nO cache guarda o node_modules por hash do lockfile.\n---\nO post tem o workflow inteiro.\nhttps://joaopster.com/pt/blog/x/',
         where: 'x-thread',
       },
     ],
@@ -1308,8 +1308,8 @@ export const CATALOG: readonly CatalogRule[] = [
     cases: [
       { bad: 'Eu migrei.\n\n#IA #ClaudeCode #Produtividade #Inovação', good: 'Eu migrei.\n\n#claudecode', where: 'copy' },
       {
-        bad: 'I moved our CI to Claude Code hooks.\n\n#claudecode\n\nhttps://joaopster.com/en/blog/x/?utm_source=linkedin',
-        good: 'I moved our CI to Claude Code hooks.\n\nhttps://joaopster.com/en/blog/x/?utm_source=linkedin',
+        bad: 'I moved our CI to Claude Code hooks.\n\n#claudecode\n\nhttps://joaopster.com/blog/x/?utm_source=linkedin',
+        good: 'I moved our CI to Claude Code hooks.\n\nhttps://joaopster.com/blog/x/?utm_source=linkedin',
         where: 'linkedin',
         lang: 'en',
       },

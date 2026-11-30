@@ -1167,7 +1167,7 @@ const INSTAGRAM_ASK = words(
 );
 
 /** The EN post URL, as the last line of the LinkedIn post (João, 2026-11-29); extra utm params are fine. */
-const EN_POST_URL = /^https:\/\/joaopster\.com\/en\/blog\/[\w-]+\/(?:\?utm_source=linkedin(?:&utm_[a-z]+=[\w.-]+)*)?$/;
+const EN_POST_URL = /^https:\/\/joaopster\.com\/blog\/[\w-]+\/(?:\?utm_source=linkedin(?:&utm_[a-z]+=[\w.-]+)*)?$/;
 const OWN_URL = /https?:\/\/(?:www\.)?joaopster\.com\/\S*/g;
 const HASHTAG = /(?<![\p{L}\p{N}&/])#\p{L}[\p{L}\p{N}_]*/gu;
 
@@ -1388,7 +1388,7 @@ export const DOC_RULES: readonly DocRule[] = [
     test: (doc) => {
       const post = blocksUnder(doc, 'linkedin', LINKEDIN_POST).flatMap((b) => {
         const last = nonEmptyLines(b).at(-1) ?? '';
-        return EN_POST_URL.test(last) ? [] : [finding('linkedin-link-placement', 'error', b.where, last.slice(0, 80), 'The LinkedIn post does not end with the EN blog URL on its own last line (João, 2026-11-29).', 'Make the last line https://joaopster.com/en/blog/<slug>/?utm_source=linkedin, alone.')];
+        return EN_POST_URL.test(last) ? [] : [finding('linkedin-link-placement', 'error', b.where, last.slice(0, 80), 'The LinkedIn post does not end with the EN blog URL on its own last line (João, 2026-11-29).', 'Make the last line https://joaopster.com/blog/<slug>/?utm_source=linkedin, alone.')];
       });
       const cta = ctaStrings(doc, 'linkedin').flatMap((b) =>
         [...readerText(b).matchAll(new RegExp(COMMENT_LINK.source, COMMENT_LINK.flags))].map((m) =>

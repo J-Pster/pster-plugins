@@ -65,7 +65,7 @@ Google sometimes builds the snippet from a passage of the text itself instead of
 - [ ] **Internal links:** when it makes sense, link 1 to 3 posts from the blog itself. Google discovers pages mainly through links and recommends content that is easy to find through internal links.
 - [ ] **External links** to the sources: official docs, repositories, the original Reddit post.
 - [ ] **Descriptive link text:** "o [post sobre migrar do Cursor](/blog/migrei-cursor-para-claude-code/)" (the post about migrating from Cursor), not "clique [aqui](...)" (click here).
-- [ ] Internal link in the right language: `/blog/...`, `/en/blog/...` or `/es/blog/...`.
+- [ ] Internal link in the right language: `/blog/...` (EN), `/pt/blog/...` or `/es/blog/...`.
 
 ### Images (when there are any)
 
