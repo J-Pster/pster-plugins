@@ -44,6 +44,20 @@ describe('known false positives', () => {
   });
 });
 
+describe('plain text (.txt)', () => {
+  it('lints the whole file as prose, skipping fenced code', () => {
+    const text = 'Oi, Ana.\n\nEu revisei o contrato; achei dois erros.\n\n```\na; b\n```\n';
+    const rules = lintDoc(parseDoc('notes/email.txt', text)).map((f) => f.rule);
+    assert.deepEqual(rules, ['semicolon']);
+  });
+  it('short-text rules run on .txt too', () => {
+    assert.ok(lintDoc(parseDoc('a.txt', 'Aprendi três coisas migrando o banco.')).some((f) => f.rule === 'count-announcement'));
+  });
+  it('a .txt file is the text format', () => {
+    assert.equal(parseDoc('a.txt', 'Eu escrevi.').format, 'text');
+  });
+});
+
 describe('voice', () => {
   it('an impersonal carousel fails the first-person check', () => {
     const slides = Array.from({ length: 6 }, (_, i) => ({ kind: 'point', title: `A IA gera código rápido no caso ${i}`, body: 'O código gerado precisa de revisão porque a ferramenta erra em detalhes de segurança e de modelagem de dados.' }));

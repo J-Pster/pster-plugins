@@ -172,6 +172,7 @@ const LANGUAGE_LINK = /^\s*(?:Português|Portuguese|Inglês|English|Espanhol|Esp
 
 export function formatOf(path: string, source: string): Format {
   if (path.endsWith('.json')) return 'carousel';
+  if (path.endsWith('.txt')) return 'text';
   return source.startsWith('---') ? 'post' : 'copy';
 }
 
@@ -181,7 +182,7 @@ export function parseDoc(path: string, source: string): Doc {
     const spec = JSON.parse(source) as { lang: Lang; slides: Record<string, unknown>[] };
     return { path, format, lang: spec.lang, segments: carouselSegments(spec), raw: source };
   }
-  if (format === 'post') {
+  if (format === 'post' || format === 'text') {
     const lang = langFromPath(path) ?? guessLang(source);
     return { path, format, lang, segments: postSegments(source, lang), raw: source };
   }

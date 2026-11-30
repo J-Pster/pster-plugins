@@ -1,11 +1,11 @@
 ---
 name: writing-rules
-description: The rules for what good and bad text is on João's blog, in a single catalog (each rule with a bad example, a good example and how it is tested) that the write-blog-post and republish-blog-post skills follow, plus the tests that prove those rules like unit tests, with a deterministic lint (regex, exit code, post-save hook) and a structured AI judge (binary checks with critique and excerpt), in a fix-and-rerun loop. Also creates a new rule from a correction by João and freezes legacy in a baseline that only shrinks. Use when João asks to "ver as regras de texto", "o que é texto bom", "testar o texto", "rodar o lint de texto", "ver se tem cara de IA", "checar o carrossel/post", "transformar essa correção em regra", "adicionar regra de texto", or says "show the writing rules", "lint this text", "does this sound like AI", "turn this correction into a rule", "prose lint", "anti-slop", or when another skill in this plugin says to run the check.
+description: The rules for what good and bad text is on João's blog, in a single catalog (each rule with a bad example, a good example and how it is tested) that the write-blog-post, republish-blog-post and write-like-human skills follow, plus the tests that prove those rules like unit tests, with a deterministic lint (regex, exit code, post-save hook) and a structured AI judge (binary checks with critique and excerpt), in a fix-and-rerun loop. Also creates a new rule from a correction by João and freezes legacy in a baseline that only shrinks. Use when João asks to "ver as regras de texto", "o que é texto bom", "testar o texto", "rodar o lint de texto", "ver se tem cara de IA", "checar o carrossel/post", "transformar essa correção em regra", "adicionar regra de texto", or says "show the writing rules", "lint this text", "does this sound like AI", "turn this correction into a rule", "prose lint", "anti-slop", or when another skill in this plugin says to run the check.
 ---
 
 # Writing rules
 
-A rule in a `.md` file is something the AI reads and forgets. A test is something the AI runs, fails and fixes. This module keeps the writing rules of João's blog in one place and the tests that prove each one. The `write-blog-post` and `republish-blog-post` skills read the same rules and run the same tests.
+A rule in a `.md` file is something the AI reads and forgets. A test is something the AI runs, fails and fixes. This module keeps the writing rules of João's blog in one place and the tests that prove each one. The `write-blog-post`, `republish-blog-post` and `write-like-human` skills read the same rules and run the same tests.
 
 ## Where everything is
 
@@ -33,7 +33,7 @@ Tests: `node --test *.test.ts` inside `scripts`.
 | Judge (`scripts/judge.ts`) | What requires reading: BLUF title, narration, technical term, transplant, filler, calibrated context, voice, scoped claims, objections nobody raised, abstract triads, a close that only restates the opening, old way against new way, reply shape and stance, fidelity to the post, localization of translations, voice and stance that survive editing | One Sonnet call |
 | Manual | Rhythm and human punctuation (with `measure_voice.py`, which prints WARN lines), sources that resolve (with `check-sources.ts`), title, subheadings, lists, translation | Reading by whoever writes, plus one network run before publishing |
 
-Formats the lint understands: post (`.md` with frontmatter, skips code, tables and quotes; image alt text is read only by the alt-text rule), carousel (JSON spec, per field: title, body, item) and copy (`.md` from `republish/`, reads only what is inside the code fences). Text in quotation marks is a quote and stays out.
+Formats the lint understands: post (`.md` with frontmatter, skips code, tables and quotes; image alt text is read only by the alt-text rule), carousel (JSON spec, per field: title, body, item), copy (`.md` without frontmatter, such as the `republish/` files, reads only what is inside the code fences) and text (`.txt`, the whole file is prose, fenced code skipped). Text in quotation marks is a quote and stays out.
 
 ## Run (always from the project root)
 

@@ -1,7 +1,7 @@
 export type Lang = 'pt' | 'en' | 'es';
 
-/** post: blog post with frontmatter. carousel: slide spec JSON. copy: republish .md whose deliverables sit in fenced blocks. */
-export type Format = 'post' | 'carousel' | 'copy';
+/** post: blog post with frontmatter. carousel: slide spec JSON. copy: republish .md whose deliverables sit in fenced blocks. text: any .txt, the whole file is prose (fenced code skipped). */
+export type Format = 'post' | 'carousel' | 'copy' | 'text';
 
 /** alt: an image's alt text or caption, read only by rules that ask for it (roles: ['alt']). */
 export type Role = 'title' | 'body' | 'item' | 'heading' | 'paragraph' | 'alt';

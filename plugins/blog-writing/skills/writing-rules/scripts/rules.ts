@@ -60,7 +60,8 @@ function pattern(spec: PatternSpec): Rule {
 /** Horizontal bar U+2015, a dash look-alike, built from its code point like DASHES. */
 const BAR = String.fromCharCode(0x2015);
 
-const SHORT: Format[] = ['carousel', 'copy'];
+/** Short-form and general text: carousels, republish copy and plain .txt. */
+const SHORT: Format[] = ['carousel', 'copy', 'text'];
 
 export const RULES: readonly Rule[] = [
   // ---------- punctuation (all languages, all formats) ----------

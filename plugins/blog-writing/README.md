@@ -10,9 +10,10 @@ This plugin encodes João's personal style for his blog, [joaopster.com](https:/
 |---|---|---|
 | `write-blog-post` | `/blog-writing:write-blog-post` | Interviews the author, writes, reviews (SEO, structure, AI patterns) and publishes the post in PT, EN and ES. |
 | `republish-blog-post` | `/blog-writing:republish-blog-post` | Takes a published post and generates the LinkedIn and Instagram carousel, the LinkedIn and Instagram copy, TabNews and Dev.to posts and the short posts (X and Bluesky in English), and after approval builds the site's syndication file, which a GitHub Action publishes. |
-| `writing-rules` | `/blog-writing:writing-rules` | The catalog of good and bad text (`RULES.md`) used by the two skills above, and the tests that prove each rule (deterministic lint and AI judge), with a baseline that only shrinks. Turns a correction by the author into a new rule. |
+| `write-like-human` | `/blog-writing:write-like-human` | Writes, rewrites or reviews any text (email, message, social post, README, letter, page copy) with the same rules and tests as the blog, plus the process that makes text human: check the facts, interview for concrete detail, outline, write in the author's voice, lint and judge in a loop. |
+| `writing-rules` | `/blog-writing:writing-rules` | The catalog of good and bad text (`RULES.md`) used by the skills above, and the tests that prove each rule (deterministic lint and AI judge), with a baseline that only shrinks. Turns a correction by the author into a new rule. |
 
-The first two run at the root of the blog repository (an Astro site with posts in `src/content/blog/`). The third runs in any project.
+The first two run at the root of the blog repository (an Astro site with posts in `src/content/blog/`). The other two run in any project.
 
 ## Install
 
