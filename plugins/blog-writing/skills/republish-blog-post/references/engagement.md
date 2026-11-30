@@ -1,5 +1,7 @@
 # Engagement in a short post with a link (X, Bluesky, Threads, Discord)
 
+X has a dedicated flow (link post plus thread) in step 6 of `SKILL.md`; the rules below apply to it too.
+
 Research from 2026-11-26, updated 2026-11-29. Goal set by João: spark curiosity so the reader clicks the link, without being pushy or clickbait.
 
 ## What the data says

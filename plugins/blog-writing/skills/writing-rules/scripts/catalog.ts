@@ -74,12 +74,12 @@ export type Category = 'Punctuation and rhythm' | 'Sentences' | 'Vocabulary' | '
 /**
  * Where an example runs in the lint tests: a post paragraph, a post's frontmatter title (headline),
  * a carousel slide title or body, a generic republish copy block (linkedin.md), the LinkedIn post
- * (linkedin.md ## Post), the LinkedIn first comment, an Instagram caption (instagram.md), an X / Bluesky
+ * (linkedin.md ## Post), the LinkedIn first comment, an Instagram caption (instagram.md), an X link post or thread (x.md), a Bluesky
  * short post or a Threads post (short-posts.md), the cta slide of carousel-<lang>.json, a Dev.to block with a code
  * fence (tabnews-devto.md), the caption of a carousel code slide whose code has "# comment" and
  * "users[name]", the two labels of a compare slide ("A / B"), or a six-slide deck.
  */
-export type Where = 'post' | 'headline' | 'title' | 'body' | 'copy' | 'linkedin' | 'linkedin-comment' | 'instagram' | 'short' | 'threads' | 'cta' | 'devto' | 'code-slide' | 'columns' | 'deck';
+export type Where = 'post' | 'headline' | 'title' | 'body' | 'copy' | 'linkedin' | 'linkedin-comment' | 'instagram' | 'x' | 'x-thread' | 'short' | 'threads' | 'cta' | 'devto' | 'code-slide' | 'columns' | 'deck';
 
 export interface Case {
   readonly bad: string;
@@ -1219,7 +1219,7 @@ export const CATALOG: readonly CatalogRule[] = [
   {
     id: 'short-post-shape',
     category: 'Social media',
-    rule: 'The X / Bluesky post ends with the post URL on its last line, never in a reply. The Threads post has at most 500 characters, one topic tag and no generic question ("O que vocês acham?") or request for replies.',
+    rule: 'The Bluesky post ends with the post URL on its last line, never in a reply. The Threads post has at most 500 characters, one topic tag and no generic question ("O que vocês acham?") or request for replies.',
     tests: [lint('x-link-last', 'threads-post-shape')],
     cases: [
       {
@@ -1236,6 +1236,25 @@ export const CATALOG: readonly CatalogRule[] = [
         bad: 'Eu cortei 40% do tempo de CI com um cache. O que vocês acham? #ci',
         good: 'Eu cortei 40% do tempo de CI com um cache. O que vocês acham de medir o CI por etapa? #ci',
         where: 'threads',
+      },
+    ],
+    research: [],
+  },
+  {
+    id: 'x-post-shape',
+    category: 'Social media',
+    rule: 'X has its own file (x.md). The link post fits 280 characters (each URL counts as 23) and ends with the blog URL (with ?utm_source=x) alone on its last line. The optional thread, published at least 48 hours later as its own conversation, has one code block per post, each within 280 characters, no link in the first post (in practice the only one most people see) and the blog URL on the last line of the last post.',
+    tests: [lint('x-post-shape')],
+    cases: [
+      {
+        bad: 'Eu cortei 40% do tempo de CI com um cache do Claude Code. Link na resposta.',
+        good: 'Eu cortei 40% do tempo de CI com um cache do Claude Code.\nhttps://joaopster.com/blog/x/?utm_source=x',
+        where: 'x',
+      },
+      {
+        bad: 'Eu cortei 40% do tempo de CI com um cache do Claude Code: https://joaopster.com/blog/x/\n---\nO cache guarda o node_modules por hash do lockfile.\n---\nO post tem o workflow inteiro.\nhttps://joaopster.com/blog/x/',
+        good: 'Eu cortei 40% do tempo de CI com um cache do Claude Code.\n---\nO cache guarda o node_modules por hash do lockfile.\n---\nO post tem o workflow inteiro.\nhttps://joaopster.com/blog/x/',
+        where: 'x-thread',
       },
     ],
     research: [],

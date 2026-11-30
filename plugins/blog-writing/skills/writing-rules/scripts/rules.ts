@@ -1005,7 +1005,7 @@ const SOURCE_PLACEHOLDER = /(?:https?:\/\/|doi\.org\/|10\.\d{4,}\/)[^\s)\]>"']*?
  * Where a republish file is published, from the file names the republish skill fixes. An unknown name
  * gets no platform check, since guessing would flag text that is right where it goes.
  */
-type Platform = 'instagram' | 'linkedin' | 'short' | 'article';
+type Platform = 'instagram' | 'linkedin' | 'x' | 'short' | 'article';
 function platformOf(path: string): Platform | undefined {
   const name = path.replaceAll('\\', '/').split('/').at(-1);
   switch (name) {
@@ -1015,6 +1015,8 @@ function platformOf(path: string): Platform | undefined {
     case 'linkedin.md':
     case 'carousel-en.json':
       return 'linkedin';
+    case 'x.md':
+      return 'x';
     case 'short-posts.md':
       return 'short';
     case 'tabnews-devto.md':
@@ -1094,7 +1096,7 @@ function plainTextDeliverables(doc: Doc): { block: Deliverable; re: RegExp }[] {
     return carouselStrings(doc.raw).map((block) => ({ block, re: PLAIN_CAROUSEL_KEYS.has(block.label) ? MARKDOWN : MARKDOWN_CAROUSEL }));
   }
   const platform = platformOf(doc.path);
-  const plain = (b: Deliverable): boolean => platform === 'instagram' || platform === 'linkedin' || (platform === 'short' && !/discord/i.test(b.label));
+  const plain = (b: Deliverable): boolean => platform === 'instagram' || platform === 'linkedin' || platform === 'x' || (platform === 'short' && !/discord/i.test(b.label));
   return copyBlocks(doc.raw).filter(plain).map((block) => ({ block, re: MARKDOWN }));
 }
 
@@ -1114,7 +1116,7 @@ function directiveFindings(doc: Doc): Finding[] {
   const checks: { re: RegExp; wrong: boolean; why: string }[] = [
     { re: BIO, wrong: platform !== undefined && platform !== 'instagram', why: '"link na bio" only exists on Instagram' },
     { re: COMMENT_LINK, wrong: platform !== undefined && platform !== 'linkedin', why: 'the link goes in the first comment only on LinkedIn' },
-    { re: SWIPE, wrong: platform === 'short', why: 'there are no slides to swipe in a short post' },
+    { re: SWIPE, wrong: platform === 'short' || platform === 'x', why: 'there are no slides to swipe in a short post' },
     { re: PLACEHOLDER, wrong: true, why: 'a bracket placeholder was never filled' },
   ];
   return blocks.flatMap((b) =>
@@ -1168,6 +1170,17 @@ const INSTAGRAM_ASK = words(
 const EN_POST_URL = /^https:\/\/joaopster\.com\/en\/blog\/[\w-]+\/(?:\?utm_source=linkedin(?:&utm_[a-z]+=[\w.-]+)*)?$/;
 const OWN_URL = /https?:\/\/(?:www\.)?joaopster\.com\/\S*/g;
 const HASHTAG = /(?<![\p{L}\p{N}&/])#\p{L}[\p{L}\p{N}_]*/gu;
+
+/** X counts every URL as 23 characters, whatever its length. */
+const X_URL_LENGTH = 23;
+const OWN_URL_LAST = /https?:\/\/(?:www\.)?joaopster\.com\/\S*$/;
+function xLength(b: Deliverable): Finding[] {
+  const text = b.raw.trim();
+  const urls = text.match(/https?:\/\/\S+/g) ?? [];
+  const rest = urls.reduce((t, u) => t.replace(u, ''), text);
+  const length = [...new Intl.Segmenter('pt', { granularity: 'grapheme' }).segment(rest)].length + urls.length * X_URL_LENGTH;
+  return length > 280 ? [finding('x-post-shape', 'error', b.where, `${length} characters`, 'The X post is over 280 characters (each URL counts as 23).', "Cut it to one fact and João's take on it.")] : [];
+}
 /** Mathematical alphanumeric symbols (the "Unicode bold" generators): screen readers and search do not read them as letters. */
 const STYLED_LETTERS = /[\u{1D400}-\u{1D7FF}]+/gu;
 
@@ -1411,9 +1424,9 @@ export const DOC_RULES: readonly DocRule[] = [
     severity: 'error',
     formats: ['copy'],
     test: (doc) =>
-      [...blocksUnder(doc, 'linkedin', new RegExp(`${LINKEDIN_POST.source}|${FIRST_COMMENT.source}`, 'i')), ...blocksUnder(doc, 'short', /discord/i)].flatMap((b) =>
+      [...blocksUnder(doc, 'linkedin', new RegExp(`${LINKEDIN_POST.source}|${FIRST_COMMENT.source}`, 'i')), ...blocksUnder(doc, 'short', /discord/i), ...blocksUnder(doc, 'x', /^post\b/i)].flatMap((b) =>
         [...b.raw.matchAll(OWN_URL)].filter((m) => !/[?&]utm_source=\w+/.test(m[0])).map((m) =>
-          finding('missing-utm', 'error', b.where, m[0], 'A blog link João posts himself has no utm_source, so the click is not attributed to the network.', 'Add ?utm_source=linkedin (or discord) to the URL.'),
+          finding('missing-utm', 'error', b.where, m[0], 'A blog link João posts himself has no utm_source, so the click is not attributed to the network.', 'Add ?utm_source=linkedin (or discord, or x) to the URL.'),
         ),
       ),
   },
@@ -1422,10 +1435,37 @@ export const DOC_RULES: readonly DocRule[] = [
     severity: 'error',
     formats: ['copy'],
     test: (doc) =>
-      blocksUnder(doc, 'short', /(?<![\p{L}])X(?![\p{L}])/u).flatMap((b) => {
+      blocksUnder(doc, 'short', /bluesky/i).flatMap((b) => {
         const last = nonEmptyLines(b).at(-1) ?? '';
-        return /https?:\/\/\S+$/.test(last) ? [] : [finding('x-link-last', 'error', b.where, last.slice(0, 80), 'The X / Bluesky post does not end with the post URL.', 'End the post with the link in its own language, on the last line, not in a reply.')];
+        return /https?:\/\/\S+$/.test(last) ? [] : [finding('x-link-last', 'error', b.where, last.slice(0, 80), 'The Bluesky post does not end with the post URL.', 'End the post with the link in its own language, on the last line, not in a reply.')];
       }),
+  },
+  {
+    id: 'x-post-shape',
+    severity: 'error',
+    formats: ['copy'],
+    test: (doc) => {
+      const posts = blocksUnder(doc, 'x', /^post\b/i).flatMap((b) => {
+        const last = nonEmptyLines(b).at(-1) ?? '';
+        return [
+          ...xLength(b),
+          ...(OWN_URL_LAST.test(last) ? [] : [finding('x-post-shape', 'error', b.where, last.slice(0, 80), 'The X link post does not end with the blog URL.', 'End the post with the blog link in its own language, alone on the last line (not in a reply).')]),
+        ];
+      });
+      const threads = Map.groupBy(blocksUnder(doc, 'x', /^(?:fio|thread)\b/i), (b) => b.label);
+      const thread = [...threads.values()].flatMap((parts) => {
+        const first = parts[0];
+        const last = parts.at(-1);
+        if (first === undefined || last === undefined) return [];
+        return [
+          ...parts.flatMap(xLength),
+          ...(parts.length < 2 ? [finding('x-post-shape', 'error', first.where, first.label, 'A thread with a single post.', 'Write one code block per post, three to six posts.')] : []),
+          ...(parts.length >= 2 && /https?:\/\//.test(first.raw) ? [finding('x-post-shape', 'error', first.where, first.raw.match(/https?:\/\/\S+/)?.[0] ?? '', 'The first post of the thread has a link: it is the only post that travels out of network, and a link there costs engagement.', 'Move the link to the last post of the thread.')] : []),
+          ...(parts.length >= 2 && !OWN_URL_LAST.test(nonEmptyLines(last).at(-1) ?? '') ? [finding('x-post-shape', 'error', last.where, (nonEmptyLines(last).at(-1) ?? '').slice(0, 80), 'The last post of the thread does not end with the blog URL.', 'End the last post with the blog link, alone on its last line.')] : []),
+        ];
+      });
+      return [...posts, ...thread];
+    },
   },
   {
     id: 'threads-post-shape',

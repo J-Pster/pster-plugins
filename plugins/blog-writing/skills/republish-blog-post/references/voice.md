@@ -26,9 +26,9 @@ Research from 2026-11-29 behind the method:
 
 ## Check (required, it is a test, not a read-through)
 
-The text only moves on when both tests of the `writing-rules` skill pass. The full commands, with the script path, are in step 7 of this skill's `SKILL.md`. Do not trust your own reading in their place.
+The text only moves on when both tests of the `writing-rules` skill pass. The full commands, with the script path, are in step 8 of this skill's `SKILL.md`. Do not trust your own reading in their place.
 
 1. **Lint** (regex, free). Runs on its own through the hook whenever a carousel or `.md` in `republish/` is saved. Exits with code 1 and lists each error with rule, location, excerpt and how to fix it. Fix and run again until `0 error(s)`. Never rewrite the rule or the baseline to pass: if the rule is wrong (false positive), show the case to João.
 2. **AI judge** (what regex cannot see). One binary check per group of rules in `RULES.md` marked `judge`, each failure with a critique and the exact excerpt. Run it with `--source` pointing to the post in the same language, for the fidelity check. The judge's suggested fix is not fact: check it against the post.
-3. Do the same for EN and for `linkedin.md`, `instagram.md`, `tabnews-devto.md` and `short-posts.md`, and go through the `manual` rules in `RULES.md` that apply to short text (real paragraphs, highlight, lists).
+3. Do the same for EN and for `linkedin.md`, `instagram.md`, `tabnews-devto.md`, `x.md` and `short-posts.md`, and go through the `manual` rules in `RULES.md` that apply to short text (real paragraphs, highlight, lists).
 4. Last, if the `humanizer` plugin is installed, run `humanizer:humanizer` on the texts as a flagger, fix each point yourself, and run both tests again. If a fix created a new error, changed a fact, or the judge started failing it, it is reverted.

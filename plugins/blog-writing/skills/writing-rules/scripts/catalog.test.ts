@@ -39,8 +39,13 @@ function lintCase(text: string, example: Case): string[] {
         return lintDoc(parseDoc('republish/x/linkedin.md', `## Primeiro comentário\n\n\`\`\`\n${text}\n\`\`\`\n`));
       case 'instagram':
         return lintDoc(parseDoc('republish/x/instagram.md', `## Legenda\n\n\`\`\`\n${text}\n\`\`\`\n`));
+      case 'x':
+        return lintDoc(parseDoc('republish/x/x.md', `## Post PT\n\n\`\`\`\n${text}\n\`\`\`\n`));
+      case 'x-thread':
+        // One code block per post of the thread, separated by a line with --- in the case.
+        return lintDoc(parseDoc('republish/x/x.md', `## Fio PT\n\n${text.split('\n---\n').map((p) => `\`\`\`\n${p}\n\`\`\`\n`).join('\n')}`));
       case 'short':
-        return lintDoc(parseDoc('republish/x/short-posts.md', `## X / Bluesky\n\n\`\`\`\n${text}\n\`\`\`\n`));
+        return lintDoc(parseDoc('republish/x/short-posts.md', `## Bluesky\n\n\`\`\`\n${text}\n\`\`\`\n`));
       case 'threads':
         return lintDoc(parseDoc('republish/x/short-posts.md', `## Threads\n\n\`\`\`\n${text}\n\`\`\`\n`));
       case 'cta':

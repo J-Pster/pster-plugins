@@ -30,7 +30,8 @@ Everything goes to `republish/<slug>/`, at the root of the repository (outside g
 | `carousel-pt/01.png` onward | Instagram, carousel (3:4) | PT |
 | `instagram.md` | Instagram, caption, alt text per slide and bio link | PT |
 | `tabnews-devto.md` | TabNews (summary) and Dev.to (full) | PT and EN |
-| `short-posts.md` | X and Bluesky, Threads, and Discord | PT and EN (Threads and Discord in PT) |
+| `x.md` | X, link post and thread | PT and EN |
+| `short-posts.md` | Bluesky, Threads and Discord | PT and EN (Threads and Discord in PT) |
 
 The languages are João's decision: LinkedIn and Dev.to in English, Instagram, TabNews and Discord in Portuguese, the short post in both.
 
@@ -87,17 +88,27 @@ The file has two parts, each field in its own code block so João can copy it wi
 - **TabNews**, in Portuguese: a summary, but with real content. TabNews asks you to "entregar valor antes de pedir algo" (deliver value before asking for something), and a short teaser is rated poorly. Keep the opening, the thesis, the section structure and the main facts with their links, and cut long quotes, secondary detail and long lists. Do not remove a fact that changes the meaning, nor João's opinion. Up to 20,000 characters (count with a script). At the end, after `---`, one sentence saying this is a shortened version and that the full post, with all sources, is on the blog, translated into three languages, with the list of the three links. The `source_url` is the PT URL of the post.
 - **Dev.to**, in English: the **full** post, identical to the EN version on the blog, with `canonical_url` pointing to the EN URL. With the canonical, Google credits the blog, and the DEV team says a "lead-in" post with "read more on my blog" gets little promotion. Convert relative internal links (`/en/blog/...`) to full URLs. At the end, after `---`, "Originally published on [joaopster.com](EN URL)", plus the three-languages sentence with the three links. Up to 4 Dev.to tags (lowercase, no spaces or hyphens), chosen by subject. Cover: the post's EN preview image (`main_image`).
 
-Publishing to both is step 9, after João approves the texts.
+Publishing to both is step 10, after João approves the texts.
 
-### 6. `short-posts.md`
+### 6. `x.md`
 
-- `## X / Bluesky`: one version in Portuguese and one in English, each in a code block, plain text, with the post link in its own language on the last line (never in a reply). Up to 280 characters counting the full link (fits X without a subscription and Bluesky's 300). Count with a script. On X the opening is the post's most surprising true number plus the tool name (see `references/engagement.md`). On Bluesky never attach a slide image: it replaces the link card, which is the click path.
+X gets its own file because its ranker is public (`xai-org/x-algorithm`, read on 2026-11-30) and its filters change how a link post and a thread travel. Verified on 2026-11-30 against the code, the studies and X's own statements (details and sources in `references/platforms.md`). No study measures link clicks by format on X, so the split below is reasoned, and João measures it.
+
+- `## Post PT` and `## Post EN`: **the link post, the main piece, for clicks.** Plain text in a code block, up to 280 characters with each URL counted as 23 (X's own count; count with a script). The opening says what the reader will find, with the post's most surprising true number and the tool name ([F] Nikita Bier, 2026-04-13: post the link in the body "and provide sufficient context about what the user will see before they click it"), then one sentence of João's stance. The blog URL in its own language, with `?utm_source=x`, alone on the last line, never in a reply ([F] Bier 2026-07-28, Musk 2026-07-29: links are not penalized; company claims). No image and no video: an uploaded image or video replaces the `summary_large_image` card, which is the click path (a UI rule, not a ranking one; the code has no media or link penalty). Before posting, João checks in the composer that the card renders. No hashtag (a default, no evidence either way). Expect less reach than a text post: [O] Buffer (18.8M posts, 2025-10-14) found a 0% median engagement for link posts from non-Premium accounts since March 2025, against about 0.28% with Premium, and Premium is the biggest reach variable in its data.
+- `## Fio PT` and `## Fio EN` (optional): **the thread, for reach and follows, not clicks.** 3 to 6 posts, one code block per post, each up to 280 characters, published as its own conversation (never a reply to the link post). Post 1 stands alone (the claim plus the number) and has no link: [F] the For You feed drops replies from accounts the viewer does not follow (`OONRetweetReplyFilter`, by default), serves at most one post per conversation (`DedupConversationFilter`) and discounts in-network replies by 0.75, so post 1 is in practice the only one most people see. Each next post delivers one mechanism, number or decision from the post. The last post ends with the URL, but do not count on clicks from it. No "🧵", no "1/6". The code has no thread boost, and [O] Ordinal (87,528 posts, 2026-05) found a higher engagement rate for threads but fewer impressions than text (27.5k vs 46.7k average).
+- **Timing:** [F] X ranks only posts younger than 48 hours (`AgeFilter`), and in one feed request each extra post by the same author is multiplied by 0.625, then 0.4375, and so on. Spacing posts by hours does not avoid this. So the thread goes out at least 48 hours after the link post, and PT and EN on the same account go out at least 48 hours apart with different openings (X auto-translates posts, so the same reader may see both), or only one language is posted.
+
+The lint (`x-post-shape`) checks the 280 characters, the URL on the last line of the link post, the thread with more than one post, no link in post 1 and the URL at the end of the last post. `missing-utm` checks `?utm_source=x` on the link post.
+
+### 7. `short-posts.md`
+
+- `## Bluesky`: one version in Portuguese and one in English, each in a code block, plain text, with the post link in its own language on the last line (never in a reply). Up to 300 graphemes counting the full link. Count with a script. On Bluesky never attach a slide image: it replaces the link card, which is the click path.
 - `## Threads`: a separate text in Portuguese, in a code block, up to 500 characters, that works without the click: João's opinion plus one concrete fact from the post. It may end with one specific question about the topic, never a generic "O que vocês acham?" and never a request for replies (Meta's creator page suggests "uma pergunta ou uma história pessoal"). The opening still follows rule 1 of `references/engagement.md`. One topic tag, chosen by subject (Threads counts only one). The PT link may close the text, but João attaches slide 1 (`carousel-pt/01.png`) or the OG image instead of relying on the bare link card ([O] Buffer 2026: image 4.55% vs link 2.34% median engagement, no Threads sample size).
 - `## Discord`: in Portuguese, in a code block, 500 to 1,000 characters, Discord markdown used sparingly (bold title, at most one inline code) and the PT link with `?utm_source=discord` alone on the last line, so Discord builds the card. More detail than the short post, with one or two concrete facts from the post. Servers are listed in the blog repository's `.claude/pesquisas/distribuicao-de-posts.md` (Discord section), when present.
 
-Write all three following `references/engagement.md`. The lint checks that the X / Bluesky texts end with the URL, the Threads shape (500 characters, one tag, no generic question) and the Discord `utm_source`.
+Write all three following `references/engagement.md`. The lint checks that the Bluesky texts end with the URL, the Threads shape (500 characters, one tag, no generic question) and the Discord `utm_source`.
 
-### 7. Review every text (required)
+### 8. Review every text (required)
 
 Every text written from scratch or summarized (slides, LinkedIn, Instagram, TabNews, short posts) goes through the "Check" in `references/voice.md`, which runs the tests of the `writing-rules` skill in a loop until they pass:
 
@@ -110,18 +121,18 @@ Then, if the `humanizer` plugin is installed, run `humanizer:humanizer` as a fla
 
 Every number, name and quote in any version must be in the post. No version invents a new fact.
 
-### 8. Deliver and wait for approval
+### 9. Deliver and wait for approval
 
 1. Send with SendUserFile the `carousel-en-preview.png` and `carousel-pt-preview.png` (to view), and the PDF and the `.md` files (to download).
 2. In the message, say where the folder is and ask whether he wants to change anything before publishing to TabNews and Dev.to. He iterates, and each request applies to this and to future republications. Every sentence he rewrites goes into `.claude/voice/corrections.md` as a before/after pair.
 3. Remind him of the LinkedIn single-image option (`carousel-en/01.png` with the same post text, see "Single-image option" in `references/carousel.md`). The PDF document stays the default, and he records the format that went out in `linkedin.md`.
 4. Add this short block to the message:
    - **Posting time:** on LinkedIn the hour moves final reach by about +/-2% (MagicPost, 2026-10), so any weekday slot while the audience is awake works. For the other networks this is a default, not data.
-   - **When to judge:** never at 1 hour (a median LinkedIn post has 8% of its final views at 1 h, 23% at 4 h, 72% at 3 days). Record LinkedIn at day 7, Instagram at day 3 (saves per reach and shares per reach, not raw reach), and X within 48 hours (it stops ranking older posts).
+   - **When to judge:** never at 1 hour (a median LinkedIn post has 8% of its final views at 1 h, 23% at 4 h, 72% at 3 days). Record LinkedIn at day 7, Instagram at day 3 (saves per reach and shares per reach, not raw reach), and X within 48 hours of each piece (it stops ranking older posts): link clicks for the link post, profile visits, follows and clicks for the thread. After about 5 posts, compare them.
    - **Replies:** answer real comments with substance while they arrive over the first days, starting with Threads, then LinkedIn, then Instagram. Replying in the first hour showed no measurable gain (MagicPost). Buffer's per-network lift (Threads +42%, LinkedIn +30%, Instagram +21%, X +8%, Bluesky +5%) is a correlation, so use it only to decide where replies are worth the time.
-   - **Clicks:** links João writes himself carry `?utm_source=<network>` (linkedin, instagram, discord, tabnews, devto). Bluesky needs none (its referrer is go.bsky.app), and on X read the t.co referrer.
+   - **Clicks:** links João writes himself carry `?utm_source=<network>` (linkedin, instagram, x, discord, tabnews, devto). Bluesky needs none (its referrer is go.bsky.app). X's in-app browser is reported to preload pages, so on X count engaged views (time on page or scroll), not raw hits.
    - **AI-slop tip:** if LinkedIn Post analytics shows the AI-slop feedback tip (it appears only after enough member reports), log it in `.claude/voice/corrections.md`.
 
-### 9. Publish to TabNews and Dev.to
+### 10. Publish to TabNews and Dev.to
 
 With the texts approved, publish to both through the API, following `references/platforms.md` (authentication, duplicate check and commands). If the post is already published on a platform, do not publish again: show the existing URL. If the credential for one of them is missing, publish to the other and ask João to set up the missing one. Record the published URLs at the top of `tabnews-devto.md` and send both to João.
