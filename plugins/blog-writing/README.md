@@ -9,7 +9,7 @@ This plugin encodes João's personal style for his blog, [joaopster.com](https:/
 | Skill | Command | What it does |
 |---|---|---|
 | `write-blog-post` | `/blog-writing:write-blog-post` | Interviews the author, writes, reviews (SEO, structure, AI patterns) and publishes the post in PT, EN and ES. |
-| `republish-blog-post` | `/blog-writing:republish-blog-post` | Takes a published post and generates the LinkedIn and Instagram carousel, the LinkedIn and Instagram copy, TabNews and Dev.to posts (published through their APIs) and the short posts. |
+| `republish-blog-post` | `/blog-writing:republish-blog-post` | Takes a published post and generates the LinkedIn and Instagram carousel, the LinkedIn and Instagram copy, TabNews and Dev.to posts and the short posts (X and Bluesky in English), and after approval builds the site's syndication file, which a GitHub Action publishes. |
 | `writing-rules` | `/blog-writing:writing-rules` | The catalog of good and bad text (`RULES.md`) used by the two skills above, and the tests that prove each rule (deterministic lint and AI judge), with a baseline that only shrinks. Turns a correction by the author into a new rule. |
 
 The first two run at the root of the blog repository (an Astro site with posts in `src/content/blog/`). The third runs in any project.
