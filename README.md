@@ -11,6 +11,31 @@ João Pster's [Claude Code](https://code.claude.com) plugin marketplace.
 | [blog-writing](plugins/blog-writing) | Writes and republishes blog posts in Portuguese, English and Spanish, and tests every text against a catalog of writing rules with a deterministic lint and an AI judge. | `/plugin install blog-writing@pster-plugins` |
 | [local-service-platform](plugins/local-service-platform) | Installs one dependency-free Node CLI in any repository that starts, stops and checks every local dev service in dependency order with health checks. | `/plugin install local-service-platform@pster-plugins` |
 
+## Use the skills in other agents
+
+Every skill is a plain folder with a `SKILL.md` (the open Agent Skills format), so it also works in Codex, Gemini and Antigravity, OpenCode, Copilot, Cursor, [Orca](https://github.com/stablyai/orca) and other agents that read skills. Claude Code gets everything (skills and hooks) from the marketplace above; the steps here are for the skills only.
+
+**With the `skills` CLI** (Node 22.20 or later; lists the five skills of this repo):
+
+```
+npx skills add J-Pster/pster-plugins
+```
+
+Pick the skills and agents in the prompt, or pass `--skill <name>` and `-a <agent>`. Add `-g` to install for every project instead of the current one.
+
+**By hand:** clone this repo and link or copy each `plugins/<plugin>/skills/<skill>` folder into the skills folder of your agent. `~/.agents/skills` is read directly by Codex, OpenCode, Pi, Amp, Copilot and Orca. Claude Code reads `~/.claude/skills`, and Antigravity reads `~/.gemini/config/skills`. On Windows, a directory junction keeps the link live without admin rights:
+
+```powershell
+New-Item -ItemType Junction -Path "$HOME\.agents\skills\write-like-human" -Target "<clone>\plugins\blog-writing\skills\write-like-human"
+```
+
+**What differs outside Claude Code**
+
+- Commands in `SKILL.md` use `CLAUDE_SKILL_DIR` for the skill's own folder. Claude Code fills it in; elsewhere, use the folder the skill was loaded from.
+- `writing-rules/scripts/judge.ts` calls the Claude Code CLI (`claude -p`). Without it, run `judge.ts --emit-prompt <file>`, let any agent answer, and feed the answer back with `--verdict`.
+- The hook that lints after every Write or Edit (`blog-writing/hooks`) only runs in Claude Code. In other agents, run `writing-rules/scripts/cli.ts` yourself.
+- The skills read the author's voice data from the project's `.claude/voice/` folder when it exists. The folder name is a convention, and any agent can read it.
+
 ## License
 
 [MIT](LICENSE)
