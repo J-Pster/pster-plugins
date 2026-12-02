@@ -576,6 +576,19 @@ export const RULES: readonly Rule[] = [
     fix: 'Delete it, a post never talks to the person who wrote the prompt.',
   }),
   pattern({
+    // João's rule 4, enforced per paragraph (correction of 2026-12-01): the whole-post ratio in
+    // measure_voice.py let paragraphs of three or four sentences through. Abbreviations and initials
+    // before the period are not a sentence end.
+    id: 'mid-paragraph-period',
+    severity: 'error',
+    langs: ['pt'],
+    formats: ['post', 'text'],
+    roles: ['paragraph', 'body'],
+    re: /(?<![^\s"(“])(?:[^\s.!?]+\s+){0,3}[^\s.!?]+(?<!(?:^|[\s("“])(?:\p{L}|Mr|Mrs|Ms|Sr|Sra|Dr|Dra|Prof|etc|ex|al|vs|cf|pág|nº))\.\s+["“]?[\p{Lu}\p{N}][\p{L}\p{N}]*/gu,
+    message: 'Period in the middle of a Portuguese paragraph.',
+    fix: 'Join the sentences with a comma and the real relation (porque, quando, se, então, mas, só que), and keep the paragraph whole: a loose run-on reads human, a string of one-sentence paragraphs does not (João, 2026-12-01).',
+  }),
+  pattern({
     id: 'staccato-closer',
     severity: 'error',
     re: /\. [\p{Lu}][^.]{0,18} (?:não|not)\.$/gu,

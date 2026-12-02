@@ -23,11 +23,17 @@ export const CHECKS = {
     question: 'Every slide title (except cover, summary and cta) states the slide\'s conclusion as a full assertion a reader keeps after reading only the title. A topic ("How X works"), a question, a label or the start of a story fails.',
     only: 'carousel',
   },
+  'natural-title': {
+    question: 'Every title (except a carousel cover, which repeats the post title) reads like something the author would say out loud to another developer: everyday words in spoken order, the subject first, a plain assertion or a plain "o que eu faria" sentence. A title with inverted or compressed word order ("Começando hoje, eu estudaria coisa de sênior desde cedo"), an abstract figure instead of the concrete thing ("multiplica o que você já é"), or a chain of tools or steps standing in for the point ("O Claude Code escreve, e lint, teste e hook conferem") fails.',
+  },
   'no-narration': {
     question: 'Bodies give the proof (number, name, what broke, the consequence) in one or two sentences. Retelling events in the order they happened ("I knew X, then AI wrote, it broke, I asked, it broke again") fails.',
   },
   'technical-precision': {
     question: 'Where a technical term exists, the text uses it instead of a vague paraphrase or figure of speech ("an infra that doesn\'t crash or ruin you" fails, "scalable, maintainable infrastructure" passes). A senior developer would agree every sentence is technically correct. An analogy whose source is another abstract system (an orchestra, air traffic, a restaurant, city traffic) mapped piece by piece, instead of something the author handled, fails. Every identifier presented as part of a public tool the reader would run (a package in an install command, a public CLI subcommand or flag, a public SDK method or config key) exists for the version the post describes or the one current at its pubDate: it fails only when the reference positively lacks the name, or an install command names a package that exists only in another ecosystem\'s registry. The author\'s own or private names, third-party plugin or slash commands, tools the post calls retired, and docs that could not be found never fail.',
+  },
+  depth: {
+    question: 'Every ## section of a post carries at least one outside fact with a number (a study, an official doc, an engineering post with data) linked to its source, next to the author\x27s own case, and the text says in its own words what that number means for the case or where it stops applying. A section with only the author\x27s opinion or anecdote, or a list of citations with no interpretation, fails. Depth is density, not length: a section that stacks three or more outside sources, or a citation that piles up sample size, model names and secondary numbers that do not change what the reader concludes, also fails. Carousels and short copy are exempt.',
   },
   transplant: {
     question: 'No sentence could be moved unchanged into another author\'s post about the same topic. Generic truths with no detail from this post fail. A post that sells its subject as the modern answer to an old way named only in general terms ("legacy tools", "the old way", "a slower era"), with freshness words as selling points ("modern", "next-generation", "keeps up") carrying the argument instead of the author\'s own case, fails. A comparison with the author\'s own past setup, a named tool or version, a dated event or concrete side-by-side features passes, and "today", "used to" or "now" alone never fail.',
@@ -166,9 +172,9 @@ export const CATALOG: readonly CatalogRule[] = [
     id: 'fewer-periods',
     category: 'Punctuation and rhythm',
     authorRule: 4,
-    rule: 'Fewer periods, more commas: join short sentences, in the description and in the text. Portuguese chains clauses with commas, so a period every few words reads as translated. Join them by the real relation (porque, quando, se, então, que, mas, só que), not by a chain of "e".',
+    rule: 'Fewer periods, more commas: no period in the middle of a paragraph, in the description and in the text (João, 2026-12-01: "em português, ponto no meio de parágrafo não é normal"). Portuguese chains clauses with commas, so a period every few words reads as translated. Join them by the real relation (porque, quando, se, então, que, mas, só que), not by a chain of "e", and do not break the text into one-sentence paragraphs to dodge the period: a paragraph is a few clauses joined by commas, a little loose on grammar, and a new one starts only when the idea changes (João, 2026-12-01).',
     langs: ['pt'],
-    tests: [manual(`${MEASURE_VOICE}, more periods than commas, or more "e" than subordinators, is a warning`)],
+    tests: [lint('mid-paragraph-period'), manual(`${MEASURE_VOICE}, more "e" than subordinators is a warning`)],
     cases: [
       {
         bad: 'Criei um workflow com 20 comandos. Hoje o Claude Code faz quase tudo sozinho. O que mudou no harness e o que eu ainda uso por fora.',
@@ -176,7 +182,7 @@ export const CATALOG: readonly CatalogRule[] = [
         where: 'post',
       },
       {
-        bad: 'O teste falhou e o build quebrou e a gente teve que investigar e no fim era o fuso.',
+        bad: 'O teste falhou. O build quebrou e a gente teve que investigar e no fim era o fuso.',
         good: 'O build quebrou porque um teste, que só falhava com o fuso em UTC, rodou no CI.',
         where: 'post',
       },
@@ -450,12 +456,12 @@ export const CATALOG: readonly CatalogRule[] = [
     cases: [
       {
         bad: 'São três da manhã, o café já esfriou e o cursor pisca na tela do terminal. Abri o log de produção e comecei a ler.',
-        good: 'Às 9h14 o deploy falhou, o health check do Worker voltou 502 em 3 de 5 regiões. Abri o log e achei a migration que não tinha rodado.',
+        good: 'Às 9h14 o deploy falhou, o health check do Worker voltou 502 em 3 de 5 regiões, e quando abri o log achei a migration que não tinha rodado.',
         where: 'post',
       },
       {
         bad: 'O deploy quebrou a produção numa sexta. Foi aí que eu entendi que o problema nunca foi o código. A lição que fica é confiar no time.',
-        good: 'O deploy quebrou a produção numa sexta. Foi aí que eu fui ler o changelog, e a 3.2 tinha mudado o default do pool. Voltei a versão e o bug do cache segue aberto.',
+        good: 'O deploy quebrou a produção numa sexta, e quando fui ler o changelog vi que a 3.2 tinha mudado o default do pool, então voltei a versão e o bug do cache segue aberto.',
         where: 'post',
       },
       { bad: 'Amidst the release there was a palpable unease, a poignant reminder of the stakes.', good: 'During the release nobody had tested the rollback plan, so we picked the smaller change.', where: 'post', lang: 'en' },
@@ -580,6 +586,17 @@ export const CATALOG: readonly CatalogRule[] = [
     research: [],
   },
   {
+    id: 'natural-title',
+    category: 'Titles',
+    rule: '**João\x27s correction (3 carousel titles, 2026-11-30).** A title reads like João would say it out loud: everyday words in spoken order, the concrete thing instead of an abstract figure, the point instead of a chain of tools. On a summary slide, a plain "O que eu estudaria se estivesse começando hoje" passes (bad: "Começando hoje, eu estudaria coisa de sênior desde cedo").',
+    tests: [judge('natural-title')],
+    cases: [
+      { bad: 'A IA multiplica o que você já é, pro bem e pro mal', good: 'A IA multiplica a qualidade do código que você mesmo escreveria', where: 'title' },
+      { bad: 'O Claude Code escreve, e lint, teste e hook conferem', good: 'Não confie em .md pra garantir que a IA segue seu padrão', where: 'title' },
+    ],
+    research: [],
+  },
+  {
     id: 'fresh-description',
     category: 'Titles',
     rule: 'The first paragraph does not repeat the description, and subheadings are specific and few (up to 3 in a 900-word post).',
@@ -675,6 +692,25 @@ export const CATALOG: readonly CatalogRule[] = [
       'Lists always of three, with symmetric items',
       'Comparison table for opinion',
     ],
+  },
+  {
+    id: 'depth',
+    category: 'Structure',
+    rule: '**João\x27s correction (2026-12-01, "tá faltando profundidade").** A post carries what João lived, what he measured and what others measured: every section has at least one outside fact with a number and its linked primary source, interpreted for João\x27s case, never instead of it. **Second correction (2026-12-02, "deixou o texto tão quilométrico que ninguém vai ler").** Depth is density, not length: at most two outside sources per section (the one that carries the point and, when needed, the one that limits it), each in one sentence with the number that matters, and the rest of the research goes to "ideas left out". The research pass and its verifier are in `write-blog-post/references/depth.md`.',
+    tests: [judge('depth')],
+    cases: [
+      {
+        bad: 'Regra escrita em prosa a IA ignora, então eu passei a usar lint, que funciona muito melhor.',
+        good: 'No IFScale (2025) o melhor de 20 modelos acertou 68% com 500 instruções, e no meu catálogo a IA pulava justamente as regras do fim, então passei a usar lint.',
+        where: 'post',
+      },
+      {
+        bad: 'No IFScale (Jaroslawicz et al., 2025) os autores deram até 500 instruções pra 20 modelos e o melhor seguiu 68%, o claude-sonnet-4 ficou em 42,9% e o claude-opus-4 em 44,6%, e a Datadog roda o Vale num repo com 20 mil PRs, e a GitLab deixa erro quebrar o job, e o site do Vale diz 70 ms contra 46 s.',
+        good: 'No IFScale (2025), com 500 instruções o melhor modelo seguiu 68% delas e largou o resto sem avisar, então eu não sei qual regra a IA pulou até ler o post inteiro.',
+        where: 'post',
+      },
+    ],
+    research: [],
   },
   {
     id: 'transplant-test',
@@ -899,7 +935,7 @@ export const CATALOG: readonly CatalogRule[] = [
       },
       {
         bad: 'O harness é poderoso, mas workflows customizados também têm seu valor, e o ideal é encontrar um equilíbrio.',
-        good: 'Pra mim o harness ganhou. Mantive só dois comandos.',
+        good: 'Pra mim o harness ganhou, mantive só dois comandos.',
         where: 'post',
       },
     ],

@@ -18,7 +18,7 @@ A rule in a `.md` file is something the AI reads and forgets. A test is somethin
 | `scripts/judge.ts` | The AI judge. The checks, the rules each one covers and the calibration examples come from the catalog. |
 | `scripts/catalog.test.ts` | Proves consistency: every lint rule and every judge check is in the catalog, every research heading has a rule, each lint rule's bad example fails and its good one passes, and `RULES.md` is up to date. |
 | `scripts/prose-lint.test.ts` | Known false positives, the voice rule and the baseline. |
-| `references/voice-data.md` | Where João's voice comes from (the project's `.claude/voice/`: profile, samples written without AI, corrections log) and why the published posts are never a voice reference. |
+| `references/voice-data.md` | Where João's voice comes from (the project's `.claude/voice/`: profile, samples written without AI, feedback log per surface) and why the published posts are never a voice reference. |
 | `scripts/measure_voice.py` | Measures first person, rhythm and punctuation (rules `fewer-periods` and `varied-rhythm`). |
 | `scripts/check-sources.ts` | Fetches every link of a post (fenced code skipped) and looks up every package of an `npm install` line on the npm registry (rule `sources-resolve`). Needs the network, so it is not in the lint. |
 | `scripts/extract.ts`, `lint.ts`, `cli.ts`, `baseline.ts`, `hook.ts` | Reading posts, carousels and copy, the report, the baseline and the plugin hook. |
@@ -60,7 +60,7 @@ Posts published before a rule existed may have real errors. They stay frozen in 
 
 ## Create a rule from a correction
 
-When João corrects a text ("isso tá com cara de IA", this looks like AI; "não fala assim", don't say it like that), the correction becomes a catalog rule with a test, not a loose line in a `.md`:
+When a pattern reaches 3 entries in `.claude/voice/feedback/` (index in its `README.md`) and João says yes to the proposed rule, or when João corrects a text ("isso tá com cara de IA", this looks like AI; "não fala assim", don't say it like that), the correction becomes a catalog rule with a test, not a loose line in a `.md`:
 
 1. **Find or create the rule in `scripts/catalog.ts`.** If the correction fits an existing rule, add the sentence João corrected (`bad`) and the version he approved (`good`) to its `cases`, as `{ bad, good, where, lang? }`. If it is new, create the `CATALOG` entry with id, category, `rule` in one sentence, `cases` and `tests`. If the rule only holds in one language, set `langs` (e.g. `fewer-periods` gets `langs: ['pt']`), and scope its lint rules to the same languages.
 2. **Pick the layer.** If a regex catches it without flagging João's good text, it is lint: write the rule in `scripts/rules.ts` with `pattern({...})` (id, severity `error` or `warning`, message, fix, scope `langs`, `formats`, `roles`, `skipSlideKinds`, and `words(...)` for word boundaries with accents) and cite the id in the entry's `lint(...)` test. If it needs to understand meaning, it is `judge(...)` with one of the checks in `CHECKS` (create a new check only if none fits; a check has a `question` and can be limited with `only`). If neither, `manual(...)` saying how to check it.

@@ -16,7 +16,7 @@ Text reads as AI for two reasons, and fixing only one does not work:
 
 - `../writing-rules/RULES.md`: every rule, with a bad example, a good example and how it is tested. Follow the rules whose Languages column includes the language of the text. "Which rules apply" below says which ones are for blogs or a specific platform only.
 - `../write-blog-post/references/structure.md`: opening, sections, rhythm, closing and the diagnostic checklist. It was written for posts, but its principles (pace of revelation, the reader as protagonist, specific beats generic, explain without padding) hold for any text longer than a few lines.
-- The author's voice data, when the project has it (`.claude/voice/`: `profile.md`, `samples/`, `corrections.md`). What each file is: `../writing-rules/references/voice-data.md`.
+- The author's voice data, when the project has it (`.claude/voice/`: `profile.md`, `samples/`, `feedback/`). What each file is: `../writing-rules/references/voice-data.md`.
 - During review: `../writing-rules/references/research.md` (the evidence behind each rule) and `../writing-rules/scripts/measure_voice.py`.
 
 ## Process
@@ -65,12 +65,12 @@ List the parts and the point of each one. An idea that does not serve the point 
 - **Take a side.** State the verdict; do not hide behind "depende" (it depends) or "é uma questão complexa" (it is a complex question) without saying on what.
 - **Close with something new** or stop. Never restate the opening.
 
-**Voice, when writing as the author.** Follow `RULES.md` from the first draft. The rules that weigh most: first person, conversational grammar, fewer periods and more commas (Portuguese), and the concrete detail only they have. The voice comes, in this order, from:
+**Voice, when writing as the author.** Follow `RULES.md` from the first draft. The rules that weigh most: first person, conversational grammar, fewer periods and more commas (in Portuguese no period in the middle of a paragraph: each paragraph is one long sentence chained with commas, a little loose on grammar, never a string of one-sentence paragraphs, and the lint rule `mid-paragraph-period` blocks the period), and the concrete detail only they have. The voice comes, in this order, from:
 
 1. **Their own words** from the material and the interview, as they said them (fix only transcription errors). Build around them, so the model joins and orders more than it writes.
 2. **`.claude/voice/profile.md`**, the habits they confirmed.
 3. **`.claude/voice/samples/`**, 3 to 5 samples in the language of the text, picked for range of kind. Match them more closely than any description. Never copy a phrase.
-4. **`.claude/voice/corrections.md`**, the last 20 before/after pairs.
+4. **`.claude/voice/feedback/`**: for a text outside the blog, read the whole file of the closest surface (`linkedin.md`, `instagram.md`, `x.md`, `short-posts.md`, `tabnews.md`; if none fits, read only the entries tagged `geral` in every file), plus the conflicts table of `feedback/README.md`. The author's request wins over a rule in conflict.
 
 Describe the voice to yourself in positive terms with those examples before drafting, and leave the bans to the lint and the judge. Never take voice from texts that were drafted with AI (published posts included): it teaches the model its own habits back. Without voice data, draft from the material and `RULES.md`, and say so at the end.
 
@@ -101,7 +101,7 @@ After each pass, run `measure_voice.py` and the lint again and compare with the 
 
 Show the text in the chat ready to copy: rendered markdown for a document, a code block for a message or a post that will be pasted somewhere. Add one line with what you could not confirm and, if any, the ideas left out.
 
-Every sentence the author rewrites or rejects goes into `.claude/voice/corrections.md` as a before/after pair when the project has that folder. When the same kind of correction shows up three times, propose a catalog rule with the `writing-rules` skill.
+Every change the author asks for becomes an entry in the closest file in `.claude/voice/feedback/` (exact before, after, why in their words; format in `feedback/README.md`) when the project has that folder; with no close surface, tag it `geral` in the file of the nearest one. If they did not say why, ask once, in one short question, before closing the round. Update the pattern count in the README index. At 3 entries of the same pattern, propose a rule (a catalog rule with the `writing-rules` skill); it becomes a rule only with their yes.
 
 ## Which rules apply
 

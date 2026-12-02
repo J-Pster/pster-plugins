@@ -15,8 +15,9 @@ Read before the first draft:
 
 - `../writing-rules/RULES.md`: what good and bad text is for João, one rule per row with a bad example, a good example and how it is tested. It is the same table the `republish-blog-post` skill uses and that the lint and the judge test. Follow the rules for the language of the text you are writing.
 - `references/structure.md`: how to build the title, opening, sections and closing, with the frameworks and the diagnostic checklist.
+- `references/depth.md`: what depth means here, the research pass with a verifier, and the per-section evidence rule (João, 2026-12-01: the posts read shallow).
 - `references/seo.md`: what to optimize and what not to do, based on Google's documentation, and what the site already does on its own.
-- João's voice data in the project, `.claude/voice/` (`profile.md`, `samples/`, `corrections.md`). What each file is and how to use it: `../writing-rules/references/voice-data.md`.
+- João's voice data in the project, `.claude/voice/` (`profile.md`, `samples/`, `feedback/`). What each file is and how to use it: `../writing-rules/references/voice-data.md`.
 
 During review, also use `../writing-rules/references/research.md` (the evidence and more examples for each rule) and `../writing-rules/scripts/measure_voice.py` (first person, rhythm and punctuation of a post).
 
@@ -38,6 +39,10 @@ Before writing a single sentence of the post, answer for yourself:
 - **Post type.** Opinion, practical guide, project report, curated list or analysis. The type changes the structure (see `structure.md`).
 - **Reader.** Who they are and what they already know. By default: a dev who uses AI daily but does not follow every release.
 - **Search.** What someone would type into Google or ask an AI to land on this post, in each language. This drives the title, slug, first paragraph and section headings (see `seo.md`).
+
+### 2.1 Research for depth (mandatory)
+
+Before the interview, run the external research pass from `references/depth.md`: for each claim the post will make, find studies, official docs and engineering posts with numbers, and have a separate agent re-open every source and confirm the number and the quote. Bring the confirmed findings to the interview, because a study often prompts the question only João can answer ("the IFScale paper says models drop instructions past 150, did you see that happen?"). Also collect João's own numbers from his repositories (counts, before and after, what the lint caught).
 
 ### 3. Interview João before writing (mandatory)
 
@@ -65,20 +70,20 @@ List the sections and the point of each one before writing. This shows how many 
 Follow `structure.md`. The summary:
 
 - **Title** that is descriptive, with the subject and the promise, without exaggeration.
-- **Opening** that says in a few sentences what the post is about, who it is for and what the reader gains.
+- **Opening** that says in a few sentences what the post is about, who it is for and what the reader gains. Never open by saying the post was written with AI (João, 2026-12-01: the reader reads "I used AI to write this" and leaves). If the post uses that as an argument, it goes further down, where it supports a point (for example, next to the part about using AI to learn instead of to do).
 - **Context and terms.** Write for one reader, a dev who does not know this subject. A term central to the argument gets a short explanation in parentheses the first time it appears, and the text keeps going. A term that is not central gets none, and neither does what every dev knows (git, API, deploy). This is how João explains, and the judge checks it (`calibrated-context`).
 - **Sections** with headings that say the content, each with concrete examples, and varied rhythm between them.
 - **Limits.** When it fits, what still does not work or what João still does on the side. Honesty builds credibility.
 - **Practical closing:** what the reader does with this.
 
-**Voice.** The goal is that nobody notices the text went through AI. People who read Dev.to, TabNews and LinkedIn use LLMs every day, and that reader recognizes the set of signals (in an ACL 2025 study, five such readers got 1 of 300 articles wrong). Write following `../writing-rules/RULES.md` from the start, do not leave it for the review to fix. The ones that weigh most in a post are first person, conversational grammar, fewer periods and more commas (Portuguese), and the concrete detail only João has in every paragraph (date, version, how long it took, what went wrong). Without that detail, no style rule saves the text.
+**Voice.** The goal is that nobody notices the text went through AI. People who read Dev.to, TabNews and LinkedIn use LLMs every day, and that reader recognizes the set of signals (in an ACL 2025 study, five such readers got 1 of 300 articles wrong). Write following `../writing-rules/RULES.md` from the start, do not leave it for the review to fix. The ones that weigh most in a post are first person, conversational grammar, fewer periods and more commas (in Portuguese no period in the middle of a paragraph: each paragraph is one long sentence chained with commas, a little loose on grammar, never a string of one-sentence paragraphs, and the lint rule `mid-paragraph-period` blocks the period), and the concrete detail only João has in every paragraph (date, version, how long it took, what went wrong). Without that detail, no style rule saves the text.
 
 **Where the voice comes from.** Never from the published posts: they were drafted with AI, and reading them for rhythm teaches the model its own habits back. Read them only for facts and links. The voice comes from João himself, in this order:
 
 1. **His own words.** Sentences he wrote or said in the material and the interview go into the post as he said them, fixing only transcription errors. Build the sections around them, so the model joins and orders more than it writes. Review passes may fix a typo or a lint error in them and list every change, but they do not rephrase them.
 2. **`.claude/voice/profile.md`**, the habits he confirmed.
 3. **`.claude/voice/samples/`**: 3 to 5 samples in the language of the post, picked for range of kind (opinion, tutorial, incident, short note), never because they share the topic. Match them more closely than any description. Never copy a phrase from them.
-4. **`.claude/voice/corrections.md`**: the last 20 before/after pairs, as examples of what he changes.
+4. **`.claude/voice/feedback/blog-post.md`**, read whole, plus the `geral` entries of the other files in `feedback/` and the conflicts table of `feedback/README.md`: what he changed in earlier drafts, as before/after examples. His request wins over a rule in conflict on this surface.
 
 Describe the voice to yourself in positive terms with those examples before drafting, and leave the bans to the lint and the judge. When `samples/` has no samples yet, or the project has no `.claude/voice/`, draft from what exists and `RULES.md`, and say so in the line about what you could not confirm.
 
@@ -89,6 +94,7 @@ No post goes to João without passing every one of these steps. Do not skip any,
 
 1. **Structure:** run the diagnostic checklist from `structure.md` (slow opening, identical sections, sentence that adds nothing, forced conclusion, title that does not match the opening).
 2. **SEO:** run the checklist from `seo.md`.
+   **Depth:** run the check from `depth.md` (8 to 12 distinct external sources, one or two per section and never three, each in one sentence with the number that matters, each traced to a confirmed line of the research pass, and a word count near João's other posts, since depth is density and not length).
 3. **Humanizer, as a flagger:** if the `humanizer` plugin is installed, call `humanizer:humanizer` on the whole post and ask it to point out the problems, not to rewrite. Fix each point yourself, touching only that sentence and never João's own sentences. Then check that no number, name, date or claim changed (compare with the previous version).
 4. **Writing rules (tests, not reading):** run the `writing-rules` skill's tests in a loop until they pass. The lint also runs on its own through the plugin hook on every save.
 
@@ -120,7 +126,7 @@ Show it in the chat message itself, with the post in normal markdown so it alrea
 
 Wait for him to review. He iterates several times, and each request of his applies to this version and the next ones.
 
-Every sentence he rewrites, rejects or asks to change goes into `.claude/voice/corrections.md` as a before/after pair, with his reason when he gave one. When the same kind of correction shows up three times, propose a catalog rule from it with the `writing-rules` skill.
+Every change he asks for (sentence, title, structure, fact) becomes an entry in `.claude/voice/feedback/blog-post.md` (exact before, after, why in his words; format in `feedback/README.md`). If he did not say why, ask once, in one short question, before closing the round. Update the pattern count in the README index. At 3 entries of the same pattern, propose a rule to him (a catalog rule with the `writing-rules` skill); it becomes a rule only with his yes.
 
 ### 8. Publish only after approval
 

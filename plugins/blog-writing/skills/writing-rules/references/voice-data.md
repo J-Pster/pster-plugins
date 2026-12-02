@@ -6,7 +6,8 @@
 .claude/voice/
   profile.md       habits João confirmed, one per line, each with a real sentence when there is one
   samples/         text João wrote WITHOUT AI, one file per sample
-  corrections.md   every sentence João rewrote in a draft, as a before/after pair
+  feedback/        every change João asked for, one file per surface (carousel, blog-post, linkedin, instagram, x, short-posts, tabnews) plus README.md
+  corrections.md   retired, now a pointer to feedback/
 ```
 
 ## Why not the published posts
@@ -46,15 +47,22 @@ How the skills use them, when the folder has samples:
 
 Files other than `README.md` are samples. When there are none, draft from the profile and `RULES.md` only, and tell João once, at the end, that the draft had no voice samples. When the project has no `.claude/voice/` at all, use `RULES.md` only, say so the same way, and do not create the folder unasked.
 
-## corrections.md
+## feedback/
 
-During iteration, every sentence João rewrites, rejects or asks to change becomes a row:
+Every change João asks for during a review (text, structure, design, fact) becomes an entry in the file of its surface, never a loose note. `README.md` there defines the format, the index of patterns with their counts and the table of conflicts with the rules. An entry is a block:
 
 ```
-| date | where | AI version | João's version | why (his words, or one line) |
+## date · post key · where
+- tipo: frase | título | estrutura | design | fato | aprovado
+- antes: the exact draft text
+- depois: what stayed (or depois (João) and depois (aplicado) when they differ)
+- por quê (João): his words, or "não disse"
+- por quê (inferido): the AI's reading, optional
+- padrão: a short reusable tag
+- status: aplicado | pendente | aplicado com ajuste | virou regra: <where>
 ```
 
-The skills read the last 20 rows before drafting, as before/after examples. When the same kind of correction shows up three times, propose a catalog rule from it (see "Create a rule from a correction" in `../SKILL.md`), with João's pair as the bad and good example.
+Reading: before writing a surface, read its file whole, the entries tagged `geral` in the other files and the conflicts table of the README. João's request wins over a rule in conflict, on that surface. Writing: if he did not say why, ask once, in one short question, before closing the round. Update the count in the pattern index. At 3 entries of the same pattern, propose a rule to him (see "Create a rule from a correction" in `../SKILL.md`, or the generator and `references/carousel.md` for design); it becomes a rule only with his yes. The file `corrections.md`, if present, is retired and only points here.
 
 ## Text João wrote himself
 
