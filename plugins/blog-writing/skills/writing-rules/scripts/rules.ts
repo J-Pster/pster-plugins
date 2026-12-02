@@ -1056,10 +1056,14 @@ function withoutInnerCode(block: string): string {
   return block.replace(/^([ \t]*(`{3,}|~{3,})[^\n]*)\n[\s\S]*?^[ \t]*\2[ \t]*$/gm, '$1');
 }
 
-/** The fenced deliverables of a copy file (the same outer-fence logic as extract.ts), inner code emptied. */
+/**
+ * The fenced deliverables of a copy file (the same outer-fence logic as extract.ts), inner code emptied.
+ * The label is the `### ` heading when the block sits under one (linkedin.md, instagram.md), else the `## ` one.
+ */
 function copyBlocks(raw: string): Deliverable[] {
   const out: Deliverable[] = [];
   let heading = '';
+  let sub = '';
   let outer: string | undefined;
   let start = 0;
   let block: string[] = [];
@@ -1072,11 +1076,14 @@ function copyBlocks(raw: string): Deliverable[] {
         block = [];
       } else if (/^##\s/.test(line)) {
         heading = line.replace(/^#+\s*/, '');
+        sub = '';
+      } else if (/^###\s/.test(line)) {
+        sub = line.replace(/^#+\s*/, '');
       }
       return;
     }
     if (fence && fence[0] === outer[0] && fence.length >= outer.length && line.trim() === fence) {
-      out.push({ where: `line ${start}`, raw: withoutInnerCode(block.join('\n')), label: heading });
+      out.push({ where: `line ${start}`, raw: withoutInnerCode(block.join('\n')), label: sub || heading });
       outer = undefined;
       return;
     }
@@ -1449,9 +1456,18 @@ export const DOC_RULES: readonly DocRule[] = [
     severity: 'error',
     formats: ['copy'],
     test: (doc) =>
-      blocksUnder(doc, 'short', /bluesky/i).flatMap((b) => {
-        const last = nonEmptyLines(b).at(-1) ?? '';
-        return /https?:\/\/\S+$/.test(last) ? [] : [finding('x-link-last', 'error', b.where, last.slice(0, 80), 'The Bluesky post does not end with the post URL.', 'End the post with the link in its own language, on the last line, not in a reply.')];
+      [...Map.groupBy(blocksUnder(doc, 'short', /bluesky/i), (b) => b.label).entries()].flatMap(([label, parts]) => {
+        // A short post ends with the URL in every block; in a thread only the last post does (the link card goes there).
+        const mustLink = /fio|thread/i.test(label) ? parts.slice(-1) : parts;
+        return parts.flatMap((b) => {
+          const last = nonEmptyLines(b).at(-1) ?? '';
+          const text = b.raw.trim();
+          const length = [...new Intl.Segmenter('pt', { granularity: 'grapheme' }).segment(text)].length;
+          return [
+            ...(!mustLink.includes(b) || /https?:\/\/\S+$/.test(last) ? [] : [finding('x-link-last', 'error', b.where, last.slice(0, 80), 'The Bluesky post does not end with the post URL (a thread needs it only on its last post).', 'End the post with the link in its own language, on the last line, not in a reply.')]),
+            ...(length > 300 ? [finding('x-link-last', 'error', b.where, `${length} graphemes`, 'The Bluesky post is over 300 graphemes (the full URL counts).', 'Cut it to one fact and the link.')] : []),
+          ];
+        });
       }),
   },
   {

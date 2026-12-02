@@ -1255,7 +1255,7 @@ export const CATALOG: readonly CatalogRule[] = [
   {
     id: 'short-post-shape',
     category: 'Social media',
-    rule: 'The Bluesky post ends with the post URL on its last line, never in a reply. The Threads post has at most 500 characters, one topic tag and no generic question ("O que vocês acham?") or request for replies.',
+    rule: 'Each Bluesky short post fits 300 graphemes and ends with the post URL on its last line, never in a reply; in a Bluesky thread only the last post carries the URL. The Threads post has at most 500 characters, one topic tag and no generic question ("O que vocês acham?") or request for replies.',
     tests: [lint('x-link-last', 'threads-post-shape')],
     cases: [
       {
@@ -1279,7 +1279,7 @@ export const CATALOG: readonly CatalogRule[] = [
   {
     id: 'x-post-shape',
     category: 'Social media',
-    rule: 'X has its own file (x.md). The link post fits 280 characters (each URL counts as 23) and ends with the blog URL (with ?utm_source=x) alone on its last line. The optional thread, published at least 48 hours later as its own conversation, has one code block per post, each within 280 characters, no link in the first post (in practice the only one most people see) and the blog URL on the last line of the last post.',
+    rule: 'X has its own file (x.md). Each link post (a block under `## Post`) fits 280 characters (each URL counts as 23) and ends with the blog URL (with ?utm_source=x) alone on its last line. Each thread (`## Fio EN 1`, `## Fio EN 2`), published as its own conversation on another day, has one code block per post, each within 280 characters, no link in the first post (in practice the only one most people see) and the blog URL on the last line of the last post.',
     tests: [lint('x-post-shape')],
     cases: [
       {
