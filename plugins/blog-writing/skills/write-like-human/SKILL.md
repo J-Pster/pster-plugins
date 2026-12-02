@@ -5,6 +5,8 @@ description: Writes, rewrites or reviews any kind of text (email, message, Linke
 
 # Write like a human
 
+> **Paths:** commands below start from this skill's own folder, written as the variable `CLAUDE_SKILL_DIR` with the shell dollar sign and braces. Claude Code fills it in. In any other agent, replace it with the folder this SKILL.md was loaded from (for example `~/.agents/skills/<skill-name>`).
+
 This skill writes any text with the rules of `write-blog-post`, without the blog parts (frontmatter, SEO, translations, publishing). The rules are not copied here: they live in one catalog that the lint and the judge test, so this skill, the blog and the republishing always follow the same version.
 
 Text reads as AI for two reasons, and fixing only one does not work:

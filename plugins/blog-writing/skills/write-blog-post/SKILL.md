@@ -5,6 +5,8 @@ description: Writes, rewrites, SEO-optimizes and publishes posts for João's per
 
 # Write a post for João's blog
 
+> **Paths:** commands below start from this skill's own folder, written as the variable `CLAUDE_SKILL_DIR` with the shell dollar sign and braces. Claude Code fills it in. In any other agent, replace it with the folder this SKILL.md was loaded from (for example `~/.agents/skills/<skill-name>`).
+
 This skill runs at the root of the site repository (`joaopster-dotcom`, Astro), where the posts live in `src/content/blog/`.
 
 The blog is personal and technical. João writes about applied AI, backend, infrastructure and what he builds. The reader is a developer, but often does not know the post's subject. João likes to give context and explain in an educational way, so someone who does not know the topic understands it, while staying fast, practical and to the point.

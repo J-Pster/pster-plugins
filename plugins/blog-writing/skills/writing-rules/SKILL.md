@@ -5,6 +5,8 @@ description: The rules for what good and bad text is on João's blog, in a singl
 
 # Writing rules
 
+> **Paths:** commands below start from this skill's own folder, written as the variable `CLAUDE_SKILL_DIR` with the shell dollar sign and braces. Claude Code fills it in. In any other agent, replace it with the folder this SKILL.md was loaded from (for example `~/.agents/skills/<skill-name>`).
+
 A rule in a `.md` file is something the AI reads and forgets. A test is something the AI runs, fails and fixes. This module keeps the writing rules of João's blog in one place and the tests that prove each one. The `write-blog-post`, `republish-blog-post` and `write-like-human` skills read the same rules and run the same tests.
 
 ## Where everything is
@@ -46,7 +48,7 @@ node ${CLAUDE_SKILL_DIR}/scripts/check-sources.ts <post.md>
 1. **Lint until it passes.** It exits with code 1 and lists each error as `x [rule] where: "excerpt"` plus the fix. Fix it in the file and run again until 0 errors. A warning (`!`) does not block, but read it. The plugin hook already runs the lint after every Write or Edit in `src/content/blog/**` and `republish/**`.
 2. **Judge until it passes.** `bluf-title` only on carousels, `fidelity`, `localization` and `voice-survival` only with `--source` (after an AI edit, the source is João's draft; for a translation, the Portuguese post). Each failure brings a critique, where, the exact excerpt and a suggestion. The script discards excerpts that do not exist in the text, so the judge cannot invent a problem.
    - The judge's fix suggestion is not a fact. Check it in the post before using it.
-   - If `claude -p` fails (expired login, no output), run it through a subagent: `--emit-prompt <out.md>` generates the prompt, a Sonnet subagent reads that file and writes only the JSON answer to a file, and `--verdict <answer.json>` evaluates it.
+   - `judge.ts` calls the Claude Code CLI (`claude -p`). Without it (any other agent), or if it fails (expired login, no output), run the judge through a separate agent: `--emit-prompt <out.md>` generates the prompt, a subagent on a small fast model (Sonnet in Claude Code) reads that file and writes only the JSON answer to a file, and `--verdict <answer.json>` evaluates it.
 3. **Manual.** Go through the rules with a `manual` test in `RULES.md` that apply to the format and the language. Before publishing a post, run `check-sources.ts` on it: an `x` line (404, 410, DNS error, a package not on npm) must be fixed, a `?` line (401, 403, 429, timeout) is a bot wall to open by hand.
 4. **Never loosen a rule or the baseline to pass.** If the rule was wrong (false positive), show the case to João and, with his ok, fix the rule as in "Create a rule".
 
