@@ -1,7 +1,7 @@
 {
   "name": "blog-writing",
   "displayName": "Blog Writing",
-  "version": "1.5.0",
+  "version": "1.5.1",
   "description": "Writes and publishes posts for the joaopster.com blog, republishes them to LinkedIn, Instagram, TabNews, Dev.to and short-form networks, writes any other text like a human, and tests every text against AI-writing patterns with a deterministic lint and an AI judge.",
   "author": { "name": "João Pster", "url": "https://github.com/J-Pster" },
   "homepage": "https://github.com/J-Pster/pster-plugins",
