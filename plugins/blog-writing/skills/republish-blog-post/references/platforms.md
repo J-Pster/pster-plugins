@@ -15,7 +15,7 @@ Research from 2026-11-29. [F] is a fact from official docs or data with a publis
 ## Instagram
 
 - [F] Carousels of up to 20 slides since Aug 2024 (The Verge, 2024-08-08). The generator stops at 15.
-- [F] **3:4.** The profile grid became 3:4 in Jan 2025. The 4:5 limit applies only to the Content Publishing API. The Instagram app keeps photos from 1.91:1 to 3:4 at full resolution (Help Center; Mosseri on Threads, 2025-05-29, posts and carousels), and João publishes manually, so the PT Instagram set is rendered at 1080x1440 (3:4, `"format": "3:4"` in `carousel-pt.json`) to fill the profile grid without cropping. The EN LinkedIn PDF stays 4:5. Older source on the API limit: postutils.com/guides/instagram-carousel-size (2026-11-16).
+- [F] **4:5, at most 10 slides.** The profile grid became 3:4 in Jan 2025 and the app keeps 3:4 photos at full resolution (Help Center; Mosseri on Threads, 2025-05-29), but the Content Publishing API takes only 4:5 to 1.91:1 and at most 10 carousel items (Meta's IG User Media reference; Buffer says it cannot post 3:4). Since 2026-12-02 Buffer publishes the carousel, so the PT set is rendered at 1080x1350 (4:5) with at most 10 slides; the grid crops its thumbnail a little at the top and bottom. `npm run syndicate:build` refuses any other size. Older source on the API limit: postutils.com/guides/instagram-carousel-size (2026-11-16).
 - [F] A published carousel can be reordered (since 2026-03-23, existing media only): use it to fix a wrong order instead of deleting and reposting.
 - A link in the caption is not clickable, so the caption says "link na bio", and the bio link carries `?utm_source=instagram`.
 - Alt text per slide goes in when publishing (the `## Alt text` block of `instagram.md`).

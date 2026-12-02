@@ -5,7 +5,7 @@ The carousel is the main piece of the republication. It has to look good, but be
 One set of slides comes out as two spec files (JSON), with the same design:
 
 - `carousel-en.json`, in English, becomes the LinkedIn PDF (`carousel-en.pdf`).
-- `carousel-pt.json`, in Portuguese, with `"format": "3:4"`, becomes the Instagram PNGs (`carousel-pt/01.png` onward). Instagram keeps 3:4 at full resolution when João publishes in the app (see `platforms.md`).
+- `carousel-pt.json`, in Portuguese, at the default 4:5 and with at most 10 slides, becomes the Instagram PNGs (`carousel-pt/01.png` onward), which Buffer publishes through the Instagram API (it refuses 3:4 and more than 10 images, see `platforms.md`).
 
 The generator is `npm run carousel -- republish/<slug>/carousel-<lang>.json`, at the root of the repository (`scripts/carousel/`). It draws with the same stack and the same design as the site's preview images (Satori + sharp, tokens from `DESIGN.md`), at 1080x1350 (4:5) by default or 1080x1440 (3:4) when the spec says `"format": "3:4"`, and writes next to the spec the PNGs, the PDF (each page at 2x) and a `carousel-<lang>-preview.png` with all slides side by side.
 
@@ -46,14 +46,14 @@ The generator is `npm run carousel -- republish/<slug>/carousel-<lang>.json`, at
 - [F] **LinkedIn, under 5k followers, image posts beat documents.** AuthoredUp (3M+ personal-profile posts, Mar 2025 to Feb 2026, updated 2026-11-18): under 1k, image 1.10x vs document 0.86x of the band median; 1k to 5k, 1.06x vs 0.94x; parity at 5k to 20k. Its advice below 5k: "post the same content as an image and a longer caption". [O] van der Blom (40k+ carousels): carousel reach -40% and engagement -30% in 2026. MagicPost: the carousel's lead over photos shrank from +21% to +9% in mid-March 2026, but it is still a lead.
 - **Single-image option (João, 2026-11-29).** The PDF document stays the default. The optional extra is the cover slide PNG, `carousel-en/01.png`, posted as a single image with the `linkedin.md` post text as its caption. Prefer it when the post's strength is one self-contained idea the cover already carries, or when the last few document posts underperformed; prefer the document when the value is the step-by-step middle or the summary slide people save. João alternates formats across posts (never both for the same post) and records the one that went out in the `## Formato` block of `linkedin.md` (`document` is published automatically, `image` by hand). A comparison over ~5 posts is a rough signal, not a rule.
 - [F] **Instagram, under 10k followers, carousels have the lowest reach per follower.** Fanpage Karma (3M+ posts, Jan to Apr 2026, medians): Reels 4.9%, images 3.5%, carousels 2.6%, and Reels reach about 3x more non-followers. The carousel stays the format for saves and depth, so judge it by saves per reach and shares per reach, not raw reach. Optional and untested: when a post deserves non-follower reach, a Reel made from the slides can go out as a Trial Reel. Trial mode exists only for Reels (Kontentino 2026-10-05); Mosseri said in Aug 2026 that trial carousels "really should" exist, with no timeline.
-- [F] **LinkedIn limits the distribution of "AI slop"**, which it defines as low-effort, likely AI-generated content that may sound polished but lacks a clear point of view. Flagged posts stay visible to direct connections but are not pushed wider. LinkedIn's own early tests claim about 94% accuracy, with no false-positive rate published. Since the "Seems Like AI Slop" button launched in Aug 2026, slop views are down 40%. Sources: news.linkedin.com/2026/how-linkedin-is-tackling-ai-slop (2026-09-15), news.linkedin.com/2026/keeping-conversations-real-on-linkedin. [F] pettauer (2026-11-17): posts without concrete detail or lived experience lost 28% of reach. The cover, slide 2 and the LinkedIn post text each carry one detail only João could know (his number, his incident, his decision) and a clear stance. After publishing, if Post analytics shows the AI-slop feedback tip (it appears only after enough member reports), log it in `.claude/voice/corrections.md`.
+- [F] **LinkedIn limits the distribution of "AI slop"**, which it defines as low-effort, likely AI-generated content that may sound polished but lacks a clear point of view. Flagged posts stay visible to direct connections but are not pushed wider. LinkedIn's own early tests claim about 94% accuracy, with no false-positive rate published. Since the "Seems Like AI Slop" button launched in Aug 2026, slop views are down 40%. Sources: news.linkedin.com/2026/how-linkedin-is-tackling-ai-slop (2026-09-15), news.linkedin.com/2026/keeping-conversations-real-on-linkedin. [F] pettauer (2026-11-17): posts without concrete detail or lived experience lost 28% of reach. The cover, slide 2 and the LinkedIn post text each carry one detail only João could know (his number, his incident, his decision) and a clear stance. After publishing, if Post analytics shows the AI-slop feedback tip (it appears only after enough member reports), log it in `.claude/voice/feedback/linkedin.md` (tag `geral`).
 
 ## Script
 
 8 to 12 slides:
 
-1. **Cover (`cover`).** A statement of 6 to 10 words, the thesis or the strongest fact in the post, preferably with a number. Never a question, never all caps, never clickbait. The `kicker` is the post type ("My opinion", "Guia prático", "Relato"). The `subtitle` says in one sentence what the reader takes away by swiping through the slides. João's photo goes in automatically, with name and role. It is the only slide with the blue gradient.
-2. **Second cover.** Slide 2 has to stand on its own, because Instagram shows it first to people who did not swipe. Use the post's central contrast in a `compare` (with concrete labels taken from the post, never "mito" and "fato" (myth and fact)) or the strongest data point in a `stat` or `bars`. No "neste post" (in this post) and no introduction.
+1. **Cover (`cover`).** The `title` is the post's own title, as published in that language (João's decision of 2026-11-30; it overrides the 6-to-10-word guidance above when they differ). The `subtitle` is the post's `description` from the frontmatter, shortened to fit if needed, never a new sentence written from scratch (a made-up one, like a stacked résumé of numbers ending in "O que o prompt não te dá", read as AI copy to him). The `kicker` is the post type ("My opinion", "Guia prático", "Relato"); João finds it too big on the cover, with no decision yet, so check `feedback/carousel.md` before using it. João's photo goes in automatically, with name and role. It is the only slide with the blue gradient.
+2. **Second cover.** Slide 2 has to stand on its own, because Instagram shows it first to people who did not swipe. Use the post's central contrast in a `compare` (with concrete labels taken from the post, never "mito" and "fato" (myth and fact); a mirrored pair reads best, like "O que a IA te dá" / "O que ela não dá", with 4 items a side rather than 3) or the strongest data point in a `stat` or `bars`. No "neste post" (in this post) and no introduction.
 3. **The middle: one idea per slide, and a visual whenever the content is visual.** Follow the order of the post's sections and pick the type by what the idea is:
    - process, cause and effect, how something happens: `flow`
    - before and after, or A against B, when the post has both concrete sides: `compare`
@@ -67,13 +67,23 @@ The generator is `npm run carousel -- republish/<slug>/carousel-<lang>.json`, at
 
    At least half of the middle should be visual (`flow`, `compare`, `bars`, `stat`, `code`, `image`). A carousel of only `point` and `list` is text on slides, and that is what looks nice but does not teach.
 4. **Summary (`summary`).** The second-to-last slide gathers what to do with this in 3 to 5 checked items. It is the slide people save, so make it stand alone: each item names the concrete tool, command or step, and none restates the thesis.
-5. **Call to action (`cta`).** A title saying the full post is on the blog, and a `body` saying what extra is there (the sources, the whole story, the code), where the link is (in the post text on LinkedIn, "link na bio" on Instagram) and at most one ask: save or follow on LinkedIn (or none), save on Instagram; never comment, repost, tag or DM. The `button` is always `joaopster.com`.
+5. **Call to action (`cta`).** Only the title and the button (João's decision of 2026-11-30): "Acesse meu blog e leia o post completo" in PT, "Read the full post on my blog" in EN. No `body`: a list of what the post has (sources, CVE, the whole story) is the "texto aleatório" he cut. Where the link is and the save ask go in the caption, never on the slide; never ask to comment, repost, tag or DM. The `button` is always `joaopster.com`.
 
-Every number, name and quote on the slides comes from the post. No new fact in the carousel. A number in `stat` and `bars` needs the source the post cites, in the `source` field.
+Every number, name and quote on the slides comes from the post. The carousel never shows a topic or category badge (João's decision of 2026-11-30; the generator no longer draws it). No new fact in the carousel. A number in `stat` and `bars` needs the source the post cites, in the `source` field.
 
 ## Writing the slides
 
-- **Voice comes before format.** Write each slide with the method in `voice.md`: mine the fact from the post in first person and write it with the field's technical term, never a paraphrase or a figure of speech ("infraestrutura escalável e manutenível" (scalable, maintainable infrastructure), not "uma infra que não cai" (an infra that does not fall over)). Vague sentences, impersonal label titles, two clipped sentences with a period, and a "myth versus fact" column are what make the carousel look AI-made.
+João's rules for slide text (2026-11-30 and 2026-12-01; the cases behind each are in the project's `.claude/voice/feedback/carousel.md`):
+
+- **The carousel is not the post.** A sentence that works in the post ("O Firestore é NoSQL, e nosso dado relacional quebrou nele") looks AI-made on a slide. On the slide, explain the concept to the reader (what NoSQL is, how it differs from SQL) instead of retelling João's episode.
+- **Never mix a research fact and João's opinion or experience in the same slide text.** A slide with a fact (a study, a CVE, a survey) has only the fact; his experience goes on its own slide or in a caption.
+- **Titles in João's spoken words** (catalog rule `natural-title`): "O que eu estudaria se estivesse começando hoje", not "Começando hoje, eu estudaria coisa de sênior desde cedo". When the slide is a data point, the title is the data point as a claim ("Quem deixa a IA escrever tem cerca de 17% menos compreensão do código"), kept exact to the source.
+- **Give the number that matters, without a denominator that weakens it.** "170 apps do Lovable vazaram dados com RLS mal configurada", not "170 de 1.645 apps".
+- **Give the reader a beat before the impact.** "Os dados vazados foram e-mail, telefone..." instead of "Vazou e-mail, telefone...": a bit of context first, so the reader understands before getting scared.
+- **Leave the implicit implicit.** Do not add a sentence that repeats what the source line or the previous sentence already makes obvious.
+- **An enumeration is only an enumeration.** In a `list` of parallel items ("dev bom faz código bom", "dev ruim faz código ruim"), every item has the same shape; an argument or a personal case does not go in the middle.
+
+- **Voice comes before format.** Write each slide with the method in `voice.md`: mine the fact from the post (on a slide, the concept the reader learns, not João's episode; see the rules above) and write it with the field's technical term, never a paraphrase or a figure of speech ("infraestrutura escalável e manutenível" (scalable, maintainable infrastructure), not "uma infra que não cai" (an infra that does not fall over)). Vague sentences, impersonal label titles, two clipped sentences with a period, and a "myth versus fact" column are what make the carousel look AI-made.
 - When the post has a figure, write it as a digit ("3 bugs", "1 em cada 10") on the cover, slide titles and the first lines of short posts, never spelled out ("três") or vague ("vários", "a maioria"). [F] Sci Rep 2026-10-31 (doi 10.1038/s41598-026-77133-0): a numeral lifted headline CTR 3.6% across 7,371 Washington Post tests and 5.2% at Upworthy, and a preregistered experiment found numerals beat both vague labels and written-out numbers.
 - A slide is text to glance at, not to read. The title is a statement that already delivers the idea ("1 in 10 Lovable apps was exposing user data", not "Security"), the body has at most three short sentences, a number instead of an adjective.
 - `**highlight**` marks the number or phrase the reader has to take from the slide, with a background in the topic color. At most one per slide, and never the whole title.
@@ -98,18 +108,18 @@ Every number, name and quote on the slides comes from the post. No new fact in t
     { "kind": "list", "title": "...", "items": ["...", "..."] },
     { "kind": "quote", "quote": "...", "attribution": "João Pster" },
     { "kind": "summary", "title": "...", "items": ["...", "...", "..."] },
-    { "kind": "cta", "title": "...", "body": "...", "button": "joaopster.com" }
+    { "kind": "cta", "title": "...", "button": "joaopster.com" }
   ]
 }
 ```
 
-`format` is `'4:5'` (the default, LinkedIn) or `'3:4'` (Instagram, `carousel-pt.json`). `topic` is the post's main topic (the first frontmatter tag that is not `opinion`), and its color becomes the carousel's accent. The `src` of `image` is relative to the spec: copy the screenshot into `republish/<slug>/` (from `src/assets/blog/` if the post has an image, or ask João). Limits are in visible characters (the `**` does not count) and the generator checks them before drawing. They were measured with every field at its maximum, so whatever passes validation fits on the slide. They are the same at 4:5 and 3:4. `**` only works in title, body, items and caption; in kicker, label, value, display, source, attribution and button it is rejected:
+`format` is `'4:5'` (the default, used by both decks) or `'3:4'` (kept for an Instagram set posted by hand in the app; the API refuses it). `topic` is the post's main topic (the first frontmatter tag that is not `opinion`), and its color becomes the carousel's accent. The `src` of `image` is relative to the spec: copy the screenshot into `republish/<slug>/` (from `src/assets/blog/` if the post has an image, or ask João). Limits are in visible characters (the `**` does not count) and the generator checks them before drawing. They were measured with every field at its maximum, so whatever passes validation fits on the slide. They are the same at 4:5 and 3:4. `**` only works in title, body, items and caption; in kicker, label, value, display, source, attribution and button it is rejected:
 
 | Type | Fields and limits |
 |---|---|
 | spec (top level) | `format`: `'4:5'` (default, 1080x1350) or `'3:4'` (1080x1440); the field limits below are the same in both |
 | `cover` | kicker 32, title 64, subtitle 150 |
-| `compare` | title 70, label 16, 1 to 3 items of 50 per side |
+| `compare` | title 70, label 16, 1 to 4 items of 50 per side |
 | `flow` | title 56, 2 to 4 steps (label 36, detail 46), caption 80 |
 | `bars` | title 70, 2 to 4 bars (label 34, display 10, value > 0), highlight, source 50 |
 | `stat` | value 9, label 70, body 180, source 50 |
@@ -119,7 +129,7 @@ Every number, name and quote on the slides comes from the post. No new fact in t
 | `list` | title 70, 2 to 5 items of 70 |
 | `quote` | quote 230, attribution 60 |
 | `summary` | title 70, 3 to 5 items of 55 |
-| `cta` | title 70, body 170, button 28 |
+| `cta` | title 70, body 170 (optional, and João wants it left out), button 28 |
 
 The first slide is always `cover`, the last is always `cta`, and there is no other slide of either kind.
 
@@ -129,3 +139,4 @@ The first slide is always `cover`, the last is always `cta`, and there is no oth
 2. Open `carousel-<lang>-preview.png` with Read and check the whole set: the cover reads as a thumbnail, slide 2 works on its own, at least half of the middle is visual, the rhythm alternates, no slide is too empty or too crowded.
 3. Open at full size the slides that looked cramped or had an ugly line break (a single word alone on the last line of the title) and rewrite them to break better.
 4. Read the slides in sequence as someone who has not read the post: does each one teach something on its own? If one only bridges to the next, cut it.
+5. Run the `humanizer` pass of SKILL.md step 8 (the plugin is installed on João's machine) on every slide text, not only the lint: João saw the texts as AI-written when only the lint had run ("parece que você nem rodou o Humanizer").

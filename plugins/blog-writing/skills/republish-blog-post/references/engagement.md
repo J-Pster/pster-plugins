@@ -1,6 +1,6 @@
-# Engagement in a short post with a link (X, Bluesky, Threads, Discord)
+# Engagement in a short post with a link (X, Bluesky, Discord)
 
-X has a dedicated flow (link post plus thread) in step 6 of `SKILL.md`; the rules below apply to it too.
+X has a dedicated flow (link post plus thread) in step 6 of `SKILL.md`; the rules below apply to it too. This file adds platform facts on top of the method every text follows (`voice.md` and the project's `.claude/voice/feedback/` files); where they conflict, `voice.md` and the feedback win.
 
 Research from 2026-11-26, updated 2026-11-29. Goal set by João: spark curiosity so the reader clicks the link, without being pushy or clickbait.
 
@@ -18,9 +18,9 @@ Research from 2026-11-26, updated 2026-11-29. Goal set by João: spark curiosity
 
 ## How to write
 
-1. When the post has a figure, write it as a digit ("3 bugs", "1 em cada 10"), never spelled out or vague ("vários", "a maioria"); see `carousel.md`. The first sentence says what happened to João or what he set out to do ("Li um artigo...", "Fui conferir...", "Desinstalei..." (I read an article..., I went to check..., I uninstalled...)), with the name of the tool or company in it. No question at the opening. On X only, open with the post's most surprising true number plus the tool name, and put João's first-person moment in the next sentence (Postel: number-led opening +17%, I/we opening -4%, question -8%). On Bluesky, Threads and LinkedIn, keep the lived-moment opening. Why the tool name matters: LinkedIn retrieves feed posts with an LLM that embeds the full post text plus the author's headline and industry and matches them to members' profiles and engagement (LinkedIn Engineering, 2026-03-12), and Instagram scores "how informative a post is" with an LLM (Meta, 2026-06-29). So the text states the concrete subject in field terms ("Claude Code", "code review"), never only a vague teaser.
+1. When the post has a figure, write it as a digit ("3 bugs", "1 em cada 10"), never spelled out or vague ("vários", "a maioria"); see `carousel.md`. The first sentence says what happened to João or what he set out to do, and when he answers someone else's claim, where he saw it ("Vi no LinkedIn que..."), never an inflated "a frase que tá em todo lugar" ("Li um artigo...", "Fui conferir...", "Desinstalei..." (I read an article..., I went to check..., I uninstalled...)), with the name of the tool or company in it. No question at the opening. On X only, open with the post's most surprising true number plus the tool name, and put João's first-person moment in the next sentence (Postel: number-led opening +17%, I/we opening -4%, question -8%). On Bluesky, Discord and LinkedIn, keep the lived-moment opening. Why the tool name matters: LinkedIn retrieves feed posts with an LLM that embeds the full post text plus the author's headline and industry and matches them to members' profiles and engagement (LinkedIn Engineering, 2026-03-12), and Instagram scores "how informative a post is" with an LLM (Meta, 2026-06-29). So the text states the concrete subject in field terms ("Claude Code", "code review"), never only a vague teaser.
 2. Then one or two concrete, true facts from the post, preferably the most surprising one the reader does not know (a number, a detail that goes against common sense).
-3. Leave an open question in the reader's head without asking a rhetorical question. Say the answer exists and where it is ("No post tem cada mecanismo com a fonte" (the post has each mechanism with its source)), without giving away the whole verdict. Exception on Threads: the text may end with one specific question about the topic (never "O que vocês acham?", never a request for replies), because Threads ranks reply activity and sends almost no clicks.
+3. Leave an open question in the reader's head without asking a rhetorical question, and end on João's conclusion (`voice.md`, "End on João's point"). Never list what the post contains ("No post tem X, Y e Z"): the judge reads it as an agenda and João rejected it on Discord (2026-12-01).
 4. Everything the text promises has to be in the post. Check against the post's `.md` before delivering.
 5. Link on the last line of the post itself, on every network that gets one. Do not use the first-reply option: Nikita Bier (2026-07-28) said "you do not need to put the links in replies anymore", and the official xai-org/x-algorithm README ranks on predicted link clicks.
 6. Forbidden: "você não vai acreditar", "ninguém fala sobre isso", "o segredo que...", "fio 🧵" (you won't believe it, nobody talks about this, the secret that..., thread), ALL CAPS, emoji bullets, stacked hashtags, asking for likes or shares, invented numbers, fake urgency.
@@ -28,7 +28,7 @@ Research from 2026-11-26, updated 2026-11-29. Goal set by João: spark curiosity
 
 ## Discord
 
-- Limit of 2,000 characters per message without Nitro (from memory, not checked on 2026-11-26). The skill uses 500 to 1,000.
+- Limit of 2,000 characters per message without Nitro (from memory, not checked on 2026-11-26). The skill uses about 800 to 1,200, in short paragraphs.
 - Discord renders markdown: `**bold**`, `# title`, `## subtitle`, `- list`, `> quote`, `` `code` `` and `-# small text`. Use it sparingly, at most one bold title and one inline code when there is a command or a file.
 - A bare link produces a card with the post's image and title. To remove the card, wrap the link in `< >`. For blog posts, keep the card, which shows the preview image.
 - Post only in each server's promotion channel, and read the rules first.
