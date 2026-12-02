@@ -126,6 +126,8 @@ Show it in the chat message itself, with the post in normal markdown so it alrea
 
 Wait for him to review. He iterates several times, and each request of his applies to this version and the next ones.
 
+**João always reviews the post in English (João, 2026-12-02).** After the Portuguese version is approved, translate it to EN and show the full English text in the chat, rendered, with the same items as above (title options in English, `description`, tags, post, what you could not confirm), and wait for his review before creating any file or moving to ES. Run the review steps and the judge with `--source` on the EN text first, so what he reads has already passed them. His changes to the English text go into `feedback/blog-post.md` like any other, and apply to PT and ES when they affect meaning. The ES version is only translated after the EN text is approved.
+
 Every change he asks for (sentence, title, structure, fact) becomes an entry in `.claude/voice/feedback/blog-post.md` (exact before, after, why in his words; format in `feedback/README.md`). If he did not say why, ask once, in one short question, before closing the round. Update the pattern count in the README index. At 3 entries of the same pattern, propose a rule to him (a catalog rule with the `writing-rules` skill); it becomes a rule only with his yes.
 
 ### 8. Publish only after approval
