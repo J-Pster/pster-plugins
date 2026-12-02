@@ -1,6 +1,6 @@
 # Engagement in a short post with a link (X, Bluesky, Discord)
 
-X has a dedicated flow (two link posts plus two threads) in step 6 of `SKILL.md`, and Bluesky has two short posts plus two threads in step 7; the rules below apply to it too. This file adds platform facts on top of the method every text follows (`voice.md` and the project's `.claude/voice/feedback/` files); where they conflict, `voice.md` and the feedback win.
+X has a dedicated flow (two link posts plus two threads) in step 6 of `SKILL.md`, and Bluesky publishes those same X texts (no Bluesky file of its own); the rules below apply to it too. This file adds platform facts on top of the method every text follows (`voice.md` and the project's `.claude/voice/feedback/` files); where they conflict, `voice.md` and the feedback win.
 
 Research from 2026-11-26, updated 2026-11-29. Goal set by João: spark curiosity so the reader clicks the link, without being pushy or clickbait.
 

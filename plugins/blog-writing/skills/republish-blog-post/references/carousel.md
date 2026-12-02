@@ -2,10 +2,10 @@
 
 The carousel is the main piece of the republication. It has to look good, but before that it has to be useful: someone who will never open the blog comes away knowing something they did not know, and someone who liked it has a concrete reason to go read the full post, save it or repost it.
 
-Each post gets four decks (JSON specs), with the same design and four different angles (the two decks of a channel cover different parts of the post, never the same deck twice):
+Each post gets two decks, published on both channels: deck N is `carousel-en[-N].json` for LinkedIn and `carousel-pt[-N].json` for Instagram, with the same slides, the PT translated from the EN (João's decision of 2026-12-02). The two decks cover different parts of the post, never the same deck twice. Four JSON specs:
 
 - `carousel-en.json` and `carousel-en-2.json`, in English, become the LinkedIn PDFs (`carousel-en.pdf`, `carousel-en-2.pdf`).
-- `carousel-pt.json` and `carousel-pt-2.json`, in Portuguese, at the default 4:5 and with at most 10 slides each, become the Instagram PNGs (`carousel-pt/01.png` onward and `carousel-pt-2/01.png` onward), which Buffer publishes through the Instagram API (it refuses 3:4 and more than 10 images, see `platforms.md`).
+- `carousel-pt.json` and `carousel-pt-2.json`, in Portuguese, at the default 4:5 and with at most 10 slides each (if the EN deck has more, cut a middle slide from the PT one, never the cover or the cta), become the Instagram PNGs (`carousel-pt/01.png` onward and `carousel-pt-2/01.png` onward), which Buffer publishes through the Instagram API (it refuses 3:4 and more than 10 images, see `platforms.md`).
 
 The generator is `npm run carousel -- republish/<slug>/carousel-<lang>.json`, at the root of the repository (`scripts/carousel/`). It draws with the same stack and the same design as the site's preview images (Satori + sharp, tokens from `DESIGN.md`), at 1080x1350 (4:5) by default or 1080x1440 (3:4) when the spec says `"format": "3:4"`, and writes next to the spec the PNGs in a folder named like the spec, the PDF (each page at 2x) and a `<name>-preview.png` with all slides side by side (`<name>` is the spec file name without `.json`, so `carousel-en-2.json` gives `carousel-en-2.pdf`).
 

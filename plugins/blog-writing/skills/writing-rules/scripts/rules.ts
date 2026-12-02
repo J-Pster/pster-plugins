@@ -1452,25 +1452,6 @@ export const DOC_RULES: readonly DocRule[] = [
       ),
   },
   {
-    id: 'x-link-last',
-    severity: 'error',
-    formats: ['copy'],
-    test: (doc) =>
-      [...Map.groupBy(blocksUnder(doc, 'short', /bluesky/i), (b) => b.label).entries()].flatMap(([label, parts]) => {
-        // A short post ends with the URL in every block; in a thread only the last post does (the link card goes there).
-        const mustLink = /fio|thread/i.test(label) ? parts.slice(-1) : parts;
-        return parts.flatMap((b) => {
-          const last = nonEmptyLines(b).at(-1) ?? '';
-          const text = b.raw.trim();
-          const length = [...new Intl.Segmenter('pt', { granularity: 'grapheme' }).segment(text)].length;
-          return [
-            ...(!mustLink.includes(b) || /https?:\/\/\S+$/.test(last) ? [] : [finding('x-link-last', 'error', b.where, last.slice(0, 80), 'The Bluesky post does not end with the post URL (a thread needs it only on its last post).', 'End the post with the link in its own language, on the last line, not in a reply.')]),
-            ...(length > 300 ? [finding('x-link-last', 'error', b.where, `${length} graphemes`, 'The Bluesky post is over 300 graphemes (the full URL counts).', 'Cut it to one fact and the link.')] : []),
-          ];
-        });
-      }),
-  },
-  {
     id: 'x-post-shape',
     severity: 'error',
     formats: ['copy'],

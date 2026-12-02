@@ -1255,14 +1255,9 @@ export const CATALOG: readonly CatalogRule[] = [
   {
     id: 'short-post-shape',
     category: 'Social media',
-    rule: 'Each Bluesky short post fits 300 graphemes and ends with the post URL on its last line, never in a reply; in a Bluesky thread only the last post carries the URL. The Threads post has at most 500 characters, one topic tag and no generic question ("O que vocês acham?") or request for replies.',
-    tests: [lint('x-link-last', 'threads-post-shape')],
+    rule: 'The Threads post has at most 500 characters, one topic tag and no generic question ("O que vocês acham?") or request for replies. Bluesky has no file of its own: it reuses the X texts of x.md.',
+    tests: [lint('threads-post-shape')],
     cases: [
-      {
-        bad: 'Eu cortei 40% do tempo de CI com um cache do Claude Code. Link na resposta.',
-        good: 'Eu cortei 40% do tempo de CI com um cache do Claude Code.\nhttps://joaopster.com/pt/blog/x/',
-        where: 'short',
-      },
       {
         bad: 'Eu cortei 40% do tempo de CI com um cache. O que vocês acham? #ci #devops',
         good: 'Eu cortei 40% do tempo de CI com um cache. Quem mais mede o CI por etapa? #ci',
@@ -1279,7 +1274,7 @@ export const CATALOG: readonly CatalogRule[] = [
   {
     id: 'x-post-shape',
     category: 'Social media',
-    rule: 'X has its own file (x.md). Each link post (a block under `## Post`) fits 280 characters (each URL counts as 23) and ends with the blog URL (with ?utm_source=x) alone on its last line. Each thread (`## Fio EN 1`, `## Fio EN 2`), published as its own conversation on another day, has one code block per post, each within 280 characters, no link in the first post (in practice the only one most people see) and the blog URL on the last line of the last post.',
+    rule: 'X has its own file (x.md). x.md feeds X and Bluesky with the same texts, so each text fits both: X 280 characters (each URL counts as 23) and Bluesky 300 graphemes for the text without the URL line (the 280 limit already covers it). Each link post (a block under `## Post`) ends with the blog URL (with ?utm_source=x) alone on its last line. Each thread (`## Fio EN 1`, `## Fio EN 2`), published as its own conversation on another day, has one code block per post, each within 280 characters, no link in the first post (in practice the only one most people see) and the blog URL on the last line of the last post.',
     tests: [lint('x-post-shape')],
     cases: [
       {
