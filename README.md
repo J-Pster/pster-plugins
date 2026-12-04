@@ -15,6 +15,14 @@ João Pster's [Claude Code](https://code.claude.com) plugin marketplace.
 
 Every skill is a plain folder with a `SKILL.md` (the open Agent Skills format), so it also works in Codex, Gemini and Antigravity, OpenCode, Copilot, Cursor, [Orca](https://github.com/stablyai/orca) and other agents that read skills. Claude Code gets everything (skills and hooks) from the marketplace above; the steps here are for the skills only.
 
+**From a local clone (Orca, Claude Code, Antigravity, Codex - live links, zero cached copies):**
+
+```bash
+node scripts/sync-local.mjs --install-hooks
+```
+
+This links every skill into `~/.agents/skills` and `~/.claude/skills`, wires plugin hooks directly from this clone, updates Antigravity's `~/.gemini/config/skills.json`, and installs `post-merge` / `post-checkout` git hooks so `git pull` stays in sync automatically. Run `node scripts/sync-local.mjs --check` to verify without modifying anything, or re-run `node scripts/sync-local.mjs` after adding, renaming or removing a skill locally.
+
 **With the `skills` CLI** (Node 22.20 or later; lists the five skills of this repo):
 
 ```

@@ -11,6 +11,8 @@ This skill runs at the root of the site repository (`joaopster-dotcom`), because
 
 The goal is to bring people to the blog. That is why no version is a copy: each platform gets the format that works there, and the full piece stays on the blog (the exception is Dev.to, see below).
 
+**Converge to the blog (João's decision of 2026-12-04):** every piece outside the blog exists to pull the reader to the post, never to live on its own without a reason to click. Deliver real value (the problem, the key shift, a surprising number or study) and **intentionally hold back the full implementation, the rest of the mechanism, or the deeper breakdown** so the reader finishes the piece with an earned curiosity gap that only the blog post closes. Never close every loop in a carousel or social post (no self-contained full recipe that leaves nothing to click for), and never use clickbait or an agenda list ("in this post you will see X, Y, Z"): earn the click by stopping right where the reader wants the next piece, the numbers, or the code.
+
 References for this skill:
 
 - `references/carousel.md`: script, rules and spec of the carousel, with the data behind each decision. Read it in full before building the carousel.
@@ -45,7 +47,12 @@ After approval (step 9), `npm run syndicate:build -- <slug>` turns these files i
 
 ## Process
 
-Steps 2 to 7 describe each surface, but they are not written all at once: after step 1, write, check (step 8) and deliver (step 9) one surface at a time, in the order of step 9 (carousels, LinkedIn, Instagram, X link posts, X threads, X Article, short posts, TabNews).
+Steps 2 to 7 describe each surface, but they are **never** written all at once: after step 1, generate, check (step 8) and deliver **one piece at a time** (always English first when a piece has two languages), waiting for João's approval on that piece before generating the next. Order of pieces (João's decision of 2026-12-04):
+
+1. **Carousels (with their accompanying post text):** Carousel 1 EN + its LinkedIn post text, first comment and document title; after approval, Carousel 1 PT + its Instagram caption and alt text; then Carousel 2 EN + its LinkedIn post text, first comment and document title; after approval, Carousel 2 PT + its Instagram caption and alt text.
+2. **Short posts (one at a time, EN):** LinkedIn Text 1, LinkedIn Text 2, X/Bluesky Post 1, X/Bluesky Post 2.
+3. **Threads and X Article (one at a time, EN):** X/Bluesky Thread 1, X/Bluesky Thread 2, then X Article + cover + caption.
+4. **Long and community texts (one at a time):** TabNews (PT), Discord (PT), and Dev.to (EN, identical to the blog post).
 
 ### 1. Check the post
 
@@ -187,7 +194,13 @@ Every number, name and quote in any version must be in the post. No version inve
 
 Nothing is built, committed or published before João says the texts and the carousels are approved. This step is a loop.
 
-**One surface at a time, in this order** (João's decision of 2026-12-01): carousels (the two decks, each in EN and PT), LinkedIn (the two carousel posts with their first comments and document titles, then the two text posts), Instagram captions and alt text, X link posts, X threads, X Article and its caption, the Discord post, TabNews. Write only the current surface, run the check of step 8 on it, deliver it and loop on his changes until he approves it; only then write the next one, reading the feedback files again so it already carries every lesson of the surfaces before it. Every surface, down to the Discord post, goes through the same flow (the feedback files, `references/voice.md`, the step 8 check) and starts from the structure of the texts he already approved in this republication, adapted to the platform: never a format of its own written in a hurry (João, 2026-12-01). A surface he already approved is not rewritten on its own: when a later lesson applies to it, say which change and ask.
+**One piece at a time, English first, in this exact order** (João's decision of 2026-12-04, updating 2026-12-01):
+1. Carousels, **always delivered together with the post text that accompanies them**: Carousel 1 EN + its LinkedIn `## Carrossel 1` (`### Post`, `### Primeiro comentário`, `### Título do documento`); once approved, Carousel 1 PT + its Instagram `## Carrossel 1` (`### Legenda`, `### Alt text`); then Carousel 2 EN + its LinkedIn `## Carrossel 2`; once approved, Carousel 2 PT + its Instagram `## Carrossel 2`.
+2. Short posts, one at a time (EN): LinkedIn `## Texto 1`, LinkedIn `## Texto 2`, X/Bluesky `## Post EN` #1, X/Bluesky `## Post EN` #2.
+3. Threads and X Article, one at a time (EN): X/Bluesky `## Fio EN 1`, X/Bluesky `## Fio EN 2`, then X Article (`x-article.md`, `x-article-cover.png`, `x-article-caption.md`).
+4. Long and community texts, one at a time: TabNews (PT), Discord (PT), Dev.to (EN, identical to the blog post).
+
+Generate only the current piece, run the check of step 8 on it, deliver it (showing the text inline as well as linking the files) and loop on João's changes until he approves it; only then generate the next piece, reading the feedback files again so it already carries every lesson of the pieces before it. Every piece, down to the Discord post, goes through the same flow (the feedback files, `references/voice.md`, the step 8 check) and starts from the structure of the texts he already approved in this republication, adapted to the platform: never a format of its own written in a hurry (João, 2026-12-01). A piece he already approved is not rewritten on its own: when a later lesson applies to it, say which change and ask.
 
 1. For the surface under review, send with SendUserFile only its files: for the carousels the four `carousel-*-preview.png` (to view), the two PDFs and the `.md` files (to download), `x-article.md` with `display: "render"`, so João sees it already formatted, `x-article-cover.png` and `x-article-caption.md`.
 2. In the message, say where the folder is and ask what he wants to change. He iterates: apply each request, and record it, so the next surfaces are written with it, rerun the check of step 8 and the carousel render, and send the changed files again. Each request applies to this and to future republications. Every change he asks for (text, structure or design) becomes an entry in the surface's file in `.claude/voice/feedback/` (`## date · post key · where`, with type, exact before, after, why in his words, pattern, status; format in `feedback/README.md`). If he did not say why, ask once, in one short question, before closing the round, and record the answer. Update the pattern count in the README index. At 3 entries of the same pattern, propose a rule to him (a catalog rule via `writing-rules`, or a generator or `references/carousel.md` rule for design); it becomes a rule only with his yes.
