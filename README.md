@@ -10,6 +10,7 @@ João Pster's [Claude Code](https://code.claude.com) plugin marketplace.
 |---|---|---|
 | [blog-writing](plugins/blog-writing) | Writes and republishes blog posts in Portuguese, English and Spanish, and tests every text against a catalog of writing rules with a deterministic lint and an AI judge. | `/plugin install blog-writing@pster-plugins` |
 | [local-service-platform](plugins/local-service-platform) | Installs one dependency-free Node CLI in any repository that starts, stops and checks every local dev service in dependency order with health checks. | `/plugin install local-service-platform@pster-plugins` |
+| [ui-design](plugins/ui-design) | Generic UI design direction, anti-slop craft floor, motion engineering, deterministic UI slop linter + audit/critique, layout-shift & adversarial QA, and variant prototyping. | `/plugin install ui-design@pster-plugins` |
 
 ## Use the skills in other agents
 
@@ -23,7 +24,7 @@ node scripts/sync-local.mjs --install-hooks
 
 This links every skill into `~/.agents/skills` and `~/.claude/skills`, wires plugin hooks directly from this clone, updates Antigravity's `~/.gemini/config/skills.json`, and installs `post-merge` / `post-checkout` git hooks so `git pull` stays in sync automatically. Run `node scripts/sync-local.mjs --check` to verify without modifying anything, or re-run `node scripts/sync-local.mjs` after adding, renaming or removing a skill locally.
 
-**With the `skills` CLI** (Node 22.20 or later; lists the five skills of this repo):
+**With the `skills` CLI** (Node 22.20 or later; lists all skills in this repo):
 
 ```
 npx skills add J-Pster/pster-plugins

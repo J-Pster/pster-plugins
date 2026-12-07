@@ -19,6 +19,12 @@
       "source": "./plugins/local-service-platform",
       "description": "Installs a dependency-free Node CLI in any repository that starts, stops, restarts, status-checks and tails every local dev service in dependency order with health checks (Docker Compose, APIs, web dev servers, Expo Metro, workers, migrations), Windows-safe.",
       "category": "development"
+    },
+    {
+      "name": "ui-design",
+      "source": "./plugins/ui-design",
+      "description": "Generic, framework-agnostic UI design direction, motion engineering, deterministic anti-slop review, layout-shift & adversarial UI QA, and variant prototyping for web, mobile-web and Expo apps.",
+      "category": "design"
     }
   ]
 }

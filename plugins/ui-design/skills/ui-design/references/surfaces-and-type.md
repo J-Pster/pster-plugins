@@ -1,0 +1,95 @@
+# Surfaces, Alignment, Shadows & Typography
+
+Concrete visual-craft details that separate polished interfaces from default templates. Adapt syntax to the project's existing styling system (Tailwind, plain CSS, CSS Modules, etc.).
+
+---
+
+## 1. Concentric Border Radius
+
+Nested rounded surfaces must share a center so curves run parallel instead of pinching at the corners:
+
+```
+outerRadius = innerRadius + padding
+```
+
+- Example: outer card `rounded-2xl` (`16px`) with `p-2` (`8px`) → inner thumbnail/panel `rounded-lg` (`8px`).
+- **Escape hatch:** when padding between container and child exceeds `24px`, treat them as separate visual planes and pick each radius independently from the stated scale.
+
+## 2. Optical Over Geometric Alignment
+
+Geometric centering often looks off-balance to human eyes. Adjust by `1–2px` when perception beats math:
+- **Icon + label buttons:** reduce padding on the icon side by `2px` relative to the text side (e.g., `pl-3.5 pr-4` when icon is on the left, `pl-4 pr-3.5` when icon is on the right).
+- **Play triangles & right-heavy glyphs:** nudge `margin-left: 2px` inside circular buttons so the visual mass sits at center.
+- **Asymmetric icons (stars, carets, chevrons):** fix the SVG `viewBox` or path offset first; fall back to `1px` margin nudge only if you cannot edit the SVG.
+- **Button cap-height centering:** if using `text-box: trim-both cap alphabetic`, apply it to an inner `display: block` `<span>`, never directly on an `inline-flex` button.
+
+## 3. Shadows for Elevation, Borders for Structure
+
+Declare elevation **once** — never stack a heavy 1px solid border under a wide soft shadow.
+
+- **Light mode elevated surfaces (cards, popovers, dropdowns):** use a 3-layer neutral shadow (crisp 1px ring + subtle lift + ambient depth) instead of a flat border:
+  ```css
+  --shadow-surface:
+    0px 0px 0px 1px oklch(0 0 0 / 0.06),
+    0px 1px 2px -1px oklch(0 0 0 / 0.06),
+    0px 2px 4px 0px oklch(0 0 0 / 0.04);
+  --shadow-surface-hover:
+    0px 0px 0px 1px oklch(0 0 0 / 0.08),
+    0px 1px 2px -1px oklch(0 0 0 / 0.08),
+    0px 2px 4px 0px oklch(0 0 0 / 0.06);
+  ```
+- **Dark mode elevated surfaces:** ambient shadows vanish on dark grounds. Drop depth blur layers and define edges with a subtle light ring plus deliberate surface-luminance separation:
+  ```css
+  --shadow-surface-dark: 0 0 0 1px oklch(1 0 0 / 0.08);
+  --shadow-surface-dark-hover: 0 0 0 1px oklch(1 0 0 / 0.13);
+  ```
+  Avoid four stacked near-black layers (page → card → panel → inner UI); give elevated panels clear luminance contrast or a distinct subtle surface step.
+- **Keep solid borders for:** dividers, table cells, form inputs (accessibility contrast), selected states, and focus rings.
+- **Hue consistency:** on non-neutral backgrounds, tint borders, shadows and muted text slightly toward the ground's hue instead of neutral gray.
+
+## 4. Neutral Inset Image Outlines
+
+Photos, avatars and media thumbnails whose edges match the page background bleed invisibly into the layout. Add a subtle **pure black or white** inset outline:
+
+```css
+/* Light mode */
+outline: 1px solid oklch(0 0 0 / 0.1);
+outline-offset: -1px;
+
+/* Dark mode */
+outline: 1px solid oklch(1 0 0 / 0.1);
+outline-offset: -1px;
+```
+Tailwind: `outline outline-1 -outline-offset-1 outline-black/10 dark:outline-white/10`.
+
+- **Why pure black/white, never slate/zinc/accent:** tinted outlines pick up the surrounding color and look like dirt around the photo edge.
+- **Why `outline` with `-1px` offset:** preserves exact image box dimensions with zero layout shift.
+
+## 5. Minimum Hit Areas & Collision Rule
+
+- **Touch / mobile:** minimum `44×44px` interactive target.
+- **Dense desktop toolbars:** minimum `40×40px` (never smaller than `32×32px` when adjacent to another control).
+- Extend small visual icons cleanly with a centered pseudo-element (`position: relative` on the control; `::after` centered at `44×44px`).
+- **Collision rule:** never allow two adjacent controls' extended hit areas to overlap. Shrink extended pseudo-elements to the largest non-overlapping size.
+
+## 6. Typography Rendering & Scale
+
+- **Wrapping:**
+  - `text-wrap: balance` on headings and short callouts (`<= 6` lines Chromium / `<= 10` Firefox).
+  - `text-wrap: pretty` on short-to-medium paragraphs, captions and UI copy.
+  - Default wrapping on long body copy (`10+` lines) and code blocks (avoid perf overhead).
+- **Font smoothing:** set `-webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale;` **once at root (`html`/`body`)**, never selectively per component (mixed smoothing makes neighboring text look mismatched).
+- **Measure & tracking:**
+  - Cap reading paragraphs at `~65ch`.
+  - Tighten letter-spacing slightly as display type grows (`-0.02em` to `-0.03em` on large headings; never extreme negative tracking that causes letters to collide); tighten line-height inversely as font size increases.
+- **Tabular numerals (`font-variant-numeric: tabular-nums`):**
+  - **Use on:** counters, timers, live metrics, financial/data table columns, progress percentages, timestamps that update.
+  - **Skip on:** static display headlines, phone numbers, postal codes, version strings (note: in fonts like Inter, `tabular-nums` alters the glyph shape of `1`).
+- **Prevent gradient banding:** when fading text/content into dark surfaces, test for CSS mask banding; prefer multi-stop eased gradients (`0%`, `19%`, `34%`, `47%`, `56.5%`, `65%`, `73%`, `80.2%`, `86.1%`, `91%`, `95.2%`, `98.2%`, `100%`) over harsh 2-stop linear fades.
+
+## 7. Dark Mode & OKLCH Contrast Discipline
+
+- **Set `color-scheme: dark` on `<html>`** for dark themes (fixes native scrollbars, date pickers and controls), and explicitly style `<select>` `background-color` + `color` to avoid Windows white-on-white dark-mode bugs.
+- **`:root` token pairing pitfall:** if you override any color token on `:root`, pair it with a dark-mode override too — a light-theme `:root` ink override leaks onto dark surfaces and produces dark-on-dark text.
+- **Three-axis dark-mode typography compensation:** light text on dark backgrounds blooms optically. Compensate gently across all three axes: slightly more line-height, a touch more letter-spacing (`+0.005em`–`+0.01em`), and avoiding ultra-thin weights (`<400` on body).
+- **OKLCH contrast tuning:** when deriving `--muted` or `--accent-ink` tokens, mix toward `--ink` (in OKLCH) until contrast hits `>= 4.6:1` on **both** `--bg` and `--surface` (prefer APCA perceptual contrast check when available). Taper chroma as lightness approaches extremes (`L > 0.9` or `L < 0.2`) so pastel highlights and dark fills never look muddy or neon.

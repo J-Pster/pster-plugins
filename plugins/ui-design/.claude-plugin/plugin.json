@@ -1,0 +1,22 @@
+{
+  "name": "ui-design",
+  "displayName": "UI Design",
+  "version": "1.0.0",
+  "description": "Generic, framework-agnostic UI design, motion engineering, deterministic anti-slop review, layout-shift & adversarial UI QA, and variant prototyping for web, mobile-web and Expo apps. Synthesizes the highest-signal craft rules, audit checklists and zero-dependency scripts into five focused skills.",
+  "author": { "name": "João Pster", "url": "https://github.com/J-Pster" },
+  "homepage": "https://github.com/J-Pster/pster-plugins",
+  "repository": "https://github.com/J-Pster/pster-plugins",
+  "license": "MIT",
+  "keywords": [
+    "ui-design",
+    "design-engineering",
+    "anti-slop",
+    "motion",
+    "accessibility",
+    "layout-shift",
+    "cls",
+    "qa",
+    "prototyping",
+    "critique"
+  ]
+}
