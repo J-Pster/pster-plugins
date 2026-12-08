@@ -2,6 +2,17 @@
 
 Concrete verification recipes that catch bugs static code inspection misses.
 
+Run the automated probe suite first (requires `playwright-core` and Chrome/Chromium):
+
+```bash
+node "${CLAUDE_SKILL_DIR}/scripts/render-probes.cjs" http://localhost:3000 --fail-on fail
+# Flags: --json, --out <dir>, --storage-state <file>, --fail-on fail|warn|never, --tabs <n>
+```
+
+> **Paths:** `${CLAUDE_SKILL_DIR}` resolves to this skill's folder in Claude Code; replace it with the `ui-qa` folder path in other agents.
+
+It automates checks 1–3 below (`contrast`, `focus-ring`, `text-occlusion`, `mobile-spill`) and writes `out/render-probes/report.md` + `report.json`. Use the recipes below to inspect failures and verify checks 4–6.
+
 ---
 
 ## 1. Scroll-Reveal Trap Check (`hidden-content`)

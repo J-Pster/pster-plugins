@@ -5,23 +5,32 @@ import { join } from 'node:path';
 import test from 'node:test';
 
 import {
+  buildWiringSnapshot,
+  checkBareGridFr,
+  checkBorderWidthShift,
+  checkDarkSurfaceMissingColor,
   checkDecoration,
   checkEmojiInChrome,
   checkGenericDashboard,
+  checkHorizontalOverflowTraps,
   checkInertControls,
+  checkMissingReducedMotion,
   checkMissingStates,
   checkOutlineRemoval,
   checkPasteBlocking,
   checkReducedMotionKill,
   checkScaleZero,
   checkSlopCopy,
+  checkStickyTopCollisions,
   checkTransitionAll,
   checkViewportZoomLock,
   collectAccentHues,
   collectLabels,
   collectRadii,
+  compareWiring,
   duplicateLabelFindings,
   exitCodeFor,
+  extractWiring,
   scanFiles,
 } from '../skills/ui-review/scripts/ui-slop-check.mjs';
 
@@ -168,6 +177,144 @@ test('scanFiles checks radius scale end-to-end and skips test files', () => {
     assert.ok(findings.some((f) => f.rule === 'radius-off-scale' && f.message.includes('16px')));
     assert.equal(exitCodeFor(counts, 'error'), 1);
     assert.equal(exitCodeFor(counts, 'never'), 0);
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+});
+
+test('flags border-width shift on hover/focus and passes constant width', () => {
+  const badCss = `
+    .field { border: 1px solid #cbd5e1; }
+    .field:focus { border-width: 2px; border-color: #2563eb; }
+  `;
+  assert.equal(checkBorderWidthShift('field.css', badCss).length, 1);
+
+  const badScss = `
+    .btn {
+      border: 1px solid #ccc;
+      &:hover { border: 2px solid #000; }
+    }
+  `;
+  assert.equal(checkBorderWidthShift('btn.scss', badScss).length, 1);
+
+  const badTw = '<input className="border focus:border-2 px-3" />';
+  assert.equal(checkBorderWidthShift('Input.tsx', badTw).length, 1);
+
+  const goodCss = `
+    .field { border: 1px solid #cbd5e1; }
+    .field:focus { border-color: #2563eb; outline: 2px solid #2563eb; }
+  `;
+  assert.equal(checkBorderWidthShift('field.css', goodCss).length, 0);
+  assert.equal(checkBorderWidthShift('Input.tsx', '<input className="border focus:border-blue-600 focus:outline-2" />').length, 0);
+});
+
+test('flags dark surface missing explicit color and passes when color is set', () => {
+  const badCss = `
+    :root { --surface-dark: #1f2226; }
+    .panel { background-color: var(--surface-dark); padding: 16px; }
+  `;
+  assert.equal(checkDarkSurfaceMissingColor('panel.css', badCss).length, 1);
+
+  const goodCss = `
+    .panel { background-color: #1f2226; color: #fafafa; padding: 16px; }
+    .scrim { background-color: rgba(0, 0, 0, 0.4); }
+  `;
+  assert.equal(checkDarkSurfaceMissingColor('panel.css', goodCss).length, 0);
+});
+
+test('flags multiple sticky top:0 collisions and passes single or offset sticky', () => {
+  const badCss = `
+    .app-header { position: sticky; top: 0; }
+    .filter-bar { position: sticky; top: 0px; }
+  `;
+  assert.equal(checkStickyTopCollisions('layout.css', badCss).length, 1);
+
+  const goodCss = `
+    .app-header { position: sticky; top: 0; }
+    .filter-bar { position: sticky; top: 56px; }
+  `;
+  assert.equal(checkStickyTopCollisions('layout.css', goodCss).length, 0);
+});
+
+test('flags bare 1fr grid tracks and passes minmax(0, 1fr)', () => {
+  const badCss = '.grid { display: grid; grid-template-columns: repeat(3, 1fr); }';
+  assert.equal(checkBareGridFr('grid.css', badCss).length, 1);
+  assert.equal(checkBareGridFr('Grid.tsx', '<div className="grid grid-cols-[240px_1fr]" />').length, 1);
+
+  const goodCss = '.grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); }';
+  assert.equal(checkBareGridFr('grid.css', goodCss).length, 0);
+  assert.equal(checkBareGridFr('Grid.tsx', '<div className="grid grid-cols-[240px_minmax(0,1fr)]" />').length, 0);
+});
+
+test('flags 100vw and overflow-x: hidden traps and passes 100% / overflow-x: clip', () => {
+  const badCss = `
+    body { overflow-x: hidden; }
+    .hero { width: 100vw; }
+  `;
+  assert.equal(checkHorizontalOverflowTraps('page.css', badCss).length, 2);
+  assert.equal(checkHorizontalOverflowTraps('Page.tsx', '<main className="w-screen overflow-x-hidden" />').length, 2);
+
+  const goodCss = `
+    body { overflow-x: clip; }
+    .hero { width: 100%; }
+    .avatar { overflow: hidden; border-radius: 9999px; }
+  `;
+  assert.equal(checkHorizontalOverflowTraps('page.css', goodCss).length, 0);
+  assert.equal(checkHorizontalOverflowTraps('Page.tsx', '<main className="w-full overflow-x-clip" />').length, 0);
+});
+
+test('flags animations/transform transitions missing prefers-reduced-motion', () => {
+  const badCss = `
+    @keyframes slideIn { from { transform: translateY(8px); } to { transform: none; } }
+    .drawer { animation: slideIn 200ms ease-out; }
+  `;
+  assert.equal(checkMissingReducedMotion('drawer.css', badCss).length, 1);
+
+  const goodCss = `
+    @keyframes slideIn { from { transform: translateY(8px); } to { transform: none; } }
+    .drawer { animation: slideIn 200ms ease-out; }
+    @media (prefers-reduced-motion: reduce) {
+      .drawer { animation: none; }
+    }
+  `;
+  assert.equal(checkMissingReducedMotion('drawer.css', goodCss).length, 0);
+  assert.equal(checkMissingReducedMotion('Pulse.tsx', '<div className="animate-spin" />').length, 1);
+  assert.equal(checkMissingReducedMotion('Pulse.tsx', '<div className="animate-spin motion-reduce:animate-none" />').length, 0);
+});
+
+test('extractWiring and compareWiring detect dropped interactive hooks across Angular/React markup', () => {
+  const before = `
+    <a routerLink="/billing">Billing</a>
+    <a href="/docs">Docs</a>
+    <form (ngSubmit)="save()">
+      <input name="email" formControlName="email" data-testid="email-input" />
+      <button type="submit" (click)="track()">Save</button>
+    </form>
+  `;
+  const after = `
+    <a routerLink="/billing">Billing</a>
+    <form>
+      <input name="email" />
+    </form>
+  `;
+  const dir = mkdtempSync(join(tmpdir(), 'ui-wiring-'));
+  try {
+    const file = join(dir, 'page.html');
+    writeFileSync(file, before, 'utf8');
+    const beforeSnap = buildWiringSnapshot([file]);
+    assert.deepEqual(extractWiring(file, before).links, ['/billing', '/docs']);
+    assert.ok(beforeSnap.wiring.fields.includes('email'));
+    assert.ok(beforeSnap.wiring.testHooks.includes('email-input'));
+    assert.ok(beforeSnap.wiring.handlers.some((h) => h.startsWith('(click)=')));
+    assert.ok(beforeSnap.wiring.buttons.length === 1);
+
+    writeFileSync(file, after, 'utf8');
+    const afterSnap = buildWiringSnapshot([file]);
+    const cmp = compareWiring(beforeSnap, afterSnap);
+    assert.ok(cmp.findings.some((f) => f.rule === 'dropped-wiring' && f.severity === 'error' && f.message.includes('links')));
+    assert.ok(cmp.findings.some((f) => f.rule === 'dropped-wiring' && f.severity === 'error' && f.message.includes('handlers')));
+    assert.ok(cmp.findings.some((f) => f.rule === 'dropped-wiring' && f.severity === 'error' && f.message.includes('testHooks')));
+    assert.ok(cmp.findings.some((f) => f.rule === 'dropped-wiring' && f.severity === 'error' && f.message.includes('buttons')));
   } finally {
     rmSync(dir, { recursive: true, force: true });
   }

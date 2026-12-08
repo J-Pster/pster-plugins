@@ -25,11 +25,14 @@ node "${CLAUDE_SKILL_DIR}/scripts/ui-slop-check.mjs" --git
 node "${CLAUDE_SKILL_DIR}/scripts/ui-slop-check.mjs" --radius 4,8,12 src/components/BillingCard.tsx
 # Machine-readable JSON or fail on warnings:
 node "${CLAUDE_SKILL_DIR}/scripts/ui-slop-check.mjs" --git --fail-on warning --json
+# Wiring-preservation ledger for refactors/redesigns (before -> after):
+node "${CLAUDE_SKILL_DIR}/scripts/ui-slop-check.mjs" --snapshot .ui-wiring.json src/components/BillingCard.tsx
+node "${CLAUDE_SKILL_DIR}/scripts/ui-slop-check.mjs" --compare-wiring .ui-wiring.json src/components/BillingCard.tsx
 ```
 
 What it catches mechanically (~50ms, zero dependencies):
-- **Errors:** inert controls (`href="#"`, empty `onClick`/`onSubmit`, `TODO`/`coming soon` in buttons/links), viewport pinch-zoom lock (`user-scalable=no` / `maximum-scale=1`), `transition: all` / `transition-all`, global `0.01ms` reduced-motion kill, blocking `onPaste` (`preventDefault`).
-- **Warnings:** data-fetching UI missing `loading`/`empty`/`error` states, unguarded `outline-none` without `focus-visible`, `scale(0)` / `scale-0` surface entrances, emoji in UI chrome, AI-default decoration (purple/indigo slop gradients, `Sparkles`/✨/`confetti`, decorative `animate-ping`/`animate-pulse`, gradient text `bg-clip-text`, side-stripe `border-l-4` on rounded cards), generic 4-card dashboard cues, cross-file duplicate CTA labels for one intent (`Sign in` vs `Log in`), AI placeholder cast (`Priya`/`Okafor`/`Elara`/`Kestrel`/`Halcyon`/`Acme Corp`/`Lorem ipsum`), off-scale corner radii (with `--radius`).
+- **Errors:** inert controls (`href="#"`, empty `onClick`/`onSubmit`, `TODO`/`coming soon` in buttons/links), viewport pinch-zoom lock (`user-scalable=no` / `maximum-scale=1`), `transition: all` / `transition-all`, global `0.01ms` reduced-motion kill, blocking `onPaste` (`preventDefault`), dropped interactive wiring (`href`, `routerLink`, `formControlName`, `data-testid`, `(click)`, `onClick`, `<button>`, `<input name=...>`) when run with `--compare-wiring`.
+- **Warnings:** data-fetching UI missing `loading`/`empty`/`error` states, unguarded `outline-none` without `focus-visible`, `border-width` shifts on `:hover`/`:focus`, dark background declarations missing explicit `color`, multiple `position: sticky` with `top: 0` collisions, bare `1fr` grid tracks (use `minmax(0, 1fr)`), `100vw` / `overflow-x: hidden` traps (use `100%` / `overflow-x: clip`), animations/transform transitions missing `prefers-reduced-motion`, `scale(0)` / `scale-0` surface entrances, emoji in UI chrome, AI-default decoration (purple/indigo slop gradients, `Sparkles`/✨/`confetti`, decorative `animate-ping`/`animate-pulse`, gradient text `bg-clip-text`, side-stripe `border-l-4` on rounded cards), generic 4-card dashboard cues, cross-file duplicate CTA labels for one intent (`Sign in` vs `Log in`), AI placeholder cast (`Priya`/`Okafor`/`Elara`/`Kestrel`/`Halcyon`/`Acme Corp`/`Lorem ipsum`), off-scale corner radii (with `--radius`).
 - **Counts (info):** SVG-stripped distinct accent hue count and raw color values.
 
 A failed error count is a fix, not a judgment call.

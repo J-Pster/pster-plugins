@@ -4,10 +4,11 @@
 //
 // Usage:
 //   node ui-slop-check.mjs [--git] [--json] [--fail-on error|warning|never]
-//                          [--radius 4,8,12] [--allow-gradients] [file ...]
+//                          [--radius 4,8,12] [--allow-gradients]
+//                          [--snapshot <file>] [--compare-wiring <file>] [file ...]
 import { execFileSync } from 'node:child_process';
-import { existsSync, readFileSync, statSync } from 'node:fs';
-import { resolve } from 'node:path';
+import { existsSync, mkdirSync, readdirSync, readFileSync, statSync, writeFileSync } from 'node:fs';
+import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const MAX_FILE_BYTES = 1024 * 1024;
@@ -401,14 +402,980 @@ export function checkRawColors(file, content) {
   ];
 }
 
+const CSS_LIKE_FILE = /\.(?:css|scss|sass)$/i;
+const MARKUP_STYLE_FILE = /\.(?:html|htm|vue|svelte|astro)$/i;
+const MARKUP_LIKE_FILE = /\.(?:html|htm|jsx|tsx|vue|svelte|astro)$/i;
+
+const NAMED_COLORS = {
+  black: [0, 0, 0, 1],
+  white: [1, 1, 1, 1],
+  navy: [0, 0, 128 / 255, 1],
+  darkblue: [0, 0, 139 / 255, 1],
+  mediumblue: [0, 0, 205 / 255, 1],
+  midnightblue: [25 / 255, 25 / 255, 112 / 255, 1],
+  indigo: [75 / 255, 0, 130 / 255, 1],
+  darkslateblue: [72 / 255, 61 / 255, 139 / 255, 1],
+  darkslategray: [47 / 255, 79 / 255, 79 / 255, 1],
+  darkslategrey: [47 / 255, 79 / 255, 79 / 255, 1],
+  maroon: [128 / 255, 0, 0, 1],
+  darkred: [139 / 255, 0, 0, 1],
+  darkgreen: [0, 100 / 255, 0, 1],
+  purple: [128 / 255, 0, 128 / 255, 1],
+  rebeccapurple: [102 / 255, 51 / 255, 153 / 255, 1],
+  saddlebrown: [139 / 255, 69 / 255, 19 / 255, 1],
+  darkolivegreen: [85 / 255, 107 / 255, 47 / 255, 1],
+  darkmagenta: [139 / 255, 0, 139 / 255, 1],
+  darkcyan: [0, 139 / 255, 139 / 255, 1],
+  teal: [0, 128 / 255, 128 / 255, 1],
+  dimgray: [105 / 255, 105 / 255, 105 / 255, 1],
+  dimgrey: [105 / 255, 105 / 255, 105 / 255, 1],
+  slategray: [112 / 255, 128 / 255, 144 / 255, 1],
+  slategrey: [112 / 255, 128 / 255, 144 / 255, 1],
+};
+
+function maskCssComments(text, allowLineComments = false) {
+  const out = text.split('');
+  let quote = '';
+  let inUrl = false;
+  for (let i = 0; i < out.length; i += 1) {
+    const ch = out[i];
+    const next = out[i + 1];
+    if (quote) {
+      if (ch === '\\') {
+        i += 1;
+        continue;
+      }
+      if (ch === quote) quote = '';
+      continue;
+    }
+    if (ch === '"' || ch === "'") {
+      quote = ch;
+      continue;
+    }
+    if (!inUrl && text.slice(i, i + 4).toLowerCase() === 'url(') {
+      inUrl = true;
+      continue;
+    }
+    if (inUrl && ch === ')') {
+      inUrl = false;
+      continue;
+    }
+    if (ch === '/' && next === '*') {
+      out[i] = ' ';
+      out[i + 1] = ' ';
+      i += 2;
+      while (i < out.length && !(out[i] === '*' && out[i + 1] === '/')) {
+        if (out[i] !== '\n') out[i] = ' ';
+        i += 1;
+      }
+      if (i < out.length) {
+        out[i] = ' ';
+        if (out[i + 1] === '/') {
+          out[i + 1] = ' ';
+          i += 1;
+        }
+      }
+      continue;
+    }
+    if (allowLineComments && !inUrl && ch === '/' && next === '/') {
+      while (i < out.length && out[i] !== '\n') {
+        out[i] = ' ';
+        i += 1;
+      }
+    }
+  }
+  return out.join('');
+}
+
+function splitTopLevel(text, delimiter = ',') {
+  const parts = [];
+  let depth = 0;
+  let bracket = 0;
+  let quote = '';
+  let start = 0;
+  for (let i = 0; i < text.length; i += 1) {
+    const ch = text[i];
+    if (quote) {
+      if (ch === '\\') i += 1;
+      else if (ch === quote) quote = '';
+      continue;
+    }
+    if (ch === '"' || ch === "'") quote = ch;
+    else if (ch === '(') depth += 1;
+    else if (ch === ')') depth = Math.max(0, depth - 1);
+    else if (ch === '[') bracket += 1;
+    else if (ch === ']') bracket = Math.max(0, bracket - 1);
+    else if (ch === delimiter && depth === 0 && bracket === 0) {
+      parts.push(text.slice(start, i));
+      start = i + 1;
+    }
+  }
+  parts.push(text.slice(start));
+  return parts;
+}
+
+function combineSelectors(parentSelector, childSelector) {
+  if (!parentSelector) return childSelector.trim();
+  const parents = splitTopLevel(parentSelector).map((s) => s.trim()).filter(Boolean);
+  const children = splitTopLevel(childSelector).map((s) => s.trim()).filter(Boolean);
+  const out = [];
+  for (const p of parents) {
+    for (const c of children) {
+      if (c.includes('&')) out.push(c.replaceAll('&', p));
+      else out.push(`${p} ${c}`);
+    }
+  }
+  return out.join(', ');
+}
+
+function parseCssBlock(masked, baseOffset = 0) {
+  const rules = [];
+  const stack = [{ kind: 'root', selector: '', media: '', isKeyframes: false, decls: [], parentDecls: [] }];
+  let stmtStart = 0;
+  let parenDepth = 0;
+  let quote = '';
+
+  const pushDecl = (frame, rawStart, rawEnd) => {
+    const raw = masked.slice(rawStart, rawEnd);
+    const trimmed = raw.trim();
+    if (!trimmed) return;
+    const colon = trimmed.indexOf(':');
+    if (colon <= 0) return;
+    const prop = trimmed.slice(0, colon).trim().toLowerCase();
+    const value = trimmed.slice(colon + 1).trim();
+    if (!prop || !value) return;
+    const leadingWs = raw.length - raw.trimStart().length;
+    frame.decls.push({ prop, value, index: baseOffset + rawStart + leadingWs });
+  };
+
+  for (let i = 0; i < masked.length; i += 1) {
+    const ch = masked[i];
+    if (quote) {
+      if (ch === '\\') i += 1;
+      else if (ch === quote) quote = '';
+      continue;
+    }
+    if (ch === '"' || ch === "'") {
+      quote = ch;
+      continue;
+    }
+    if (ch === '(') {
+      parenDepth += 1;
+      continue;
+    }
+    if (ch === ')') {
+      parenDepth = Math.max(0, parenDepth - 1);
+      continue;
+    }
+    if (parenDepth > 0) continue;
+
+    const top = stack[stack.length - 1];
+    if (ch === ';') {
+      if (top.kind === 'rule') pushDecl(top, stmtStart, i);
+      stmtStart = i + 1;
+    } else if (ch === '{') {
+      const headerRaw = masked.slice(stmtStart, i);
+      const header = headerRaw.replace(/\s+/g, ' ').trim();
+      const leadingWs = headerRaw.length - headerRaw.trimStart().length;
+      const headerIndex = baseOffset + stmtStart + leadingWs;
+      if (header.startsWith('@')) {
+        const isMedia = /^@media\b/i.test(header);
+        const isKeyframes = /^@(?:-\w+-)?keyframes\b/i.test(header);
+        const media = isMedia ? [top.media, header].filter(Boolean).join(' && ') : top.media;
+        stack.push({
+          kind: isKeyframes ? 'keyframes' : 'at',
+          selector: top.selector,
+          atRule: header,
+          media,
+          isKeyframes: top.isKeyframes || isKeyframes,
+          index: headerIndex,
+          decls: [],
+          parentDecls: top.decls,
+        });
+      } else {
+        const selector = top.isKeyframes ? header : combineSelectors(top.selector, header);
+        const rule = {
+          kind: 'rule',
+          selector,
+          media: top.media,
+          isKeyframes: top.isKeyframes,
+          index: headerIndex,
+          decls: [],
+          parentHasColor: top.decls.some((d) => d.prop === 'color') || top.parentDecls.some((d) => d.prop === 'color'),
+          parentDecls: [...top.parentDecls, ...top.decls],
+        };
+        stack.push(rule);
+        rules.push(rule);
+      }
+      stmtStart = i + 1;
+    } else if (ch === '}') {
+      if (top.kind === 'rule' && stmtStart < i) {
+        pushDecl(top, stmtStart, i);
+      }
+      if (stack.length > 1) stack.pop();
+      stmtStart = i + 1;
+    }
+  }
+  return rules;
+}
+
+export function extractCssRules(file, content) {
+  if (CSS_LIKE_FILE.test(file)) {
+    const masked = maskCssComments(content, /\.(?:scss|sass)$/i.test(file));
+    return parseCssBlock(masked, 0);
+  }
+  if (MARKUP_STYLE_FILE.test(file)) {
+    const out = [];
+    for (const m of content.matchAll(/<style\b([^>]*)>([\s\S]*?)<\/style>/gi)) {
+      const bodyStart = m.index + m[0].indexOf(m[2]);
+      const allowLineComments = /lang\s*=\s*["']s[ca]ss["']/i.test(m[1]);
+      out.push(...parseCssBlock(maskCssComments(m[2], allowLineComments), bodyStart));
+    }
+    return out;
+  }
+  return [];
+}
+
+function collectCssCustomProps(rules) {
+  const vars = {};
+  for (const r of rules) {
+    if (r.isKeyframes) continue;
+    if (!/:root|html|body|\[data-theme|^\*$/i.test(r.selector)) continue;
+    for (const d of r.decls) {
+      if (d.prop.startsWith('--')) vars[d.prop] = d.value;
+    }
+  }
+  return vars;
+}
+
+function resolveCssVars(value, localVars = {}, fileVars = {}, sharedVars = {}, depth = 0) {
+  if (!value || depth > 4 || !value.includes('var(')) return value;
+  return value.replace(/var\(\s*(--[\w-]+)\s*(?:,\s*([^)]+))?\)/g, (full, name, fallback) => {
+    const resolved = localVars[name] ?? fileVars[name] ?? sharedVars[name];
+    if (resolved != null) return resolveCssVars(resolved, localVars, fileVars, sharedVars, depth + 1);
+    return fallback ? resolveCssVars(fallback.trim(), localVars, fileVars, sharedVars, depth + 1) : full;
+  });
+}
+
+function parseBorderWidthPx(prop, value) {
+  const v = value.replace(/!important/gi, '').trim().toLowerCase();
+  if (!v || v.includes('var(')) return null;
+  if (prop === 'border' || /^border-(?:top|right|bottom|left|block|inline)$/.test(prop)) {
+    if (/^(?:none|0)$/.test(v)) return 0;
+    const len = /(?:^|\s)(\d*\.?\d+)(px|rem|em)(?=\s|$)|\b(0)(?=\s|$)/.exec(v);
+    if (len) {
+      if (len[3] === '0') return 0;
+      const n = Number(len[1]);
+      return len[2] === 'px' ? n : n * 16;
+    }
+    if (/\bthin\b/.test(v)) return 1;
+    if (/\bmedium\b/.test(v)) return 3;
+    if (/\bthick\b/.test(v)) return 5;
+    return null;
+  }
+  if (/^border(?:-(?:top|right|bottom|left|block|inline))?-width$/.test(prop)) {
+    if (/^0$/.test(v)) return 0;
+    const len = /^(\d*\.?\d+)(px|rem|em)$/.exec(v);
+    if (len) return len[2] === 'px' ? Number(len[1]) : Number(len[1]) * 16;
+    if (v === 'thin') return 1;
+    if (v === 'medium') return 3;
+    if (v === 'thick') return 5;
+  }
+  return null;
+}
+
+function borderChannel(prop) {
+  const m = /^border-(top|right|bottom|left|block|inline)(?:-width)?$/.exec(prop);
+  return m ? m[1] : 'all';
+}
+
+export function checkBorderWidthShift(file, content) {
+  const out = [];
+  const rules = extractCssRules(file, content);
+  const baseWidths = new Map();
+  const statePseudo = /:(?:hover|focus-visible|focus-within|focus)\b/g;
+
+  for (const r of rules) {
+    if (r.isKeyframes) continue;
+    for (const rawSel of splitTopLevel(r.selector)) {
+      const sel = rawSel.replace(/\s+/g, ' ').trim();
+      if (!sel || statePseudo.test(sel)) {
+        statePseudo.lastIndex = 0;
+        continue;
+      }
+      statePseudo.lastIndex = 0;
+      for (const d of r.decls) {
+        const w = parseBorderWidthPx(d.prop, d.value);
+        if (w == null) continue;
+        const key = `${sel}|${borderChannel(d.prop)}`;
+        if (!baseWidths.has(key)) baseWidths.set(key, new Set());
+        baseWidths.get(key).add(w);
+      }
+    }
+  }
+
+  for (const r of rules) {
+    if (r.isKeyframes) continue;
+    for (const rawSel of splitTopLevel(r.selector)) {
+      const sel = rawSel.replace(/\s+/g, ' ').trim();
+      if (!statePseudo.test(sel)) {
+        statePseudo.lastIndex = 0;
+        continue;
+      }
+      statePseudo.lastIndex = 0;
+      const baseSel = sel.replace(statePseudo, '').replace(/\s+/g, ' ').trim();
+      for (const d of r.decls) {
+        const w = parseBorderWidthPx(d.prop, d.value);
+        if (w == null) continue;
+        const channel = borderChannel(d.prop);
+        const exactBase = baseWidths.get(`${baseSel}|${channel}`);
+        const fallbackBase = channel !== 'all' ? baseWidths.get(`${baseSel}|all`) : null;
+        const known = exactBase || fallbackBase;
+        const isExplicitWidth = /-width$/.test(d.prop);
+        if (known && ![...known].includes(w)) {
+          const fromW = [...known][0];
+          out.push(
+            finding(
+              file,
+              content,
+              d.index,
+              'border-width-shift',
+              'warning',
+              `Changing border-width from ${fromW}px to ${w}px on "${sel}" causes layout jitter; keep border-width constant and change border-color or outline.`
+            )
+          );
+        } else if (!known && isExplicitWidth) {
+          out.push(
+            finding(
+              file,
+              content,
+              d.index,
+              'border-width-shift',
+              'warning',
+              `Setting ${d.prop}: ${d.value} on "${sel}" can shift layout; keep border-width constant and use border-color or outline.`
+            )
+          );
+        }
+      }
+    }
+  }
+
+  if (MARKUP_LIKE_FILE.test(file)) {
+    const twWidth = (tok) => {
+      if (tok === 'border') return 1;
+      if (tok === 'border-0') return 0;
+      const m = /^border-(2|4|8)$/.exec(tok);
+      if (m) return Number(m[1]);
+      const arb = /^border-\[(\d*\.?\d+)(px|rem)\]$/.exec(tok);
+      if (arb) return arb[2] === 'px' ? Number(arb[1]) : Number(arb[1]) * 16;
+      return null;
+    };
+    for (const m of content.matchAll(/(?:class|className)\s*=\s*["'`]([^"'`]+)["'`]/g)) {
+      const tokens = m[1].split(/\s+/).filter(Boolean);
+      let baseW = 0;
+      for (const tok of tokens) {
+        const w = twWidth(tok);
+        if (w != null) baseW = w;
+      }
+      for (const tok of tokens) {
+        const sm = /^(hover|focus|focus-visible|focus-within):(.+)$/.exec(tok);
+        if (!sm) continue;
+        const sw = twWidth(sm[2]);
+        if (sw != null && sw !== baseW) {
+          out.push(
+            finding(
+              file,
+              content,
+              m.index,
+              'border-width-shift',
+              'warning',
+              `Utility "${tok}" changes border-width (${baseW}px -> ${sw}px) on state; use ring/outline or keep border-width constant.`
+            )
+          );
+        }
+      }
+    }
+  }
+  return out;
+}
+
+function srgbToOklchL(r, g, b) {
+  const lin = (c) => (c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4);
+  const lr = lin(r);
+  const lg = lin(g);
+  const lb = lin(b);
+  const l = Math.cbrt(0.4122214708 * lr + 0.5363325363 * lg + 0.0514459929 * lb);
+  const m = Math.cbrt(0.2119034982 * lr + 0.6806995451 * lg + 0.1073969566 * lb);
+  const s = Math.cbrt(0.0883024619 * lr + 0.2817188376 * lg + 0.6299787005 * lb);
+  return 0.2104542553 * l + 0.793617785 * m - 0.0040720468 * s;
+}
+
+function hslToRgb(h, s, l) {
+  const a = s * Math.min(l, 1 - l);
+  const f = (n) => {
+    const k = (n + h / 30) % 12;
+    return l - a * Math.max(Math.min(k - 3, 9 - k, 1), -1);
+  };
+  return [f(0), f(8), f(4)];
+}
+
+function parseColorLightness(raw) {
+  if (!raw) return null;
+  const v = raw.replace(/!important/gi, '').trim().toLowerCase();
+  if (!v || v === 'transparent' || v === 'none' || v === 'inherit' || v === 'currentcolor') return null;
+  if (NAMED_COLORS[v]) {
+    const [r, g, b, alpha] = NAMED_COLORS[v];
+    return { L: srgbToOklchL(r, g, b), alpha };
+  }
+  const hex = /^#([0-9a-f]{3,4}|[0-9a-f]{6}|[0-9a-f]{8})$/.exec(v);
+  if (hex) {
+    const h = hex[1];
+    const exp = h.length <= 4 ? [...h].map((c) => c + c).join('') : h;
+    const r = Number.parseInt(exp.slice(0, 2), 16) / 255;
+    const g = Number.parseInt(exp.slice(2, 4), 16) / 255;
+    const b = Number.parseInt(exp.slice(4, 6), 16) / 255;
+    const alpha = exp.length === 8 ? Number.parseInt(exp.slice(6, 8), 16) / 255 : 1;
+    return { L: srgbToOklchL(r, g, b), alpha };
+  }
+  const oklch = /^oklch\(\s*([\d.]+%?)\s+[\d.]+\s+[\d.]+(?:deg|rad|turn)?(?:\s*\/\s*([\d.]+%?))?\s*\)$/.exec(v);
+  if (oklch) {
+    const L = oklch[1].endsWith('%') ? Number.parseFloat(oklch[1]) / 100 : Number.parseFloat(oklch[1]);
+    const alpha = oklch[2] ? (oklch[2].endsWith('%') ? Number.parseFloat(oklch[2]) / 100 : Number.parseFloat(oklch[2])) : 1;
+    return Number.isFinite(L) && Number.isFinite(alpha) ? { L, alpha } : null;
+  }
+  const rgb = /^rgba?\(\s*([\d.]+%?)\s*[,\s]\s*([\d.]+%?)\s*[,\s]\s*([\d.]+%?)(?:\s*[,/]\s*([\d.]+%?))?\s*\)$/.exec(v);
+  if (rgb) {
+    const ch = (s) => (s.endsWith('%') ? Number.parseFloat(s) / 100 : Number.parseFloat(s) / 255);
+    const alpha = rgb[4] ? (rgb[4].endsWith('%') ? Number.parseFloat(rgb[4]) / 100 : Number.parseFloat(rgb[4])) : 1;
+    return { L: srgbToOklchL(ch(rgb[1]), ch(rgb[2]), ch(rgb[3])), alpha };
+  }
+  const hsl = /^hsla?\(\s*([\d.]+)(?:deg)?\s*[,\s]\s*([\d.]+)%\s*[,\s]\s*([\d.]+)%(?:\s*[,/]\s*([\d.]+%?))?\s*\)$/.exec(v);
+  if (hsl) {
+    const [r, g, b] = hslToRgb(Number.parseFloat(hsl[1]), Number.parseFloat(hsl[2]) / 100, Number.parseFloat(hsl[3]) / 100);
+    const alpha = hsl[4] ? (hsl[4].endsWith('%') ? Number.parseFloat(hsl[4]) / 100 : Number.parseFloat(hsl[4])) : 1;
+    return { L: srgbToOklchL(r, g, b), alpha };
+  }
+  return null;
+}
+
+export function checkDarkSurfaceMissingColor(file, content, sharedVars = {}) {
+  const out = [];
+  const rules = extractCssRules(file, content);
+  const fileVars = collectCssCustomProps(rules);
+  const skipSelector = /:(?:hover|focus|active|disabled|checked)|::|(?:overlay|backdrop|scrim|divider|skeleton|scrollbar|dot|hr)\b/i;
+
+  for (const r of rules) {
+    if (r.isKeyframes || skipSelector.test(r.selector)) continue;
+    const localVars = {};
+    for (const d of r.decls) {
+      if (d.prop.startsWith('--')) localVars[d.prop] = d.value;
+    }
+    const bgDecl =
+      r.decls.find((d) => d.prop === 'background-color') ||
+      r.decls.find((d) => d.prop === 'background' && !/gradient|url\(/i.test(d.value));
+    if (!bgDecl) continue;
+    const resolved = resolveCssVars(bgDecl.value, localVars, fileVars, sharedVars);
+    const color = parseColorLightness(resolved);
+    if (!color || color.alpha < 0.8 || color.L >= 0.5) continue;
+    const hasColor = r.decls.some((d) => d.prop === 'color') || r.parentHasColor;
+    if (!hasColor) {
+      out.push(
+        finding(
+          file,
+          content,
+          bgDecl.index,
+          'dark-surface-missing-color',
+          'warning',
+          `Dark background (${bgDecl.value}) on "${r.selector}" sets no explicit color; declare a light text color in the same rule.`
+        )
+      );
+    }
+  }
+
+  for (const m of content.matchAll(/style\s*=\s*\{\{([^}]+)\}\}/g)) {
+    const body = m[1];
+    const bgM = /\bbackground(?:Color)?\s*:\s*["']([^"']+)["']/.exec(body);
+    if (!bgM) continue;
+    const color = parseColorLightness(bgM[1]);
+    if (color && color.alpha >= 0.8 && color.L < 0.5 && !/\bcolor\s*:/.test(body)) {
+      out.push(
+        finding(
+          file,
+          content,
+          m.index,
+          'dark-surface-missing-color',
+          'warning',
+          `Dark inline background (${bgM[1]}) sets no explicit color; declare a contrasting text color.`
+        )
+      );
+    }
+  }
+  return out;
+}
+
+export function checkStickyTopCollisions(file, content) {
+  const out = [];
+  const rules = extractCssRules(file, content);
+  const byMedia = new Map();
+  const isTopZero = (val) => /^(?:0(?:px|rem|em|%)?|-1px)$/.test(val.replace(/!important/gi, '').trim());
+
+  for (const r of rules) {
+    if (r.isKeyframes || /\bprint\b/i.test(r.media)) continue;
+    const stickyDecl = r.decls.find((d) => d.prop === 'position' && /^(?:-webkit-)?sticky$/i.test(d.value.trim()));
+    const topDecl = r.decls.find((d) => (d.prop === 'top' || d.prop === 'inset-block-start') && isTopZero(d.value));
+    if (!stickyDecl || !topDecl) continue;
+    const mediaKey = r.media || 'default';
+    if (!byMedia.has(mediaKey)) byMedia.set(mediaKey, new Map());
+    const bucket = byMedia.get(mediaKey);
+    const normSel = r.selector.replace(/^\[data-theme[^\]]*\]\s*/, '').replace(/\s+/g, ' ').trim();
+    if (!bucket.has(normSel)) bucket.set(normSel, { selector: r.selector, index: stickyDecl.index });
+  }
+
+  for (const bucket of byMedia.values()) {
+    const entries = [...bucket.values()];
+    if (entries.length >= 2) {
+      out.push(
+        finding(
+          file,
+          content,
+          entries[1].index,
+          'sticky-top-collision',
+          'warning',
+          `Multiple position: sticky top: 0 elements (${entries[0].selector} + ${entries[1].selector}) collide on scroll; offset the second sticky top.`
+        )
+      );
+    }
+  }
+
+  if (MARKUP_LIKE_FILE.test(file)) {
+    const stickyTags = [];
+    for (const m of content.matchAll(/(?:class|className)\s*=\s*["'`]([^"'`]+)["'`]/g)) {
+      const tokens = m[1].split(/\s+/);
+      if (tokens.includes('sticky') && tokens.includes('top-0')) {
+        stickyTags.push(m.index);
+      }
+    }
+    if (stickyTags.length >= 2) {
+      out.push(
+        finding(
+          file,
+          content,
+          stickyTags[1],
+          'sticky-top-collision',
+          'warning',
+          `Multiple sticky top-0 elements (${stickyTags.length}) in the same template can overlap on scroll; offset the secondary sticky bar.`
+        )
+      );
+    }
+  }
+  return out;
+}
+
+function stripBalancedCall(value, fnNamesRegex) {
+  let out = '';
+  let i = 0;
+  while (i < value.length) {
+    const rest = value.slice(i);
+    const m = fnNamesRegex.exec(rest);
+    if (m && m.index === 0) {
+      let depth = 0;
+      let j = m[0].length - 1;
+      for (; j < rest.length; j += 1) {
+        if (rest[j] === '(') depth += 1;
+        else if (rest[j] === ')') {
+          depth -= 1;
+          if (depth === 0) {
+            j += 1;
+            break;
+          }
+        }
+      }
+      out += ' FN ';
+      i += j;
+      continue;
+    }
+    out += value[i];
+    i += 1;
+  }
+  return out;
+}
+
+export function checkBareGridFr(file, content) {
+  const out = [];
+  const rules = extractCssRules(file, content);
+  const safeCalls = /^(?:minmax|var|calc|min|max|clamp|fit-content)\(/i;
+
+  const findBareFr = (rawValue) => {
+    const stripped = stripBalancedCall(rawValue, safeCalls);
+    return /(?<![\w.-])\d*\.?\d+fr\b/.exec(stripped);
+  };
+
+  for (const r of rules) {
+    if (r.isKeyframes) continue;
+    for (const d of r.decls) {
+      if (d.prop !== 'grid-template-columns' && d.prop !== 'grid-template') continue;
+      const colPart = d.prop === 'grid-template' ? d.value.split('/')[1] || '' : d.value;
+      const bare = findBareFr(colPart);
+      if (bare) {
+        out.push(
+          finding(
+            file,
+            content,
+            d.index,
+            'grid-bare-fr',
+            'warning',
+            `Bare "${bare[0]}" track in ${d.prop} on "${r.selector}" can blow out with long text or media; prefer minmax(0, ${bare[0]}).`
+          )
+        );
+      }
+    }
+  }
+
+  for (const m of content.matchAll(/\bgridTemplateColumns\s*:\s*["'`]([^"'`]+)["'`]/g)) {
+    const bare = findBareFr(m[1]);
+    if (bare) {
+      out.push(
+        finding(
+          file,
+          content,
+          m.index,
+          'grid-bare-fr',
+          'warning',
+          `Bare "${bare[0]}" track in gridTemplateColumns can blow out; prefer minmax(0, ${bare[0]}).`
+        )
+      );
+    }
+  }
+
+  if (MARKUP_LIKE_FILE.test(file)) {
+    for (const m of content.matchAll(/\bgrid-cols-\[([^\]]+)\]/g)) {
+      const bare = findBareFr(m[1].replaceAll('_', ' '));
+      if (bare) {
+        out.push(
+          finding(
+            file,
+            content,
+            m.index,
+            'grid-bare-fr',
+            'warning',
+            `Bare "${bare[0]}" track in "${m[0]}" can blow out; prefer minmax(0,${bare[0]}).`
+          )
+        );
+      }
+    }
+  }
+  return out;
+}
+
+export function checkHorizontalOverflowTraps(file, content) {
+  const out = [];
+  const rules = extractCssRules(file, content);
+
+  for (const r of rules) {
+    if (r.isKeyframes) continue;
+    const isRootBox = /(?:^|[\s,])(?:html|body)(?:$|[\s,:])/i.test(r.selector);
+    for (const d of r.decls) {
+      if ((d.prop === 'width' || d.prop === 'min-width') && /(?:^|[^\w.-])100vw\b/i.test(d.value)) {
+        out.push(
+          finding(
+            file,
+            content,
+            d.index,
+            'horizontal-overflow-trap',
+            'warning',
+            `${d.prop}: ${d.value} on "${r.selector}" includes vertical scrollbar width and causes horizontal overflow; use 100%.`
+          )
+        );
+      }
+      if ((d.prop === 'overflow-x' || (isRootBox && d.prop === 'overflow')) && /\bhidden\b/i.test(d.value)) {
+        out.push(
+          finding(
+            file,
+            content,
+            d.index,
+            'horizontal-overflow-trap',
+            'warning',
+            `${d.prop}: hidden on "${r.selector}" silently breaks position: sticky and masks overflow; use overflow-x: clip.`
+          )
+        );
+      }
+    }
+  }
+
+  if (MARKUP_LIKE_FILE.test(file)) {
+    for (const m of content.matchAll(/(?:class|className)\s*=\s*["'`]([^"'`]+)["'`]/g)) {
+      const classes = m[1];
+      if (/\b(?:w-screen|min-w-screen)\b/.test(classes)) {
+        out.push(
+          finding(
+            file,
+            content,
+            m.index,
+            'horizontal-overflow-trap',
+            'warning',
+            'w-screen / min-w-screen (100vw) includes scrollbar width and causes horizontal overflow; use w-full.'
+          )
+        );
+      }
+      if (/\boverflow-x-hidden\b/.test(classes)) {
+        out.push(
+          finding(
+            file,
+            content,
+            m.index,
+            'horizontal-overflow-trap',
+            'warning',
+            'overflow-x-hidden breaks position: sticky descendants; use overflow-x-clip instead.'
+          )
+        );
+      }
+    }
+  }
+  return out;
+}
+
+export function checkMissingReducedMotion(file, content) {
+  const rules = extractCssRules(file, content);
+  const hasReducedMotionGuard =
+    /\bprefers-reduced-motion\b/i.test(content) || /\bmotion-(?:reduce|safe):/.test(content);
+  if (hasReducedMotionGuard) return [];
+
+  let firstMotionIndex = -1;
+  for (const r of rules) {
+    if (r.isKeyframes && /^@(?:-\w+-)?keyframes\b/i.test(r.atRule || '')) {
+      firstMotionIndex = r.index;
+      break;
+    }
+    for (const d of r.decls) {
+      if ((d.prop === 'animation' || d.prop === 'animation-name') && !/^(?:none|initial|unset|inherit)$/i.test(d.value.trim())) {
+        firstMotionIndex = d.index;
+        break;
+      }
+      if (
+        (d.prop === 'transition' || d.prop === 'transition-property') &&
+        /\b(?:transform|translate|scale|rotate|all)\b/i.test(d.value)
+      ) {
+        firstMotionIndex = d.index;
+        break;
+      }
+    }
+    if (firstMotionIndex >= 0) break;
+  }
+
+  if (firstMotionIndex < 0 && MARKUP_LIKE_FILE.test(file)) {
+    const twMotion = content.match(/(?:class|className)\s*=\s*["'`][^"'`]*\b(?:animate-(?!none\b)[a-z0-9-]+|transition-transform)\b/);
+    if (twMotion) firstMotionIndex = twMotion.index;
+  }
+
+  if (firstMotionIndex < 0) return [];
+  return [
+    finding(
+      file,
+      content,
+      firstMotionIndex,
+      'missing-reduced-motion',
+      'warning',
+      'Animations or transform transitions have no prefers-reduced-motion (or motion-reduce:) fallback in this file.'
+    ),
+  ];
+}
+
+const WIRING_SQUASH = (t) => t.replace(/\s+/g, ' ').trim();
+const WIRING_FILE = /\.(?:html|htm|jsx|tsx|vue|svelte|astro|ts|js)$/i;
+
+export function extractWiring(file, content) {
+  const body = content
+    .replace(/<!--[\s\S]*?-->/g, '')
+    .replace(/\{\/\*[\s\S]*?\*\/\}/g, '');
+  const links = new Set();
+  const handlers = new Set();
+  const fields = new Set();
+  const buttons = new Set();
+  const testHooks = new Set();
+  const ids = new Set();
+
+  const attrVal = String.raw`("[^"]*"|'[^']*'|\{(?:[^{}]|\{(?:[^{}]|\{[^{}]*\})*\})*\})`;
+
+  for (const m of body.matchAll(
+    new RegExp(String.raw`(?<![\w-])(on[A-Z]\w*|on:[\w|]+|\((?:click|ngSubmit|submit|change|input|keydown|keyup|blur|focus)\)|@[a-z][\w.:-]*|v-on:[\w.:-]+|on(?:click|submit|change|input|keydown|keyup|blur|focus))\s*=\s*` + attrVal, 'g')
+  )) {
+    handlers.add(`${m[1]}=${WIRING_SQUASH(m[2])}`);
+  }
+
+  for (const m of body.matchAll(
+    new RegExp(String.raw`(?<![\w:-])(?:href|to|routerLink|\[routerLink\]|action)\s*=\s*` + attrVal, 'g')
+  )) {
+    const ctx = body.slice(Math.max(0, m.index - 400), m.index);
+    const tag = (/<([A-Za-z][\w.-]*)[^<]*$/.exec(ctx) || [])[1] || '';
+    if (/^(?:link|base|use|image|script|style)$/i.test(tag)) continue;
+    const v = WIRING_SQUASH(m[1]).replace(/^["']|["']$/g, '').replace(/^\.\//, '');
+    if (v && v !== '#') links.add(v);
+  }
+
+  for (const m of body.matchAll(/(?<![\w-])name\s*=\s*["']([^"']+)["']/g)) {
+    const ctx = body.slice(Math.max(0, m.index - 400), m.index);
+    const tag = (/<([A-Za-z][\w.-]*)[^<]*$/.exec(ctx) || [])[1] || '';
+    if (!/^(?:meta|slot|iframe|param|a|map|object|link)$/i.test(tag)) fields.add(m[1]);
+  }
+  for (const m of body.matchAll(/(?:\[?formControlName\]?|\[\(ngModel\)\])\s*=\s*["']([^"']+)["']/g)) {
+    fields.add(m[1].replace(/^['"]|['"]$/g, ''));
+  }
+  for (const m of body.matchAll(/\bregister\(\s*["']([\w.-]+)["']/g)) {
+    fields.add(m[1]);
+  }
+
+  for (const m of body.matchAll(
+    new RegExp(String.raw`(?:\[attr\.)?data-(?:testid|test|cy|qa)\b\]?\s*=\s*` + attrVal, 'g')
+  )) {
+    testHooks.add(WIRING_SQUASH(m[1]).replace(/^["']|["']$/g, ''));
+  }
+
+  for (const m of body.matchAll(/(?<![\w-])id\s*=\s*["']([^"'{}\s]+)["']/g)) {
+    if (!/^(?::|radix-|headlessui-|react-aria)/.test(m[1])) ids.add(m[1]);
+  }
+
+  for (const m of body.matchAll(/<button\b([^>]*)>([\s\S]{0,120}?)<\/button>/gi)) {
+    const attrs = m[1];
+    const idM = /(?<![\w-])id\s*=\s*["']([^"']+)["']/.exec(attrs);
+    const tidM = /data-(?:testid|test|cy|qa)\s*=\s*["']([^"']+)["']/.exec(attrs);
+    const nameM = /(?<![\w-])name\s*=\s*["']([^"']+)["']/.exec(attrs);
+    const typeM = /(?<![\w-])type\s*=\s*["']([^"']+)["']/.exec(attrs);
+    const text = m[2].replace(/<[^>]*>/g, ' ').replace(/\s+/g, ' ').trim();
+    const key = idM
+      ? `button#${idM[1]}`
+      : tidM
+        ? `button[data-testid=${tidM[1]}]`
+        : nameM
+          ? `button[name=${nameM[1]}]`
+          : `button${typeM ? `[type=${typeM[1]}]` : ''}${text ? `:${text.slice(0, 32)}` : ''}`;
+    buttons.add(key);
+  }
+
+  return {
+    file,
+    links: [...links].sort(),
+    handlers: [...handlers].sort(),
+    fields: [...fields].sort(),
+    buttons: [...buttons].sort(),
+    testHooks: [...testHooks].sort(),
+    ids: [...ids].sort(),
+  };
+}
+
+function unionWiringMaps(fileEntries) {
+  const out = { links: new Set(), handlers: new Set(), fields: new Set(), buttons: new Set(), testHooks: new Set(), ids: new Set() };
+  for (const entry of Object.values(fileEntries)) {
+    for (const k of Object.keys(out)) {
+      for (const v of entry[k] || []) out[k].add(v);
+    }
+  }
+  return Object.fromEntries(Object.entries(out).map(([k, set]) => [k, [...set].sort()]));
+}
+
+export function buildWiringSnapshot(files) {
+  const byFile = {};
+  for (const file of files) {
+    if (!WIRING_FILE.test(file) || TEST_OR_FIXTURE.test(file)) continue;
+    let content;
+    try {
+      if (statSync(file).size > MAX_FILE_BYTES) continue;
+      content = readFileSync(file, 'utf8');
+    } catch {
+      continue;
+    }
+    const w = extractWiring(file, content);
+    byFile[file] = {
+      links: w.links,
+      handlers: w.handlers,
+      fields: w.fields,
+      buttons: w.buttons,
+      testHooks: w.testHooks,
+      ids: w.ids,
+    };
+  }
+  return { version: 1, createdAt: new Date().toISOString(), files: byFile, wiring: unionWiringMaps(byFile) };
+}
+
+export function compareWiring(beforeSnap, afterSnap) {
+  const beforeFiles = beforeSnap?.files || {};
+  const afterFiles = afterSnap?.files || {};
+  const sharedKeys = Object.keys(beforeFiles).filter((f) => f in afterFiles);
+  const beforePool = sharedKeys.length && Object.keys(afterFiles).length === sharedKeys.length
+    ? unionWiringMaps(Object.fromEntries(sharedKeys.map((k) => [k, beforeFiles[k]])))
+    : beforeSnap?.wiring || unionWiringMaps(beforeFiles);
+  const afterPool = afterSnap?.wiring || unionWiringMaps(afterFiles);
+
+  const findings = [];
+  const summary = {};
+  const categories = [
+    ['links', 'error'],
+    ['handlers', 'error'],
+    ['fields', 'error'],
+    ['buttons', 'error'],
+    ['testHooks', 'error'],
+    ['ids', 'warning'],
+  ];
+
+  for (const [cat, severity] of categories) {
+    const prev = beforePool[cat] || [];
+    const currSet = new Set(afterPool[cat] || []);
+    const dropped = prev.filter((item) => !currSet.has(item));
+    summary[cat] = { before: prev.length, kept: prev.length - dropped.length, dropped };
+    if (dropped.length) {
+      findings.push({
+        file: '(wiring)',
+        line: 0,
+        column: 0,
+        rule: 'dropped-wiring',
+        severity,
+        message: `Dropped ${cat} since snapshot: ${dropped.slice(0, 6).join(', ')}${dropped.length > 6 ? ` (+${dropped.length - 6} more)` : ''}.`,
+      });
+    }
+  }
+  return { findings, summary };
+}
+
+function expandTargets(rawPaths) {
+  const SKIP = new Set(['node_modules', '.git', 'dist', 'build', 'coverage', '.next', '.angular']);
+  const out = [];
+  const walk = (p) => {
+    let st;
+    try {
+      st = statSync(p);
+    } catch {
+      return;
+    }
+    if (st.isDirectory()) {
+      for (const name of readdirSync(p)) {
+        if (SKIP.has(name)) continue;
+        walk(`${p}/${name}`);
+      }
+    } else if (st.isFile()) {
+      out.push(p);
+    }
+  };
+  for (const p of rawPaths) walk(p);
+  return [...new Set(out)];
+}
+
 export function scanFiles(files, options = {}) {
+  const expanded = expandTargets(files);
   const findings = [];
   const labels = [];
   const radii = new Set();
   const hues = new Set();
   const scanned = [];
+  const sharedVars = {};
 
-  for (const file of files) {
+  for (const file of expanded) {
+    if (!CSS_LIKE_FILE.test(file) && !MARKUP_STYLE_FILE.test(file)) continue;
+    try {
+      if (statSync(file).size > MAX_FILE_BYTES) continue;
+      Object.assign(sharedVars, collectCssCustomProps(extractCssRules(file, readFileSync(file, 'utf8'))));
+    } catch {}
+  }
+
+  for (const file of expanded) {
     if (!FRONTEND_FILE.test(file) || TEST_OR_FIXTURE.test(file)) continue;
     let content;
     try {
@@ -431,7 +1398,13 @@ export function scanFiles(files, options = {}) {
       ...checkEmojiInChrome(file, content),
       ...checkDecoration(file, content, options),
       ...checkSlopCopy(file, content),
-      ...checkRawColors(file, content)
+      ...checkRawColors(file, content),
+      ...checkBorderWidthShift(file, content),
+      ...checkDarkSurfaceMissingColor(file, content, sharedVars),
+      ...checkStickyTopCollisions(file, content),
+      ...checkBareGridFr(file, content),
+      ...checkHorizontalOverflowTraps(file, content),
+      ...checkMissingReducedMotion(file, content)
     );
     labels.push(...collectLabels(file, content));
     for (const r of collectRadii(content)) radii.add(r);
@@ -453,6 +1426,15 @@ export function scanFiles(files, options = {}) {
     });
   }
 
+  let wiring = null;
+  if (options.compareWiring) {
+    const beforeSnap = JSON.parse(readFileSync(options.compareWiring, 'utf8'));
+    const afterSnap = buildWiringSnapshot(scanned);
+    const cmp = compareWiring(beforeSnap, afterSnap);
+    findings.push(...cmp.findings);
+    wiring = cmp.summary;
+  }
+
   const counts = {
     scannedFiles: scanned.length,
     accentHues: [...hues],
@@ -461,7 +1443,7 @@ export function scanFiles(files, options = {}) {
     warnings: findings.filter((f) => f.severity === 'warning').length,
     info: findings.filter((f) => f.severity === 'info').length,
   };
-  return { findings, counts };
+  return { findings, counts, ...(wiring ? { wiring } : {}) };
 }
 
 function discoverGitFiles() {
@@ -479,7 +1461,15 @@ function discoverGitFiles() {
 }
 
 function parseArgs(argv) {
-  const options = { git: false, json: false, failOn: 'error', radiusScale: [], allowGradients: false };
+  const options = {
+    git: false,
+    json: false,
+    failOn: 'error',
+    radiusScale: [],
+    allowGradients: false,
+    snapshot: null,
+    compareWiring: null,
+  };
   const files = [];
   for (let i = 0; i < argv.length; i += 1) {
     const arg = argv[i];
@@ -487,6 +1477,8 @@ function parseArgs(argv) {
     else if (arg === '--json') options.json = true;
     else if (arg === '--allow-gradients') options.allowGradients = true;
     else if (arg === '--fail-on') options.failOn = argv[++i];
+    else if (arg === '--snapshot') options.snapshot = argv[++i];
+    else if (arg === '--compare-wiring') options.compareWiring = argv[++i];
     else if (arg === '--radius') {
       options.radiusScale = String(argv[++i] || '')
         .split(',')
@@ -510,18 +1502,45 @@ export function exitCodeFor(counts, failOn) {
 
 if (process.argv[1] && resolve(fileURLToPath(import.meta.url)) === resolve(process.argv[1])) {
   const { options, files } = parseArgs(process.argv.slice(2));
-  const targets = options.git ? [...new Set([...discoverGitFiles(), ...files])] : files;
-  const result = scanFiles(targets, options);
-  const code = exitCodeFor(result.counts, options.failOn);
-  if (options.json) {
-    console.log(JSON.stringify({ ...result, exitCode: code }, null, 2));
-  } else {
-    for (const item of result.findings) {
-      console.log(`${item.file}:${item.line}:${item.column} [${item.severity}] ${item.rule}: ${item.message}`);
-    }
-    console.log(
-      `files ${result.counts.scannedFiles} | errors ${result.counts.errors} | warnings ${result.counts.warnings} | accent hues ${result.counts.accentHues.length} (${result.counts.accentHues.join(', ') || 'none'}) | radii ${result.counts.radii.join(', ') || 'none'}`
-    );
+  let targets = options.git ? [...new Set([...discoverGitFiles(), ...files])] : files;
+  if (!targets.length && options.compareWiring && existsSync(options.compareWiring)) {
+    const snap = JSON.parse(readFileSync(options.compareWiring, 'utf8'));
+    targets = Object.keys(snap.files || {});
   }
-  process.exitCode = code;
+
+  if (options.snapshot) {
+    const expanded = expandTargets(targets).filter((f) => FRONTEND_FILE.test(f) && !TEST_OR_FIXTURE.test(f));
+    const snap = buildWiringSnapshot(expanded);
+    mkdirSync(dirname(resolve(options.snapshot)), { recursive: true });
+    writeFileSync(options.snapshot, JSON.stringify(snap, null, 2) + '\n', 'utf8');
+    if (options.json) {
+      console.log(JSON.stringify({ snapshot: options.snapshot, ...snap }, null, 2));
+    } else {
+      const w = snap.wiring;
+      console.log(
+        `snapshot saved to ${options.snapshot}: ${Object.keys(snap.files).length} file(s) | links ${w.links.length}, handlers ${w.handlers.length}, fields ${w.fields.length}, buttons ${w.buttons.length}, testHooks ${w.testHooks.length}`
+      );
+    }
+    process.exitCode = 0;
+  } else {
+    const result = scanFiles(targets, options);
+    const code = exitCodeFor(result.counts, options.failOn);
+    if (options.json) {
+      console.log(JSON.stringify({ ...result, exitCode: code }, null, 2));
+    } else {
+      for (const item of result.findings) {
+        console.log(`${item.file}:${item.line}:${item.column} [${item.severity}] ${item.rule}: ${item.message}`);
+      }
+      if (result.wiring) {
+        const parts = Object.entries(result.wiring)
+          .filter(([, s]) => s.before > 0)
+          .map(([k, s]) => `${k} ${s.kept}/${s.before}`);
+        console.log(`wiring: ${parts.join(', ') || 'none recorded'}`);
+      }
+      console.log(
+        `files ${result.counts.scannedFiles} | errors ${result.counts.errors} | warnings ${result.counts.warnings} | accent hues ${result.counts.accentHues.length} (${result.counts.accentHues.join(', ') || 'none'}) | radii ${result.counts.radii.join(', ') || 'none'}`
+      );
+    }
+    process.exitCode = code;
+  }
 }

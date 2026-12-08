@@ -27,15 +27,23 @@ node scripts/sync-local.mjs
 
 ## Scripts
 
-- **Static UI slop linter** (Node 22+, zero dependencies):
+- **Static UI slop & wiring linter** (Node 22+, zero dependencies):
   ```bash
-  node plugins/ui-design/skills/ui-review/scripts/ui-slop-check.mjs [--git] [--json] [--fail-on error|warning|never] [--radius 4,8,12] [--allow-gradients] <files...>
+  node plugins/ui-design/skills/ui-review/scripts/ui-slop-check.mjs [--git] [--json] [--fail-on error|warning|never] [--radius 4,8,12] [--allow-gradients] [--snapshot <file>] [--compare-wiring <file>] <files...>
   ```
 - **Layout-shift (CLS) hunter** (requires `playwright-core`, Chrome and optional `ffmpeg`):
   ```bash
   node plugins/ui-design/skills/ui-qa/scripts/cls-capture.cjs run shifts.config.cjs before
   node plugins/ui-design/skills/ui-qa/scripts/cls-capture.cjs run shifts.config.cjs after
   node plugins/ui-design/skills/ui-qa/scripts/cls-capture.cjs compare before after
+  ```
+- **Mechanized headless render QA probes** (requires `playwright-core` and Chrome):
+  ```bash
+  node plugins/ui-design/skills/ui-qa/scripts/render-probes.cjs <url-or-html-or-config.cjs ...> [--json] [--out <dir>] [--storage-state <file>] [--fail-on fail|warn|never] [--tabs <n>]
+  ```
+- **Plugin docs-vs-code integrity validator** (Node 22+, zero dependencies):
+  ```bash
+  node plugins/ui-design/scripts/refcheck.mjs [--json] [--strict]
   ```
 
 ## Tests

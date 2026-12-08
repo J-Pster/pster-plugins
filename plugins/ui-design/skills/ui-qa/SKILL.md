@@ -11,7 +11,7 @@ Happy-path data hides 80% of real UI bugs. Use the right mode below for the prob
 
 - **Mode A — Break UI (Adversarial Data Stress Test):** feed realistic worst-case data into the UI to expose overflow, clipping, broken initials, layout collisions and pluralization bugs → read `references/break-catalog.md`.
 - **Mode B — Hunt & Prove CLS Fixes (Layout Shift):** record Slow-4G + 4× CPU videos with red outlines on every moving element, fix the root causes, and prove zero shifts with side-by-side before/after video → read `references/cls-catalog.md` and run `scripts/cls-capture.cjs`.
-- **Mode C — Real-Browser Rendering & A11y Verification:** check scroll-reveal traps, real Tab-walk focus occlusion under sticky headers, mobile `320px`/`390px` collisions, loaded fonts and form validation recovery → read `references/browser-checks.md`.
+- **Mode C — Real-Browser Rendering & A11y Verification:** run mechanized headless probes (`scripts/render-probes.cjs`) for pixel-behind contrast, real Tab-walk `:focus-visible` ring contrast, `elementFromPoint` text occlusion, and `375px` spill/table clipping, plus check scroll-reveal traps, loaded fonts and form validation recovery → read `references/browser-checks.md`.
 
 ---
 
@@ -60,9 +60,19 @@ Requires `playwright-core`, Chrome/Chromium, and optionally `ffmpeg` for side-by
 
 ## Mode C: Real-Browser Verification Workflow
 
-Read `references/browser-checks.md` and run the applicable checks against the running local app before signing off:
-- Hidden-content check (no-JS + disabled `IntersectionObserver` + `prefers-reduced-motion`).
-- Real `Tab`-walk checking `:focus-visible` contrast (`>= 3:1`) and zero occlusion behind sticky headers.
-- Mobile `390px` and `320px` check (remembering headless Chrome's `<500px` `--window-size` crop quirk).
-- Font-load and broken-image/blank-canvas check.
-- Full form validation recovery cycle (`invalid -> fix -> blur/submit -> navigate away -> return`).
+1. Run the mechanized Playwright render probes against URLs, local `.html` files, or your `shifts.config.cjs`:
+   ```bash
+   node "${CLAUDE_SKILL_DIR}/scripts/render-probes.cjs" http://localhost:3000/dashboard
+   # Or reuse a CLS config / auth state and emit JSON:
+   node "${CLAUDE_SKILL_DIR}/scripts/render-probes.cjs" shifts.config.cjs --storage-state auth.json --json
+   ```
+   Reports land in `out/render-probes/report.md` + `report.json` (elements are named strictly by CSS selector path, never inner text). Checks:
+   - Text vs effective background, gradient stops, and pixel-behind contrast (`1440×900` and `375×812`).
+   - Real keyboard `Tab`-walk checking `:focus-visible` visibility, `>= 3:1` ring contrast, and sticky-header occlusion.
+   - `elementFromPoint` text-occlusion and `prefers-reduced-motion: reduce` hidden-content traps.
+   - `375px` viewport horizontal spill (even behind `overflow-x: clip`), off-screen `<table>` columns, and dropped desktop text.
+
+2. Read `references/browser-checks.md` and verify the remaining manual/device checks against the running app before signing off:
+   - Font-load (`document.fonts`) and broken-image/blank-canvas check.
+   - Full form validation recovery cycle (`invalid -> fix -> blur/submit -> navigate away -> return`).
+   - Native simulator/emulator dark mode & dynamic font scale checks when touching mobile.

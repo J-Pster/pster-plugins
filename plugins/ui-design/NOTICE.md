@@ -37,3 +37,8 @@ This plugin synthesizes design-engineering principles, workflows and determinist
 - **Repository:** https://github.com/flohoeller/affectui
 - **License:** MIT — Copyright (c) 2026 Florian Höller (adfects)
 - **Adopted concepts:** AI/agent UI restraint rules: wait-time threshold (`<1s` -> no loader), honest phase labels, one animated item per area, nothing jumps (swap text in place), quiet colors (status badges only), no duplicate progress/counts, no card-in-card wrapping, resolved approvals stay visible, grouped consecutive tool calls with human 1-line summaries, marketing-vs-product motion boundary, and `:root` dark-mode token pairing pitfall.
+
+## 8. Hallmark
+- **Repository:** https://github.com/nutlope/hallmark
+- **License:** MIT — Together AI
+- **Adopted concepts & code:** Static CSS/a11y checks (`border-width` shift on `:hover`/`:focus`, dark surface missing explicit `color`, sticky `top: 0` collisions, bare `1fr` grid tracks, `100vw` / `overflow-x: hidden` traps, missing `prefers-reduced-motion`), `--snapshot`/`--compare-wiring` refactoring ledger (inspired by `--before`/`--kept`), mechanized Playwright/CDP render probes in `render-probes.cjs` (pixel-behind contrast, `Tab`-walk `:focus-visible` ring sampling, `elementFromPoint` text occlusion, `375px` horizontal spill & clipped table columns adapted from `sloplint-render.mjs`), and `refcheck.mjs` docs-vs-code integrity validation.
