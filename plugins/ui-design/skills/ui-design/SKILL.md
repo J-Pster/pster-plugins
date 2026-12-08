@@ -81,6 +81,7 @@ These rules hold across every surface unless the product contract explicitly dem
 - **Say each idea once.** If the heading explains the state, the subcopy must add new information or be deleted.
 - **No AI placeholder cast or fake metrics.** Never invent `Priya`, `Okafor`, `Elara`, `Kestrel`, `Halcyon`, `Fieldnote`, `Lumen`, `Acme Corp`, `Lorem ipsum`, or fabricated stat strips (`99.9% uptime`, `10k+ teams`). Use real product data or obviously marked domain-authentic fixtures.
 - **Watch 2nd-gen copy slop.** Do not replace hype words ("elevate", "seamless") with virtue-word slop ("calm", "quiet", "honest", "thoughtful") or repeat contrast frames ("X, not Y" / "rather than") in every section.
+- **Longer product & marketing copy (`Persuade` / `Read` modes, onboarding, empty states):** when a screen includes real prose (landing page copy, hero + feature sections, help text, release banners), draft and lint the copy through `write-like-human` (and `writing-rules/scripts/cli.ts`) so it reads like a human wrote it, with concrete product specifics and zero AI tics.
 - **Forms never punish the user:**
   - Never pre-disable the submit button; allow submission to reveal clear inline validation.
   - Never block typing or paste (`onPaste` + `preventDefault`).
