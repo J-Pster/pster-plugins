@@ -11,6 +11,7 @@ João Pster's [Claude Code](https://code.claude.com) plugin marketplace.
 | [blog-writing](plugins/blog-writing) | Writes and republishes blog posts in Portuguese, English and Spanish, and tests every text against a catalog of writing rules with a deterministic lint and an AI judge. | `/plugin install blog-writing@pster-plugins` |
 | [local-service-platform](plugins/local-service-platform) | Installs one dependency-free Node CLI in any repository that starts, stops and checks every local dev service in dependency order with health checks. | `/plugin install local-service-platform@pster-plugins` |
 | [ui-design](plugins/ui-design) | Generic UI design direction, anti-slop craft floor, motion engineering, deterministic UI slop linter + audit/critique, layout-shift & adversarial QA, and variant prototyping. | `/plugin install ui-design@pster-plugins` |
+| [git](plugins/git) | Safe git workflows: conventional commits with gitmoji and zero AI attribution (`git-commit`), plus pushing the current non-main branch over HTTPS and opening or reusing a PR targeting `main` without ever merging into `main`/`master` (`commit-pr`). | `/plugin install git@pster-plugins` |
 
 ## Use the skills in other agents
 

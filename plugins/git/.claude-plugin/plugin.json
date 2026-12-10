@@ -1,0 +1,11 @@
+{
+  "name": "git",
+  "displayName": "Git Workflows",
+  "version": "1.0.0",
+  "description": "Safe git workflows for AI coding agents: conventional commits with gitmoji and zero AI attribution (git-commit), plus pushing the current non-main branch over HTTPS and opening or reusing a Pull Request targeting main without ever merging into main/master (commit-pr).",
+  "author": { "name": "João Pster", "url": "https://github.com/J-Pster" },
+  "homepage": "https://github.com/J-Pster/pster-plugins",
+  "repository": "https://github.com/J-Pster/pster-plugins",
+  "license": "MIT",
+  "keywords": ["git", "github", "pull-request", "branch", "workflow", "checkpoint"]
+}

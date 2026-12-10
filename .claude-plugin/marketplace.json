@@ -25,6 +25,12 @@
       "source": "./plugins/ui-design",
       "description": "Generic, framework-agnostic UI design direction, motion engineering, deterministic anti-slop review, layout-shift & adversarial UI QA, and variant prototyping for web, mobile-web and Expo apps.",
       "category": "design"
+    },
+    {
+      "name": "git",
+      "source": "./plugins/git",
+      "description": "Safe git workflows for AI coding agents: conventional commits with gitmoji and zero AI attribution (git-commit), plus pushing the current non-main branch over HTTPS and opening or reusing a Pull Request targeting main without ever merging into main/master (commit-pr).",
+      "category": "development"
     }
   ]
 }
