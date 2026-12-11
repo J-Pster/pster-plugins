@@ -93,7 +93,7 @@ No text goes to the author without these steps, short ones included. Save the te
    node ${CLAUDE_SKILL_DIR}/../writing-rules/scripts/judge.ts <file>
    ```
 
-   When you edited someone's draft, or after the humanizer or any other AI pass on the author's text, add `--source <their previous version>` to the judge so `fidelity` and `voice-survival` run. If `claude -p` fails, use `--emit-prompt` and `--verdict` with a Sonnet subagent as `../writing-rules/SKILL.md` describes. The judge's suggestion is not a fact: check it before using it. Never loosen a rule to pass; a false positive goes to the author.
+   When you edited someone's draft, or after the humanizer or any other AI pass on the author's text, add `--source <their previous version>` to the judge so `fidelity` and `voice-survival` run. If `claude -p` fails or is unavailable in this runtime, use `--emit-prompt` and `--verdict` with a fast-tier subagent (Sonnet in Claude Code, Flash in Antigravity, gpt-5.4-mini in Codex) as `../writing-rules/SKILL.md` describes. The judge's suggestion is not a fact: check it before using it. Never loosen a rule to pass; a false positive goes to the author.
 4. **Manual rules.** Go through the rules with a `manual` test in `RULES.md` that apply to the format and the language. Read each occurrence in context before changing it. For anything longer than a short message, run `python ${CLAUDE_SKILL_DIR}/../writing-rules/scripts/measure_voice.py <file>` and read its WARN lines. When the text has links, run `node ${CLAUDE_SKILL_DIR}/../writing-rules/scripts/check-sources.ts <file>`.
 5. **Humanizer, second flag pass**, the same way. Fixes tend to swap one tic for another.
 

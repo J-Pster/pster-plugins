@@ -162,7 +162,7 @@ Republishing the post on other platforms (LinkedIn and Instagram carousel, TabNe
   ```
 
   - `pubDate` carries date, hour, minute, second and time zone, the real moment of publication (the time of the commit that publishes the post), the same in all three languages. The listing sorts by it, and a date alone leaves posts from the same day tied.
-  - Get the time only with `powershell -NoProfile -Command "Get-Date -Format yyyy-MM-ddTHH:mm:sszzz"`, which already returns local time with the right offset, and paste the whole output untouched. Never use Git Bash's `date`: on Windows it returns UTC, and appending `-03:00` puts the post 3 hours in the future, above the newest posts. This already happened twice. The build now rejects a `pubDate` in the future.
+  - Get the local time with offset untouched: on Windows use `powershell -NoProfile -Command "Get-Date -Format yyyy-MM-ddTHH:mm:sszzz"`; on Linux or macOS use `date +%Y-%m-%dT%H:%M:%S%:z` (Linux GNU `date`) or the cross-OS `python3 -c "from datetime import datetime; print(datetime.now().astimezone().isoformat(timespec='seconds'))"`. Never use Git Bash's `date` on Windows: it returns UTC, and appending `-03:00` puts the post 3 hours in the future, above the newest posts. This already happened twice. The build now rejects a `pubDate` in the future.
 
   - If the text has an apostrophe, use double quotes for the field.
   - The tags are topic ids from `src/lib/blog/topics.ts`, the same in all three languages (the site shows each language's label). The build rejects any other value. Today: `ai`, `claude-code`, `programming`, `infra-cloud`, `setup`, `workflow`, `career`, `investments`, `courses`, `opinion` and `off-topic` (Baguncinha).

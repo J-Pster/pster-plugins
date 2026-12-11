@@ -5,7 +5,7 @@
 // every quote is verified against the text, so a judge that invents a problem fails loudly.
 //
 // Usage:
-//   node judge.ts <file> [--source <post.md>]            runs `claude -p` with Sonnet
+//   node judge.ts <file> [--source <post.md>]            runs `claude -p` with Sonnet (or use --emit-prompt / --verdict in Antigravity/Codex)
 //   node judge.ts <file> [--source <post.md>] --emit-prompt <out.md>   prompt for a subagent
 //   node judge.ts <file> --verdict <answer.json>          grades a subagent's JSON answer
 // Exit code 1 when any check fails, 2 when the judge could not run.
@@ -141,7 +141,7 @@ function runClaude(prompt: string, ids: readonly CheckId[]): { checks: CheckResu
     maxBuffer: 32 * 1024 * 1024,
   });
   const fail = (why: string): never => {
-    throw new Error(`claude -p failed: ${why}. Run "claude" and /login, or use --emit-prompt and --verdict with a Sonnet subagent.`);
+    throw new Error(`claude -p failed: ${why}. Run "claude" and /login, or use --emit-prompt and --verdict with a fast-tier subagent (Sonnet in Claude Code, Flash in Antigravity, gpt-5.4-mini in Codex).`);
   };
   if (!res.stdout.trim()) fail(res.stderr.trim() || 'no output');
   const parsed = JSON.parse(res.stdout) as unknown;
