@@ -1,11 +1,11 @@
 {
   "name": "deterministic-parity",
   "displayName": "Deterministic Parity",
-  "version": "1.0.0",
-  "description": "Replaces LLM prose-reading parity audits with deterministic script extraction and set-difference (Expected \\ RealSupply \\ Allowlist = 0) across cross-repo/cross-platform apps, runtime ports/forks, UI-to-backend RPC/IPC contracts, and zombie-stub detection.",
+  "version": "1.1.0",
+  "description": "Replaces LLM prose-reading parity audits with deterministic script extraction and set-difference (Expected \\ RealSupply \\ Allowlist = 0) across cross-repo/cross-platform apps, runtime ports/forks, UI-to-backend RPC/IPC contracts, and zombie-stub detection. Also ships behavior-contract: a ledger that proves a feature behaves, with every claim bound to a tagged test and a source mutation the test must fail on.",
   "author": { "name": "João Pster", "url": "https://github.com/J-Pster" },
   "homepage": "https://github.com/J-Pster/pster-plugins",
   "repository": "https://github.com/J-Pster/pster-plugins",
   "license": "MIT",
-  "keywords": ["parity", "deterministic", "completeness", "contract", "cross-repo", "port", "audit", "stub-detection"]
+  "keywords": ["parity", "deterministic", "completeness", "contract", "cross-repo", "port", "audit", "stub-detection", "behavior-contract", "mutation-control", "testing"]
 }

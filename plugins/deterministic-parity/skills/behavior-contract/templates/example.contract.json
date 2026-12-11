@@ -1,0 +1,60 @@
+{
+  "feature": "example-feature",
+  "root": "..",
+  "dimensions": [
+    {
+      "id": "rejections",
+      "extractor": "ts-throw-sites",
+      "ignoreRethrow": true,
+      "files": ["src/example/example.service.ts"],
+      "minCount": 1,
+      "canary": "src/example/example.service.ts#doThing#ForbiddenException#1"
+    },
+    {
+      "id": "routes",
+      "extractor": "regex",
+      "files": ["src/example/example.controller.ts"],
+      "pattern": "@(Post|Get|Put|Patch|Delete)\\('([^']*)'\\)",
+      "template": "$1 example/$2",
+      "minCount": 1,
+      "canary": "Post example/do-thing"
+    }
+  ],
+  "runners": {
+    "jest": {
+      "run": ["node", "node_modules/jest/bin/jest.js", "--json", "--outputFile={report}", "--runTestsByPath", "{files}"],
+      "filter": ["-t", "{pattern}"]
+    }
+  },
+  "rules": [{ "dimension": "routes", "requirePolarities": ["positive", "negative"] }],
+  "claims": [
+    {
+      "id": "do-thing.succeeds-for-owner",
+      "polarity": "positive",
+      "statement": "The owner can do the thing and the result is stored.",
+      "covers": ["routes:Post example/do-thing"],
+      "proof": { "runner": "jest", "file": "src/example/example.service.spec.ts" },
+      "control": {
+        "file": "src/example/example.service.ts",
+        "find": "await this.repository.save(thing);",
+        "replace": ""
+      }
+    },
+    {
+      "id": "do-thing.stranger-is-403",
+      "polarity": "negative",
+      "statement": "A user who does not own the thing is refused.",
+      "covers": ["routes:Post example/do-thing", "rejections:src/example/example.service.ts#doThing#ForbiddenException#1"],
+      "proof": { "runner": "jest", "file": "src/example/example.service.spec.ts" },
+      "control": {
+        "file": "src/example/example.service.ts",
+        "find": "if (thing.ownerId !== userId) {",
+        "replace": "if (false) {"
+      }
+    }
+  ],
+  "exclusions": [],
+  "knownGaps": [],
+  "pendingClaims": [],
+  "ceilings": { "knownGaps": 0, "waivedControls": 0, "pendingClaims": 0 }
+}
