@@ -12,6 +12,7 @@ João Pster's [Claude Code](https://code.claude.com) plugin marketplace.
 | [local-service-platform](plugins/local-service-platform) | Installs one dependency-free Node CLI in any repository that starts, stops and checks every local dev service in dependency order with health checks. | `/plugin install local-service-platform@pster-plugins` |
 | [ui-design](plugins/ui-design) | Generic UI design direction, anti-slop craft floor, motion engineering, deterministic UI slop linter + audit/critique, layout-shift & adversarial QA, and variant prototyping. | `/plugin install ui-design@pster-plugins` |
 | [git](plugins/git) | Safe git workflows: conventional commits with gitmoji and zero AI attribution (`git-commit`), plus pushing the current non-main branch over HTTPS and opening or reusing a PR targeting `main` without ever merging into `main`/`master` (`commit-pr`). | `/plugin install git@pster-plugins` |
+| [deterministic-parity](plugins/deterministic-parity) | Deterministic completeness and parity audits (`Expected \ RealSupply \ Allowlist = 0`) for cross-repo/cross-platform apps, runtime ports/forks, UI-to-backend contracts, and zombie-stub detection. | `/plugin install deterministic-parity@pster-plugins` |
 
 ## Use the skills in other agents
 

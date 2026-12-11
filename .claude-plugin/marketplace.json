@@ -37,6 +37,12 @@
       "source": "./plugins/email",
       "description": "Human-sounding email skills (email-decision, email-postmortem, email-ui-change, email-any) written through write-like-human and writing-rules with Orca inline previews and one-click Gmail copy.",
       "category": "productivity"
+    },
+    {
+      "name": "deterministic-parity",
+      "source": "./plugins/deterministic-parity",
+      "description": "Deterministic completeness and parity audits via script extraction and set-difference (Expected \\ RealSupply \\ Allowlist = 0) across cross-repo/cross-platform apps, runtime ports/forks, UI-to-backend RPC/IPC contracts, and hollow-stub detection; bans LLM prose-reading audits.",
+      "category": "development"
     }
   ]
 }
