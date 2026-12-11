@@ -1,0 +1,21 @@
+{
+  "name": "email",
+  "displayName": "Email",
+  "version": "1.0.0",
+  "description": "Human-sounding email skills (email-decision, email-postmortem, email-ui-change, email-any) written through write-like-human and writing-rules with Orca inline previews and one-click Gmail copy.",
+  "author": {
+    "name": "João Pster",
+    "url": "https://github.com/J-Pster"
+  },
+  "homepage": "https://github.com/J-Pster/pster-plugins",
+  "repository": "https://github.com/J-Pster/pster-plugins",
+  "license": "MIT",
+  "keywords": [
+    "email",
+    "gmail",
+    "decision",
+    "postmortem",
+    "ui-change",
+    "write-like-human"
+  ]
+}

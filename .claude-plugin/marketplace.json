@@ -31,6 +31,12 @@
       "source": "./plugins/git",
       "description": "Safe git workflows for AI coding agents: conventional commits with gitmoji and zero AI attribution (git-commit), plus pushing the current non-main branch over HTTPS and opening or reusing a Pull Request targeting main without ever merging into main/master (commit-pr).",
       "category": "development"
+    },
+    {
+      "name": "email",
+      "source": "./plugins/email",
+      "description": "Human-sounding email skills (email-decision, email-postmortem, email-ui-change, email-any) written through write-like-human and writing-rules with Orca inline previews and one-click Gmail copy.",
+      "category": "productivity"
     }
   ]
 }
