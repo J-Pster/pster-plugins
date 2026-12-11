@@ -47,9 +47,19 @@ export function isTypingTarget(target: EventTarget | null): boolean {
 }
 ```
 
-## 3. Clean Exit
+## 3. Side-by-Side Comparison Sheet (Required When Showing Screenshots)
 
-Once the user selects a winner:
+Whenever presenting Mode A variants to the user in chat:
+- Generate **one single composite image** placing 1 representative screenshot of each variant **side by side horizontally** (equal height, dark neutral gutter, crisp top header label with `1. <Name>`, `2. <Name>`, `3. <Name>`).
+- Present this composite image as a plain Markdown image (`![Comparison](file:///abs/path.png)`) so the user can zoom and compare all options together in one view.
+
+## 4. Iterative Refinement Loop & Clean Exit
+
+Never stop showing `/ui-explore` prototypes until the user explicitly approves the final design:
+- If the user asks for an adjustment, constraint, or hybrid ("use #1 but hide it at rest", "try smaller", "combine #2 with #4"), **keep iterating inside `/ui-explore`** with 3–4 focused, structurally distinct variations of that narrowed direction.
+- Do not switch to editing final production UI on an ambiguous tweak request; always present the updated interactive variants first and ask for explicit sign-off.
+
+Once the user explicitly approves a winner to implement:
 1. Promote the winning variant directly into the real route/component.
 2. Delete the picker component, unused variant files and any `?v=` query parsing.
 3. Run `ui-review` (`ui-slop-check.mjs`) on the promoted implementation.
