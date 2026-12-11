@@ -1,0 +1,11 @@
+{
+  "name": "learning",
+  "displayName": "Learning",
+  "version": "1.0.0",
+  "description": "Skills for learning and for being taught: explain-from-base explains any concept, decision or piece of work starting from its foundation (why before how, no term before it is defined, one running case from the person's own scenario, a quick-reference summary and a self-check).",
+  "author": { "name": "João Pster", "url": "https://github.com/J-Pster" },
+  "homepage": "https://github.com/J-Pster/pster-plugins",
+  "repository": "https://github.com/J-Pster/pster-plugins",
+  "license": "MIT",
+  "keywords": ["learning", "explain", "teaching", "foundations", "eli5", "study"]
+}

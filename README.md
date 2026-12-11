@@ -13,6 +13,7 @@ João Pster's [Claude Code](https://code.claude.com) plugin marketplace.
 | [ui-design](plugins/ui-design) | Generic UI design direction, anti-slop craft floor, motion engineering, deterministic UI slop linter + audit/critique, layout-shift & adversarial QA, and variant prototyping. | `/plugin install ui-design@pster-plugins` |
 | [git](plugins/git) | Safe git workflows: conventional commits with gitmoji and zero AI attribution (`git-commit`), plus pushing the current non-main branch over HTTPS and opening or reusing a PR targeting `main` without ever merging into `main`/`master` (`commit-pr`). | `/plugin install git@pster-plugins` |
 | [deterministic-parity](plugins/deterministic-parity) | Deterministic completeness and parity audits (`Expected \ RealSupply \ Allowlist = 0`) for cross-repo/cross-platform apps, runtime ports/forks, UI-to-backend contracts, and zombie-stub detection, plus behavior contracts that prove a feature works (claims bound to tagged tests and mutation controls). | `/plugin install deterministic-parity@pster-plugins` |
+| [learning](plugins/learning) | Explains any concept, decision or piece of work from its foundation up: why before how, no term before it is defined, one running case from your own scenario, a quick-reference summary and a self-check. | `/plugin install learning@pster-plugins` |
 
 ## Use the skills in other agents
 

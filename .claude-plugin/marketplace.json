@@ -43,6 +43,12 @@
       "source": "./plugins/deterministic-parity",
       "description": "Deterministic completeness and parity audits via script extraction and set-difference (Expected \\ RealSupply \\ Allowlist = 0) across cross-repo/cross-platform apps, runtime ports/forks, UI-to-backend RPC/IPC contracts, and hollow-stub detection; bans LLM prose-reading audits.",
       "category": "development"
+    },
+    {
+      "name": "learning",
+      "source": "./plugins/learning",
+      "description": "Learning skills: explain-from-base explains any concept, decision or piece of work from its foundation up (why before how, no term before it is defined, one running case from the person's own scenario, quick-reference summary and self-check).",
+      "category": "productivity"
     }
   ]
 }
