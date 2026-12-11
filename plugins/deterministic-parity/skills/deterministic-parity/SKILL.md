@@ -68,13 +68,17 @@ Use this same protocol across all five archetypes:
 
 Write or adapt a zero-dependency Node/Python extractor script (starting from `${CLAUDE_SKILL_DIR}/scripts/extract-parity.mjs`) that parses the real files and outputs a closed JSON + summary diff across whichever axes apply:
 
-1. **Axis 1: Operations, Contracts & Schemas**
+1. **Axis 1: Operations, Contracts & Field-Level Schemas**
    - Resolve base URLs, helper builders, and constants before matching (never grep only raw literals).
-   - Extract every operation identifier (`(METHOD, normalizedPath)`, RPC/IPC method string, CLI subcommand, public API method) and key payload/DTO fields.
-   - Verify **both** directions:
+   - Extract every operation identifier (`(METHOD, normalizedPath)`, RPC/IPC method string, CLI subcommand, public API method) and verify **all three** set differences:
      - `Expected \ RealSupply` (what is missing or broken)
      - `CallerStrings \ ServerHandlers` (phantom calls that fail with `method_not_found`)
      - `RealSupply \ Expected` (handlers already built on the backend that are simply unwired)
+   - **Axis 1B (Field-Level Payload & Response Diff):** Existence of an operation name is NOT enough — field drift (`project` vs `projectId`, dropped `dryRun`, enum `'vault'` vs `'orca'`) silently breaks working-looking handlers!
+     - Extract request keys sent by callers vs keys read/deserialized by the target handler: require **`SentKeys \ AcceptedKeys = 0`** (catches silently ignored parameters).
+     - Extract response keys/literals consumed by the UI vs keys produced by the target handler: require **`ConsumedKeys \ ProducedKeys = 0`** (catches undefined reads and broken enum branches).
+     - Prefer single-source-of-truth generated types (e.g., `ts-rs`, OpenAPI, Protobuf) typing `call<K extends keyof MethodMap>(method: K, params: MethodMap[K]['params']): Promise<MethodMap[K]['result']>` so field drift fails at compile time.
+     - Complement static checks with **Real-Boundary Round-Trip Tests** (real client/bridge talking to the real compiled server/store over real serialization — NEVER only unit-testing the client against a mocked transport!). For proving that tests actually observe behavior and fail when broken, pair with the `behavior-contract` skill.
 
 2. **Axis 2: Entry Points, Routes & Visible Surfaces**
    - Extract every route, nav item, settings hub/section, modal, deep-link contract, or CLI entry point.

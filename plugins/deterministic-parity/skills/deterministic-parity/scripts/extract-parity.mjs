@@ -185,18 +185,79 @@ export function auditLayerContract({ callersDir, handlersDir, bridgeDir, allowli
     }
   }
 
+  // Axis 1B: Field-level SentKeys \ AcceptedKeys check for explicit literal object payloads
+  const fieldDrift = auditFieldLevelKeys({ callerFiles, handlerFiles, callersDir, handlersDir });
+
   return {
     summary: {
       expectedCallers: callers.size,
       realHandlers: handlers.size,
       phantomCallsCount: phantomCalls.length,
       hollowIndicatorsCount: hollowFindings.length,
+      fieldDriftCount: fieldDrift.length,
       unusedSupplyCount: unusedSupply.length,
     },
     phantomCalls,
     hollowFindings,
+    fieldDrift,
     unusedSupply,
   };
+}
+
+/**
+ * Axis 1B helper: compares literal top-level keys sent in `call('op', { key1, key2 })`
+ * against keys referenced inside the matching server handler body when the handler extracts
+ * params manually via `.get("key")` without delegating to a typed struct/helper.
+ */
+export function auditFieldLevelKeys({ callerFiles, handlerFiles, callersDir, handlersDir }) {
+  const handlerBodies = new Map();
+  for (const file of handlerFiles) {
+    const src = fs.readFileSync(file, 'utf8');
+    const arms = [...src.matchAll(/^\s*"([a-zA-Z0-9_.-]+)"\s*=>\s*\{/gm)];
+    for (let i = 0; i < arms.length; i++) {
+      const op = arms[i][1];
+      const start = arms[i].index;
+      const end = i + 1 < arms.length ? Math.min(arms[i + 1].index, start + 3000) : Math.min(src.length, start + 3000);
+      const body = src.slice(start, end);
+      const usesManualGet = /\.get\(\s*"[a-zA-Z0-9_-]+"\s*\)/.test(body);
+      const forwardsRawParams = /from_value|dispatch_|params\.clone\(\)|&req\.params|&params\b|req\.params\b(?!\.get)/.test(body);
+      if (usesManualGet && !forwardsRawParams) {
+        const accepted = new Set([...body.matchAll(/"([a-zA-Z0-9_-]+)"/g)].map((m) => m[1]));
+        handlerBodies.set(op, { accepted, location: `${path.relative(handlersDir, file)}:${lineOf(src, start)}` });
+      }
+    }
+  }
+
+  const findings = [];
+  const callObjRe = /\b(?:transport\.call|invoke)\s*(?:<[\s\S]{0,120}?>)?\s*\(\s*['"]([a-zA-Z0-9_.-]+)['"]\s*,\s*\{([^{}]{1,600})\}/g;
+  for (const file of callerFiles) {
+    const src = fs.readFileSync(file, 'utf8');
+    for (const m of src.matchAll(callObjRe)) {
+      const op = m[1];
+      const objBody = m[2];
+      const handler = handlerBodies.get(op);
+      if (!handler || objBody.includes('...')) continue;
+      const cleaned = objBody
+        .replace(/\/\/[^\n]*/g, '')
+        .replace(/'(?:\\.|[^'\\])*'/g, "''")
+        .replace(/"(?:\\.|[^"\\])*"/g, '""');
+      const sentKeys = [];
+      for (const part of cleaned.split(',')) {
+        const km = part.trim().match(/^([a-zA-Z_$][a-zA-Z0-9_$]*)\s*(?::|$)/);
+        if (km) sentKeys.push(km[1]);
+      }
+      const dropped = sentKeys.filter((k) => !handler.accepted.has(k));
+      if (dropped.length > 0) {
+        findings.push({
+          operation: op,
+          caller: `${path.relative(callersDir, file)}:${lineOf(src, m.index)}`,
+          handler: handler.location,
+          droppedKeys: dropped,
+        });
+      }
+    }
+  }
+  return findings;
 }
 
 export function diffSets(sourceMap, targetMap, allowlist = new Set()) {
