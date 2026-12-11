@@ -33,7 +33,7 @@ not depend on this plugin. The copy here is the source of truth: change it here,
 
 ```
 node behavior-contract.mjs check     --contract=<file or directory of *.contract.json> [--json]
-node behavior-contract.mjs prove     --contract=<...> [--only=id,id] [--skip-controls]
+node behavior-contract.mjs prove     --contract=<...> [--only=id,id] [--shard=i/n] [--skip-controls] [--no-watch]
 node behavior-contract.mjs inventory --contract=<...>
 ```
 
@@ -63,8 +63,44 @@ Start from `${CLAUDE_SKILL_DIR}/templates/example.contract.json`. One file per f
   - `regex`: `pattern` (flags `gm`), `template` (default `$1`), `perFile`.
   - `minCount` and `canary` make extraction fail loudly: an extractor that silently returns nothing
     would otherwise report a perfect, empty contract.
-- `runners`: `{ run: [...], filter: [...], cwd?, timeoutSeconds? }`. `run` must write a Jest-shaped JSON
+- `runners`: `{ run: [...], filter: [...], cwd?, env?, timeoutSeconds? }`. `run` must write a Jest-shaped JSON
   report to `{report}` for `{files}`; `filter` narrows to `{pattern}` (the claim tag).
+  - `{files}` expands to one argument per proof file. An argument that contains `{file}` (for example
+    `--include={file}`) is repeated once per proof file instead.
+  - `"report": "stdout"` reads the report from the runner's stdout, after any build output, for a runner
+    that cannot write it to a file. No report on stdout means nothing ran (a mutant that does not
+    compile), so the control reads `CONTROL_INVALID`.
+  - `suiteName: { pattern, template, pathSeparator? }` is for a runner that bundles each test file and
+    reports the bundle, not the source path: the proof path is rewritten (`pattern` to `template`, then
+    every `/` to `pathSeparator`) and compared with the base name of the reported suite.
+  - `env` adds variables to the runner's environment (both modes). Use it to give the proof runs a short
+    test timeout when the repo reads one from the environment: a mutant often makes a test hang, and each
+    hang costs the full timeout.
+  - `filter` is optional. Without it the control runs the whole proof file and only the tagged tests are read.
+  - Jest and Vitest (`--reporter=json --outputFile={report}`) need none of these. Angular's `unit-test`
+    builder (Vitest behind `ng test`) needs all three: `["node", "node_modules/@angular/cli/bin/ng.js",
+    "test", "--watch=false", "--reporters=json", "--include={file}"]`, `"report": "stdout"` and
+    `"suiteName": { "pattern": "^src/(.*)\\.ts$", "template": "spec-$1.js", "pathSeparator": "-" }`. Each
+    run rebuilds the test bundle (about 35 s), which is the whole cost of a control: give that runner a
+    `watch` mode (next item).
+  - `watch: { run: [...], buildFailed, runStarted?, startTimeoutSeconds?, cycleTimeoutSeconds?, settleMilliseconds? }`
+    is for a runner whose start costs far more than a rerun. `prove` starts `watch.run` once over every
+    proof file and keeps it alive: the command must print one JSON report per line after each run and rerun
+    on its own when a source file changes. Each control is then one write to the source and one rerun (about
+    2 s with Angular instead of 40 s). `buildFailed` is a regular expression for the line the runner prints
+    when the mutant does not compile (`CONTROL_INVALID`). For Angular: `"run"` with `--watch=true` in place
+    of `--watch=false` and `"buildFailed": "Application bundle generation failed"`. Rules the tool keeps:
+    - the verdict still comes from the tests tagged for the claim, never from the exit status of a run;
+    - controls of one source file run back to back, so swapping the mutant is a single write;
+    - when the watching runner gives no verdict within `cycleTimeoutSeconds` (no rerun, or the proof was
+      not in the report) that control runs the slow way with `run`, and the runner is started again (twice
+      at most): a watcher that misses a change costs time, never a wrong verdict;
+    - before every write it waits until the runner is idle: `settleMilliseconds` of silence and, when
+      `runStarted` is set (the line printed when a rebuild begins, `Changes detected` for Angular), no run
+      still in flight. A second run for one change is then never read as the verdict of the next control;
+    - at the end every proof must pass again on the restored source, or the run fails with a setup error.
+    `--no-watch` forces one process per control. `prove --shard=<i>/<n>` still splits the claims by position
+    for a CI matrix (disjoint shards, each in its own checkout) when even the watch mode is too slow.
 - `claims[]`: `{ id, polarity, statement, refs?, covers?, proof: { runner, file }, control }`.
   `control` is `{ file, find, replace }` or `{ waived: "<reason>" }`. `refs` anchors the claim to an
   external requirement (for example `ASVS-7.4.1`).
@@ -95,7 +131,8 @@ Start from `${CLAUDE_SKILL_DIR}/templates/example.contract.json`. One file per f
 
 - **The test names the claim, not the other way around.** Titles in a ledger rot on the first rename;
   a tag in the title travels with the test, and `check` reports both directions (`PROOF_TAG_MISSING`,
-  `STALE_TAG`).
+  `STALE_TAG`). A proof file may serve several contracts of the same folder: a tag is stale only
+  when no contract there defines it, and one claim id in two contracts is a `DUPLICATE_CLAIM`.
 - **A control must be deterministic.** Never bind a claim to a randomly generated property test: the
   generator does not always reach the mutated branch and the control flakes. Keep the random property
   untagged and replay fixed, scripted sequences through the same model for the tagged test.
@@ -112,6 +149,35 @@ Start from `${CLAUDE_SKILL_DIR}/templates/example.contract.json`. One file per f
   give it in-spec negative controls (a deliberately broken fake that must make the suite fail).
 - **Say what is not covered.** A contract with ten honest known gaps is worth more than one that only
   lists what passes. Never shrink `Expected` to make the gap zero.
+- **A fourth form of survivor: a real defect.** Before calling a test hollow, read what the product does
+  with the behavior removed. A control that survives because the code does the same thing twice (a
+  failure counted and a sign-out triggered from two branches) is a production bug: fix the code, then
+  assert "exactly once" so the control is killed.
+- **The control must compile.** In TypeScript a literal `if (false) {` breaks narrowing and the mutant
+  reads `CONTROL_INVALID`, not `killed`. Keep the condition and make it unreachable
+  (`if (cond && Date.now() < 0) {`); to return instead of throwing, `return null as unknown as T;`.
+- **Mutate the branch the test walks.** A guard with two `return true` paths needs the control on the
+  path the tagged test reaches. A survivor here is a wrong control, the one case where the control is
+  what changes: move it to the right branch, never weaken it.
+- **Isolate the claimed layer before waiving.** When a second layer enforces the same outcome, first set
+  the test up so only the claimed layer can act (for example empty the token store so the session
+  watcher stays silent). Waive as an equivalent mutant only when that is impossible.
+- **Make the tagged test fail fast.** A mutant often leaves a promise pending, and every hang costs the
+  full test timeout. Give proof runs a short timeout through `runner.env` and prefer synchronous
+  assertions on the outcome over waiting for something that will never arrive.
+- **Simulate an external SDK at its doors, not inside your service.** Fake the network call (`fetch`) and
+  the SDK class methods, and run the real service code between them. Where the outcome is unobservable
+  (`window.location.href = url`), add one small protected method as a seam and spy on it.
+- **Module-level state needs a fresh module per test** (`jest.isolateModules`), or a mutant killed by
+  one test is hidden by state another test left behind.
+- **One wire format, one fixture.** Where two repos share routes or payloads, keep one byte-identical
+  fixture file in each repo, a test in each that binds its own code to the fixture, a claim per route
+  and a parity check (`cmp`) in CI.
+- **Measure one control before wiring CI.** Time `prove --only=<id>` and multiply. When the runner's
+  start dominates (a bundle build), use `watch` before reaching for shards or a third-party runner.
+- **Generate a large contract from a script.** Past about twenty claims, keep the anchors and
+  statements in a small generator and write the JSON from it; `check` then confirms every anchor still
+  occurs exactly once after a refactor.
 
 ## What this does not replace
 

@@ -3,7 +3,7 @@ import { spawnSync } from 'node:child_process';
 import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { tmpdir } from 'node:os';
-import { dirname, join } from 'node:path';
+import { dirname, join, resolve } from 'node:path';
 import { test } from 'node:test';
 import { fileURLToPath } from 'node:url';
 import {
@@ -11,11 +11,16 @@ import {
   evaluate,
   extractItems,
   loadContract,
+  parseShard,
   prove,
   proveProblems,
   recoverJournal,
+  reportFromStdout,
+  siblingClaimIds,
+  suiteMatchesFile,
 } from './behavior-contract.mjs';
 
+const SetupErrorLike = { name: 'Error', message: /runner fake/ };
 const CLI = join(dirname(fileURLToPath(import.meta.url)), 'behavior-contract.mjs');
 
 const SOURCE = `export function refresh(session) {
@@ -82,6 +87,178 @@ for (const file of args.filter((arg) => !arg.startsWith('--'))) {
 }
 writeFileSync(report, JSON.stringify({ testResults }));
 `;
+
+/**
+ * A runner shaped like a bundling builder (Angular's unit-test): files come as `--include=<file>`,
+ * the report goes to stdout after build output, each suite is named after its bundle, and a file
+ * that does not load prints no report at all.
+ */
+const BUNDLING_RUNNER = `import { resolve } from 'node:path';
+import { pathToFileURL } from 'node:url';
+
+const files = process.argv.slice(2).filter((arg) => arg.startsWith('--include=')).map((arg) => arg.slice('--include='.length));
+if (process.env.RUNNER_NEEDS_ENV && process.env.RUNNER_SETTING !== 'on') process.exit(3);
+console.log('Building...');
+console.log('{"level":"info","message":"a log line that is JSON but not the report"}');
+const testResults = [];
+for (const file of files) {
+  let tests;
+  try {
+    ({ tests } = await import(pathToFileURL(resolve(file)).href));
+  } catch {
+    console.log('Application bundle generation failed.');
+    process.exit(1);
+  }
+  const assertionResults = tests.map((entry) => {
+    try {
+      entry.run();
+      return { fullName: entry.name, status: 'passed' };
+    } catch {
+      return { fullName: entry.name, status: 'failed' };
+    }
+  });
+  const bundle = 'spec-' + file.replace(/^test\\//, '').replace(/\\.mjs$/, '').split('/').join('-') + '.js';
+  testResults.push({ name: resolve('dist/test-out/run-1', bundle), assertionResults });
+}
+console.log(JSON.stringify({ numTotalTestSuites: testResults.length, testResults }));
+`;
+
+/**
+ * A runner in watch mode, shaped like a bundling builder that stays alive: it runs the bundling
+ * runner once at start and again each time a file under src/ changes, and passes its output on.
+ * WATCH_DEAF=1 never reruns (a watcher that misses changes); WATCH_TWICE=1 runs twice per change.
+ */
+const WATCH_RUNNER = `import { spawnSync } from 'node:child_process';
+import { readFileSync, readdirSync, writeFileSync } from 'node:fs';
+
+writeFileSync('watch.pid', String(process.pid));
+const args = process.argv.slice(2);
+const state = () => readdirSync('src').sort().map((name) => readFileSync('src/' + name, 'utf8')).join('\\u0000');
+const run = () => {
+  const done = spawnSync(process.execPath, ['bundling-runner.mjs', ...args], { encoding: 'utf8' });
+  process.stdout.write(done.stdout);
+};
+let seen = state();
+run();
+setInterval(() => {
+  if (process.env.WATCH_DEAF) return;
+  const now = state();
+  if (now === seen) return;
+  seen = now;
+  console.log('Changes detected. Rebuilding...');
+  run();
+  if (process.env.WATCH_TWICE) {
+    console.log('Changes detected. Rebuilding...');
+    run();
+  }
+}, 20);
+`;
+
+const LOGOUT_SOURCE = `export function logout(session) {
+  session.open = false;
+  return 204;
+}
+`;
+
+const LOGOUT_TESTS = `import { logout } from '../src/logout.mjs';
+import assert from 'node:assert/strict';
+
+export const tests = [
+  {
+    name: 'logout closes the session [claim:logout.closes]',
+    run: () => {
+      const session = { open: true };
+      logout(session);
+      assert.equal(session.open, false);
+    },
+  },
+  {
+    name: 'logout answers 204 [claim:logout.status]',
+    run: () => assert.equal(logout({}), 204),
+  },
+];
+`;
+
+/** The fixture plus a second source file and proof file, behind a runner that also has a watch mode. */
+function watchFixture() {
+  const made = fixture((contract) => {
+    contract.runners.fake = {
+      run: [process.execPath, 'bundling-runner.mjs', '--include={file}'],
+      report: 'stdout',
+      suiteName: { pattern: '^test/(.*)\\.mjs$', template: 'spec-$1.js', pathSeparator: '-' },
+      env: { RUNNER_SETTING: 'on' },
+      watch: {
+        run: [process.execPath, 'watch-runner.mjs', '--include={file}'],
+        buildFailed: 'Application bundle generation failed',
+        runStarted: 'Changes detected',
+        startTimeoutSeconds: 20,
+        cycleTimeoutSeconds: 2,
+        settleMilliseconds: 150,
+      },
+    };
+    contract.claims[0].control.replace = 'return (;';
+    const logoutClaim = (id, find, replace) => ({
+      id,
+      statement: id,
+      polarity: 'positive',
+      proof: { runner: 'fake', file: 'test/logout.test.mjs' },
+      control: { file: 'src/logout.mjs', find, replace },
+    });
+    // The logout claims sit between the session ones, so the tool has to group controls by file.
+    contract.claims.splice(
+      1,
+      0,
+      logoutClaim('logout.closes', 'session.open = false;', 'session.open = true;'),
+    );
+    contract.claims.push(logoutClaim('logout.status', 'return 204;', 'return 500;'));
+  });
+  writeFileSync(join(made.root, 'bundling-runner.mjs'), BUNDLING_RUNNER);
+  writeFileSync(join(made.root, 'watch-runner.mjs'), WATCH_RUNNER);
+  writeFileSync(join(made.root, 'src/logout.mjs'), LOGOUT_SOURCE);
+  writeFileSync(join(made.root, 'test/logout.test.mjs'), LOGOUT_TESTS);
+  return made;
+}
+
+const WATCH_VERDICTS = [
+  ['refresh.ok', 'passed', 'invalid'],
+  ['logout.closes', 'passed', 'killed'],
+  ['refresh.revoked', 'passed', 'killed'],
+  ['refresh.expired', 'passed', 'survived'],
+  ['logout.status', 'passed', 'killed'],
+];
+
+/** Runs prove on the watch fixture and checks the sources are restored and the watcher is gone. */
+async function proveWatching(options = {}, env = {}) {
+  const { root, contractPath } = watchFixture();
+  const lines = [];
+  Object.assign(process.env, env);
+  try {
+    const loaded = loadContract(contractPath);
+    const outcomes = prove(loaded.contract, loaded.root, { ...options, log: (line) => lines.push(line) });
+    assert.equal(readFileSync(join(root, 'src/session.mjs'), 'utf8'), SOURCE);
+    assert.equal(readFileSync(join(root, 'src/logout.mjs'), 'utf8'), LOGOUT_SOURCE);
+    const pidFile = join(root, 'watch.pid');
+    let pid = null;
+    try {
+      pid = Number(readFileSync(pidFile, 'utf8'));
+    } catch {
+      // the watching runner never started
+    }
+    if (pid !== null) {
+      // The killed child is reaped on a later turn of the event loop.
+      await new Promise((done) => setTimeout(done, 300));
+      assert.throws(() => process.kill(pid, 0), 'the watching runner must not outlive prove');
+    }
+    return {
+      verdicts: outcomes.map((outcome) => [outcome.id, outcome.proof, outcome.control]),
+      lines,
+      started: pid !== null,
+    };
+  } finally {
+    for (const name of Object.keys(env)) delete process.env[name];
+    rmSync(root, { recursive: true, force: true });
+  }
+}
 
 function baseContract() {
   return {
@@ -237,6 +414,36 @@ test('a claim whose tag is in no test title, and a tag for no claim, both fail',
   );
 });
 
+test('a tag defined by another contract of the same folder is not stale, and a shared id is a duplicate', () => {
+  const { root, contractPath } = fixture((contract) => {
+    contract.claims[1].id = 'refresh.renamed';
+  });
+  try {
+    const sibling = baseContract();
+    sibling.feature = 'sibling';
+    sibling.claims = sibling.claims.filter((claim) => claim.id === 'refresh.revoked');
+    writeFileSync(join(root, 'sibling.contract.json'), JSON.stringify(sibling));
+    const loaded = loadContract(contractPath);
+    const siblings = siblingClaimIds(contractPath);
+    assert.deepEqual([...siblings], [['refresh.revoked', 'sibling']]);
+
+    const alone = evaluate(loaded.contract, loaded.root).problems.map((problem) => problem.kind);
+    const together = evaluate(loaded.contract, loaded.root, { siblingClaimIds: siblings }).problems.map(
+      (problem) => problem.kind,
+    );
+    assert.deepEqual(alone, ['PROOF_TAG_MISSING', 'STALE_TAG']);
+    assert.deepEqual(together, ['PROOF_TAG_MISSING']);
+
+    const clash = evaluate(loaded.contract, loaded.root, {
+      siblingClaimIds: new Map([[loaded.contract.claims[0].id, 'sibling']]),
+    }).problems.filter((problem) => problem.kind === 'DUPLICATE_CLAIM');
+    assert.equal(clash.length, 1);
+    assert.match(clash[0].detail, /also defined by contract sibling/);
+  } finally {
+    rmSync(root, { recursive: true, force: true });
+  }
+});
+
 test('a control anchor that is missing or ambiguous is stale', () => {
   assert.deepEqual(
     kinds((contract) => {
@@ -290,6 +497,172 @@ test('prove: a real test kills its mutant, a vacuous test lets it survive, a bro
       ['CONTROL_INVALID', 'CONTROL_SURVIVED'],
     );
     assert.equal(readFileSync(join(root, 'src/session.mjs'), 'utf8'), SOURCE);
+  } finally {
+    rmSync(root, { recursive: true, force: true });
+  }
+});
+
+test('prove: a runner that reports on stdout under bundle names gives the same verdicts', () => {
+  const { root, contractPath } = fixture((contract) => {
+    contract.runners.fake = {
+      run: [process.execPath, 'bundling-runner.mjs', '--include={file}'],
+      report: 'stdout',
+      suiteName: { pattern: '^test/(.*)\\.mjs$', template: 'spec-$1.js', pathSeparator: '-' },
+    };
+    contract.claims[0].control.replace = 'return (;';
+  });
+  try {
+    writeFileSync(join(root, 'bundling-runner.mjs'), BUNDLING_RUNNER);
+    const loaded = loadContract(contractPath);
+    const outcomes = prove(loaded.contract, loaded.root);
+    assert.deepEqual(
+      outcomes.map((outcome) => [outcome.id, outcome.proof, outcome.control]),
+      [
+        ['refresh.ok', 'passed', 'invalid'],
+        ['refresh.revoked', 'passed', 'killed'],
+        ['refresh.expired', 'passed', 'survived'],
+      ],
+    );
+    assert.equal(readFileSync(join(root, 'src/session.mjs'), 'utf8'), SOURCE);
+  } finally {
+    rmSync(root, { recursive: true, force: true });
+  }
+});
+
+test('prove: a watching runner gives the verdicts of one process per control, in contract order', async () => {
+  const { verdicts, lines, started } = await proveWatching();
+  assert.deepEqual(verdicts, WATCH_VERDICTS);
+  assert.equal(started, true);
+  assert.ok(lines.some((line) => line.includes('(watch)')));
+  assert.ok(!lines.some((line) => line.includes('own process')), lines.join('\n'));
+  // Controls of one source file run back to back, whatever their order in the contract.
+  assert.deepEqual(
+    lines.filter((line) => line.startsWith('control:')).map((line) => line.split(' ')[1]),
+    ['refresh.ok', 'refresh.revoked', 'refresh.expired', 'logout.closes', 'logout.status'],
+  );
+});
+
+test('prove: a watching runner that misses a change falls back to one process for that control', async () => {
+  const { verdicts, lines } = await proveWatching({}, { WATCH_DEAF: '1' });
+  assert.deepEqual(verdicts, WATCH_VERDICTS);
+  assert.ok(lines.some((line) => line.includes('no verdict for refresh.ok')), lines.join('\n'));
+});
+
+test('prove: a second run for one change is not read as the next control', async () => {
+  const { verdicts } = await proveWatching({}, { WATCH_TWICE: '1' });
+  assert.deepEqual(verdicts, WATCH_VERDICTS);
+});
+
+test('prove: watch off, or no controls to run, never starts the watching runner', async () => {
+  const off = await proveWatching({ watch: false });
+  assert.deepEqual(off.verdicts, WATCH_VERDICTS);
+  assert.equal(off.started, false);
+  const proofsOnly = await proveWatching({ skipControls: true });
+  assert.equal(proofsOnly.started, false);
+  assert.deepEqual(
+    proofsOnly.verdicts.map((verdict) => verdict[1]),
+    ['passed', 'passed', 'passed', 'passed', 'passed'],
+  );
+});
+
+test('prove: runner.env reaches the runner, in its own process and in watch mode', async () => {
+  // The fixture runner exits without a report unless RUNNER_SETTING=on, which only runner.env provides.
+  const { verdicts } = await proveWatching({}, { RUNNER_NEEDS_ENV: '1' });
+  assert.deepEqual(verdicts, WATCH_VERDICTS);
+  const cold = await proveWatching({ watch: false }, { RUNNER_NEEDS_ENV: '1' });
+  assert.deepEqual(cold.verdicts, WATCH_VERDICTS);
+});
+
+test('a watch mode needs its command, a place for the proof files and the build failure text', () => {
+  const broken = (watch) => {
+    const { root, contractPath } = fixture((contract) => {
+      contract.runners.fake.watch = watch;
+    });
+    try {
+      assert.throws(() => loadContract(contractPath), SetupErrorLike);
+    } finally {
+      rmSync(root, { recursive: true, force: true });
+    }
+  };
+  broken({ buildFailed: 'failed' });
+  broken({ run: [process.execPath, 'watch-runner.mjs'], buildFailed: 'failed' });
+  broken({ run: [process.execPath, 'watch-runner.mjs', '{files}'] });
+});
+
+test('reportFromStdout finds the report after build output and returns null when there is none', () => {
+  const report = { numTotalTestSuites: 1, testResults: [{ name: 'a', assertionResults: [] }] };
+  const noisy = `Building...\n{"level":"info"}\n{ not json\n${JSON.stringify(report)}\n`;
+  assert.deepEqual(reportFromStdout(noisy), report);
+  assert.deepEqual(reportFromStdout(`${JSON.stringify(report)}\nDone in 3s\n`), report);
+  assert.deepEqual(reportFromStdout(JSON.stringify(report, null, 2)), report);
+  assert.equal(reportFromStdout('Building...\nApplication bundle generation failed.\n'), null);
+  assert.equal(reportFromStdout('{"level":"info"}\n'), null);
+});
+
+test('suiteMatchesFile: absolute path by default, rewritten bundle name with suiteName', () => {
+  const root = resolve('/repo');
+  assert.equal(suiteMatchesFile(root, {}, join(root, 'src/a.spec.ts'), 'src/a.spec.ts'), true);
+  assert.equal(suiteMatchesFile(root, {}, join(root, 'src/b.spec.ts'), 'src/a.spec.ts'), false);
+  const bundling = {
+    suiteName: { pattern: '^src/(.*)\\.ts$', template: 'spec-$1.js', pathSeparator: '-' },
+  };
+  const bundle = join(root, 'dist/test-out/20260101/spec-app-core-guards-auth.guard.spec.js');
+  assert.equal(suiteMatchesFile(root, bundling, bundle, 'src/app/core/guards/auth.guard.spec.ts'), true);
+  assert.equal(suiteMatchesFile(root, bundling, bundle, 'src/app/core/guards/admin.guard.spec.ts'), false);
+  assert.equal(suiteMatchesFile(root, bundling, bundle, 'src/app/core/auth.guard.spec.ts'), false);
+});
+
+test('a runner needs a report source and a place for the proof files', () => {
+  const broken = (mutate) => {
+    const { root, contractPath } = fixture(mutate);
+    try {
+      assert.throws(() => loadContract(contractPath), SetupErrorLike);
+    } finally {
+      rmSync(root, { recursive: true, force: true });
+    }
+  };
+  broken((contract) => {
+    contract.runners.fake.run = [process.execPath, 'runner.mjs', '{files}'];
+  });
+  broken((contract) => {
+    contract.runners.fake.run = [process.execPath, 'runner.mjs', '--report={report}'];
+  });
+  broken((contract) => {
+    contract.runners.fake.report = 'stderr';
+  });
+  broken((contract) => {
+    contract.runners.fake.suiteName = { pattern: '^test/' };
+  });
+  const { root, contractPath } = fixture((contract) => {
+    contract.runners.fake = { run: [process.execPath, 'runner.mjs', '--include={file}'], report: 'stdout' };
+  });
+  try {
+    assert.equal(loadContract(contractPath).contract.runners.fake.report, 'stdout');
+  } finally {
+    rmSync(root, { recursive: true, force: true });
+  }
+});
+
+test('prove: shards are disjoint, cover every claim together and reject a malformed value', () => {
+  const { root, contractPath } = fixture();
+  try {
+    const loaded = loadContract(contractPath);
+    const idsOf = (shard) =>
+      prove(loaded.contract, loaded.root, { shard, skipControls: true }).map((outcome) => outcome.id);
+    const first = idsOf(parseShard('1/2'));
+    const second = idsOf(parseShard('2/2'));
+    assert.deepEqual(first.filter((id) => second.includes(id)), []);
+    assert.deepEqual(
+      [...first, ...second].sort(),
+      loaded.contract.claims.map((claim) => claim.id).sort(),
+    );
+    assert.ok(first.length > 0 && second.length > 0);
+
+    for (const bad of ['0/2', '3/2', '1', 'a/b']) {
+      const run = cli(contractPath, 'prove', `--shard=${bad}`);
+      assert.equal(run.status, 2, bad);
+      assert.match(run.stderr, /--shard must be <index>\/<count>/);
+    }
   } finally {
     rmSync(root, { recursive: true, force: true });
   }
