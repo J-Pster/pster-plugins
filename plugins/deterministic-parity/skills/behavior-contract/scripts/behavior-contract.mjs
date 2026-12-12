@@ -19,6 +19,7 @@ import {
   openSync,
   readFileSync,
   readdirSync,
+  realpathSync,
   rmSync,
   statSync,
   writeFileSync,
@@ -996,7 +997,18 @@ function runContract(options, contractPath, summaries) {
   return problems.length > 0 ? 1 : 0;
 }
 
-if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
+function isMainModule() {
+  const entry = process.argv[1];
+  if (!entry) return false;
+  const self = fileURLToPath(import.meta.url);
+  try {
+    return realpathSync(entry) === realpathSync(self);
+  } catch {
+    return resolve(entry) === self;
+  }
+}
+
+if (isMainModule()) {
   try {
     process.exitCode = main(process.argv.slice(2));
   } catch (error) {

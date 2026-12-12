@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
-import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { mkdirSync, mkdtempSync, readFileSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { tmpdir } from 'node:os';
 import { dirname, join, resolve } from 'node:path';
@@ -815,6 +815,27 @@ test('ts-throw-sites names each site by file, enclosing function, thrown thing a
     assert.ok(withRethrow.has('rejections:guard.ts#check#rethrow:err#1'));
   } finally {
     delete process.env.BEHAVIOR_CONTRACT_TYPESCRIPT;
+    rmSync(root, { recursive: true, force: true });
+  }
+});
+
+test('CLI prints output and keeps its exit code when started through a symlink', () => {
+  const root = mkdtempSync(join(tmpdir(), 'bc-symlink-'));
+  try {
+    const scriptsDir = dirname(CLI);
+    const dirLink = join(root, 'dir-link');
+    const fileLink = join(root, 'file-link.mjs');
+    symlinkSync(scriptsDir, dirLink, 'dir');
+    symlinkSync(CLI, fileLink, 'file');
+    const direct = spawnSync(process.execPath, [CLI, '--help'], { encoding: 'utf8' });
+    const via = [join(dirLink, 'behavior-contract.mjs'), fileLink];
+    for (const path of via) {
+      const linked = spawnSync(process.execPath, [path, '--help'], { encoding: 'utf8' });
+      assert.equal(linked.status, direct.status, `exit code through ${path}`);
+      assert.notEqual(`${linked.stdout}${linked.stderr}`.trim(), '', `output through ${path}`);
+    }
+    assert.notEqual(`${direct.stdout}${direct.stderr}`.trim(), '', 'direct run has output');
+  } finally {
     rmSync(root, { recursive: true, force: true });
   }
 });

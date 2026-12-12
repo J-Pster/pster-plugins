@@ -5,7 +5,7 @@
 //
 // Usage:
 //   node refcheck.mjs [--root <dir>] [--json] [--strict]
-import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
+import { existsSync, readdirSync, readFileSync, realpathSync, statSync } from 'node:fs';
 import { basename, dirname, join, relative, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -234,7 +234,18 @@ function parseArgs(argv) {
   return opts;
 }
 
-if (process.argv[1] && resolve(fileURLToPath(import.meta.url)) === resolve(process.argv[1])) {
+function isMainModule() {
+  const entry = process.argv[1];
+  if (!entry) return false;
+  const self = fileURLToPath(import.meta.url);
+  try {
+    return realpathSync(entry) === realpathSync(self);
+  } catch {
+    return resolve(entry) === self;
+  }
+}
+
+if (isMainModule()) {
   const opts = parseArgs(process.argv.slice(2));
   const result = checkPluginRefs(opts.root);
   const failCount = opts.strict ? result.errors + result.warnings : result.errors;

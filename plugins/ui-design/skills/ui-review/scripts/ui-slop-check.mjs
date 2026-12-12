@@ -7,7 +7,7 @@
 //                          [--radius 4,8,12] [--allow-gradients]
 //                          [--snapshot <file>] [--compare-wiring <file>] [file ...]
 import { execFileSync } from 'node:child_process';
-import { existsSync, mkdirSync, readdirSync, readFileSync, statSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, readdirSync, readFileSync, realpathSync, statSync, writeFileSync } from 'node:fs';
 import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -1500,7 +1500,18 @@ export function exitCodeFor(counts, failOn) {
   return failOn === 'warning' && counts.warnings > 0 ? 1 : 0;
 }
 
-if (process.argv[1] && resolve(fileURLToPath(import.meta.url)) === resolve(process.argv[1])) {
+function isMainModule() {
+  const entry = process.argv[1];
+  if (!entry) return false;
+  const self = fileURLToPath(import.meta.url);
+  try {
+    return realpathSync(entry) === realpathSync(self);
+  } catch {
+    return resolve(entry) === self;
+  }
+}
+
+if (isMainModule()) {
   const { options, files } = parseArgs(process.argv.slice(2));
   let targets = options.git ? [...new Set([...discoverGitFiles(), ...files])] : files;
   if (!targets.length && options.compareWiring && existsSync(options.compareWiring)) {
