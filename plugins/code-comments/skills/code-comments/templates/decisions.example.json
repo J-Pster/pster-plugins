@@ -1,0 +1,33 @@
+{
+  "decidedBy": "worker-1",
+  "decisions": [
+    {
+      "id": "src/invoices/invoice.service.ts:L42:c1",
+      "verdict": "REMOVE",
+      "category": "B1",
+      "reason": "Restates the adjacent filter expression without adding any hidden constraint.",
+      "evidence": "Delete & Re-Read Test: comment 'Filter out unpaid invoices' directly mirrors `invoices.filter((i) => i.status === 'PAID')`."
+    },
+    {
+      "id": "src/invoices/invoice.service.ts:L79:c1",
+      "verdict": "REMOVE",
+      "category": "B4",
+      "reason": "Edit-turn changelog note belonging in git history rather than source code.",
+      "evidence": "Comment reads 'Updated per PR review to include late fee'; provides no invariant or rationale."
+    },
+    {
+      "id": "src/invoices/invoice.service.ts:L115:c1",
+      "verdict": "KEEP",
+      "category": "G2",
+      "reason": "Chesterton's Fence warning protecting Stripe Connect rate-limit concurrency cap.",
+      "evidence": "Chesterton's Fence Test: without this warning, an agent could refactor the chunked loop into unbounded Promise.all."
+    },
+    {
+      "id": "src/invoices/invoice.service.ts:L154:c1",
+      "verdict": "ESCALATE",
+      "category": "B9",
+      "reason": "Comment contradicts live code on retry count and needs owner confirmation of intended behavior.",
+      "evidence": "Drift-Liability Test: comment states 'Retries 3 times on 503', while lines 155-162 call the client once with no retry loop."
+    }
+  ]
+}

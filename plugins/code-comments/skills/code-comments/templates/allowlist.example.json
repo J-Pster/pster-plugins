@@ -1,0 +1,14 @@
+[
+  {
+    "id": "src/generated/error-codes.ts:L12:c1",
+    "reason": "Section headers intentionally separate HTTP status families in this 1,200-line lookup table.",
+    "evidence": "Reviewed by owner; splitting the static error catalog would hurt grep-ability across backend and mobile.",
+    "addedBy": "owner"
+  },
+  {
+    "id": "src/payments/legacy-nacha.service.ts:L88:c1",
+    "reason": "Temporary transition marker kept until vendor payout migration completes.",
+    "evidence": "Tracked under BID-1402; scheduled for removal once legacy NACHA batch window closes.",
+    "addedBy": "owner"
+  }
+]

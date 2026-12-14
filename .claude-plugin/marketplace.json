@@ -49,6 +49,12 @@
       "source": "./plugins/learning",
       "description": "Learning skills: explain-from-base explains any concept, decision or piece of work from its foundation up (why before how, no term before it is defined, one running case from the person's own scenario, quick-reference summary and self-check).",
       "category": "productivity"
+    },
+    {
+      "name": "code-comments",
+      "source": "./plugins/code-comments",
+      "description": "Deterministic code-comment hygiene and AI-slop elimination via closed-universe set difference (Gap = UnresolvedRemove \\ Allowlist \\ Baseline = 0), a zero-dependency Node CLI with SHA-256 AST/token semantic-equivalence proof, B1-B10 vs G1-G8 taxonomy, bounded shard adjudication for residual comments, and CI ratchet gates.",
+      "category": "development"
     }
   ]
 }
