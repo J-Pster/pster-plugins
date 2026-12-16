@@ -55,6 +55,12 @@
       "source": "./plugins/code-comments",
       "description": "Deterministic code-comment hygiene and AI-slop elimination via closed-universe set difference (Gap = UnresolvedRemove \\ Allowlist \\ Baseline = 0), a zero-dependency Node CLI with SHA-256 AST/token semantic-equivalence proof, B1-B10 vs G1-G8 taxonomy, bounded shard adjudication for residual comments, and CI ratchet gates.",
       "category": "development"
+    },
+    {
+      "name": "gardening",
+      "source": "./plugins/gardening",
+      "description": "Provider-agnostic context gardening for AI coding agents: author, audit, prune, and CI-lint global rules, AGENTS.md/CLAUDE.md/GEMINI.md, path-scoped rules, and skill budgets across Gemini/Antigravity, Claude Code, Codex, Cursor, Windsurf, and Copilot, backed by a zero-dependency Node CLI.",
+      "category": "development"
     }
   ]
 }

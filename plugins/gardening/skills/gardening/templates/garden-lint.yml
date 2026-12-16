@@ -1,0 +1,22 @@
+name: Context Gardening Lint
+
+on:
+  pull_request:
+  schedule:
+    # Weekly Monday 09:00 UTC sweep catches code refactors that broke unedited AGENTS.md refs
+    - cron: '0 9 * * 1'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  garden-lint:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Lint agent context files
+        run: node scripts/garden-lint.mjs --repo . --strict

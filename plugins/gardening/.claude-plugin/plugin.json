@@ -1,0 +1,22 @@
+{
+  "name": "gardening",
+  "displayName": "Context Gardening",
+  "version": "1.0.0",
+  "description": "Provider-agnostic context gardening for AI coding agents: author, audit, prune, and CI-lint global rules, AGENTS.md/CLAUDE.md/GEMINI.md, path-scoped rules, and skill catalogs across Gemini/Antigravity, Claude Code, Codex, Cursor, Windsurf, and Copilot, backed by a zero-dependency Node CLI.",
+  "author": { "name": "João Pster", "url": "https://github.com/J-Pster" },
+  "homepage": "https://github.com/J-Pster/pster-plugins",
+  "repository": "https://github.com/J-Pster/pster-plugins",
+  "license": "MIT",
+  "keywords": [
+    "gardening",
+    "context-engineering",
+    "agents-md",
+    "claude-md",
+    "gemini-md",
+    "global-rules",
+    "skills",
+    "progressive-disclosure",
+    "lint",
+    "ai-agents"
+  ]
+}
