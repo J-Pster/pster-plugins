@@ -1,6 +1,7 @@
 ---
 name: email-any
-description: "Drafts any kind of human-sounding email in the language, tone, and structure the user asks for (reply, follow-up, customer email, vendor note, partner update, scheduling, or free-form message), always written and linted through write-like-human and writing-rules, and rendered inline directly inside Orca chat with one-click Copy buttons for Gmail (with local HTML browser fallback). Use whenever the user asks to write or reply to a general email that does not fit email-decision, email-postmortem, or email-ui-change, e.g. \"/email-any\", \"escreve um email\", \"responde esse email\", \"faz um email pra mim\", \"email qualquer\", \"write an email\", \"draft an email reply\"."
+description: Draft human-sounding emails (replies, updates, customer/vendor notes), linted via writing-rules, for Gmail copy.
+disable-model-invocation: true
 ---
 
 # Email Any (`/email-any`)
@@ -28,8 +29,8 @@ Always follow `write-like-human`, `writing-rules/RULES.md`, and `write-blog-post
 2. **Prose over templates (`lists-only-for-data`, `no-template`, `pace of revelation`, `varied-rhythm`):** explanations flow in plain paragraphs (no bold-slogan bullets, no clipped telegraphic fragments, no mirrored identical paragraphs, no `TL;DR` filler); every sentence moves the reader forward, mixes short and medium lengths (avoid 35+ word run-ons), and uses natural parentheses for quick inline context.
 3. **Lint & voice check loop:** save a plain-text lint copy of the email body (strip `## `, `---`, and `**`, **keeping** `- ` list bullets so colons before lists pass) to `<scratch>/any-email-lint.txt` and run:
    ```bash
-   node /home/jpster/.agents/skills/writing-rules/scripts/cli.ts <scratch>/any-email-lint.txt
-   python3 /home/jpster/.agents/skills/writing-rules/scripts/measure_voice.py <scratch>/any-email-lint.txt
+   node ~/.agents/skills/writing-rules/scripts/cli.ts <scratch>/any-email-lint.txt
+   python3 ~/.agents/skills/writing-rules/scripts/measure_voice.py <scratch>/any-email-lint.txt
    ```
    Iterate until `PASS (0 error(s), 0 warning(s))` and clean rhythm metrics.
 4. **AI judge:** run `writing-rules/scripts/judge.ts` (using `--emit-prompt` + a fast-tier subagent + `--verdict` when `claude -p` is unavailable) on multi-paragraph emails until every applicable check passes.
@@ -67,7 +68,7 @@ Always follow `write-like-human`, `writing-rules/RULES.md`, and `write-blog-post
      ```
    - Run the bundled generator:
      ```bash
-     python3 /home/jpster/.agents/skills/email-any/scripts/build-any-email.py --spec <artifactDir>/scratch/any-email/spec.json
+     python3 ~/.agents/skills/email-any/scripts/build-any-email.py --spec <artifactDir>/scratch/any-email/spec.json
      ```
    - When `ORCA_CHAT_SCRATCH_DIR` is set (running inside Orca), the generator automatically writes a unique theme-aware inline HTML visual into `ORCA_CHAT_SCRATCH_DIR` (following `/opt/Orca/resources/native-chat-visuals/skills/orca-chat-visuals/SKILL.md`: full-width, no outer side padding or border, no `100vh`, Orca theme tokens on the toolbar with a crisp white Gmail canvas for dark-on-white clipboard copy) and prints `ORCA_VISUAL: ::orca-visual{file="..." title="..."}`.
 4. **Deliver to the user:**

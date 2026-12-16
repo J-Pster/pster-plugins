@@ -1,6 +1,7 @@
 ---
 name: email-ui-change
-description: "Builds a concise, peer-to-peer before-and-after UI/UX change email in English for a co-founder (Kermit), using BLUF + Minto Pyramid + Smart Brevity with a bold CTA up front, no sign-off, side-by-side Before/After PNG comparisons, rendered inline directly in Orca chat (with a local copy-ready Gmail HTML draft page for one-click copy with embedded images), always using the [DESIGN CHANGE] subject format and linted through write-like-human and writing-rules. Use when the user asks for an email showing UI before/after changes, e.g. \"/email-ui-change\", \"manda o antes e depois pro meu socio\", \"email de mudanca de UI\", \"email pro Kermit com os prints\", \"design change email\", \"before and after email\"."
+description: Draft BLUF before-and-after UI change emails with side-by-side PNG comparisons, linted via writing-rules.
+disable-model-invocation: true
 ---
 
 # Email UI Change (`/email-ui-change`)
@@ -30,8 +31,8 @@ Never bury the lede or build up chronologically. Put the decision, ask, and core
 - **Always apply `write-like-human` and pass `writing-rules`:**
   - Save the plain-text body (without the Subject line) to `<scratch>/email-body.txt` and run:
     ```bash
-    node /home/jpster/.agents/skills/writing-rules/scripts/cli.ts <scratch>/email-body.txt
-    python3 /home/jpster/.agents/skills/writing-rules/scripts/measure_voice.py <scratch>/email-body.txt
+    node ~/.agents/skills/writing-rules/scripts/cli.ts <scratch>/email-body.txt
+    python3 ~/.agents/skills/writing-rules/scripts/measure_voice.py <scratch>/email-body.txt
     ```
   - Iterate until `PASS (0 error(s), 0 warning(s))`.
   - Zero em/en dashes, zero semicolons, zero inline colons inside sentences, zero AI hype words (`seamless`, `robust`, `leverage`), zero contrast frames ("not X, it's Y").
@@ -62,7 +63,7 @@ Examples:
    - Capture or locate matching `before` and `after` PNGs for every changed screen (use `adb exec-out screencap -p` for mobile or browser screenshots for web).
    - For mobile dev-login captures that have a top OS status bar + amber `Signed in as` banner, set `crop_top_pct: 0.095` in the spec so the comparison images look clean. For web captures, set `crop_top_pct: 0`.
 2. **Draft & lint the email copy:**
-   - Write the top intro (`BLUF` + bold CTA, no greeting, no sign-off, no `Change reasons:`) to `<artifactDir>/scratch/email-body.txt` and run `node /home/jpster/.agents/skills/writing-rules/scripts/cli.ts <artifactDir>/scratch/email-body.txt` until `PASS (0 error(s), 0 warning(s))`.
+   - Write the top intro (`BLUF` + bold CTA, no greeting, no sign-off, no `Change reasons:`) to `<artifactDir>/scratch/email-body.txt` and run `node ~/.agents/skills/writing-rules/scripts/cli.ts <artifactDir>/scratch/email-body.txt` until `PASS (0 error(s), 0 warning(s))`.
 3. **Generate side-by-side PNGs + Local Gmail HTML Draft:**
    - Write a JSON spec file `<artifactDir>/scratch/email-spec.json`:
      ```json
@@ -83,7 +84,7 @@ Examples:
      ```
    - Run the bundled generator:
      ```bash
-     python3 /home/jpster/.agents/skills/email-ui-change/scripts/build-email-draft.py --spec <artifactDir>/scratch/email-spec.json
+     python3 ~/.agents/skills/email-ui-change/scripts/build-email-draft.py --spec <artifactDir>/scratch/email-spec.json
      ```
    - **Gmail 20 MB budget & lossless-sharp UI compression (built-in):** `build-email-draft.py` automatically compresses every comparison image as adaptive **PNG-8 (256 colors, no dither, `optimize=True`, `compress_level=9`)** (keeping sharp UI text with zero JPEG ringing artifacts and typically cutting size by 50 to 75%), accounts for the ~33% Base64 MIME overhead, and automatically steps down resolution/palette only if the combined MIME payload would exceed **20 MB** (fails loudly if even minimum tier would exceed Gmail's limit).
    - Visually inspect at least one generated comparison PNG with `read_file` to verify cropping, sharpness, and alignment.

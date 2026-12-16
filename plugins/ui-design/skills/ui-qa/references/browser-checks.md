@@ -39,7 +39,7 @@ Test at **`390×844`** (standard phone) and **`320×568`** (compact phone / 200%
 - **Canvas / WebGL:** if the UI renders charts or shaders, confirm the canvas draws non-blank pixels and test fallback behavior when WebGL context creation fails (`getContext('webgl2') -> null`). Keep concurrent live WebGL contexts `<= 4`.
 
 ## 5. Form Validation Recovery Cycle
-Never test only the happy path or only the error state — run the full cycle:
+Never test only the happy path or only the error state - run the full cycle:
 1. Submit empty or invalid input → verify clear error message appears, is linked via `aria-describedby`, and focus moves to the first invalid field.
 2. Correct the value and blur/submit → verify the error message AND red error border/icon disappear completely.
 3. Navigate away (previous step / another tab) and return → verify no stale error banner or orphaned red field border lingers.

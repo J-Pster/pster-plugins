@@ -17,13 +17,13 @@ Write for the **intersection of failure modes** across all three frontier famili
 
 Because attention peaks at the **start** and **end** of context and dips 20%–50% in the middle:
 
-1. **Top (Primacy — highest recall):**
+1. **Top (Primacy - highest recall):**
    - Global: Communication & decision rules + Task-Sizing Gate (Tier 0 / 1 / 2).
    - Repo Root: Exact copy-pasteable Commands table + 3-tier Boundaries (**Always / Ask First / Never**).
-2. **Middle (Minimal — keep thin):**
+2. **Middle (Minimal - keep thin):**
    - Non-discoverable invariants and gotchas (1 line each, with 1-clause *why*).
    - Compressed pointer index with **explicit conditional read triggers** (*"Before touching `src/billing/`, read `docs/billing-invariants.md`"*). Never paste code snippets or directory trees.
-3. **Bottom (Recency — last thing before generation):**
+3. **Bottom (Recency - last thing before generation):**
    - **Executable Verification Loop:** exact proof required before claiming done.
    - **Escape Hatch:** what to do when blocked so the agent stops cleanly instead of inventing mocks or weakening tests.
 
@@ -58,7 +58,7 @@ Because attention peaks at the **start** and **end** of context and dips 20%–5
 ## 4. Formatting & Syntax Rules
 
 - **Markdown first (95%):** Headings, concise bullets, compact tables. Lowest token overhead and natively parsed by every model.
-- **Selective XML (5%):** Use XML tags (`<constraints>`, `<verification_loop>`) only when isolating strict data/instruction boundaries or conditional triggers — never wrap raw XML/HTML code inside them.
+- **Selective XML (5%):** Use XML tags (`<constraints>`, `<verification_loop>`) only when isolating strict data/instruction boundaries or conditional triggers - never wrap raw XML/HTML code inside them.
 - **Line budgets:**
   - Global rules (`~/.agents/AGENTS.md`): **40–80 lines** (hard warn >80, fail >120).
   - Repo root (`./AGENTS.md`): **60–150 lines** (hard ceiling <200 lines / <8 KB).

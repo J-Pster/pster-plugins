@@ -1,6 +1,7 @@
 ---
 name: commit-pr
-description: Commits all session work on the current non-main feature/worktree branch, pushes that branch to origin over HTTPS, and opens (or reuses) a Pull Request targeting main without ever merging into main/master. Use when the user wants to save work on their branch remotely and track it with a PR, e.g. "/commit-pr", "commita e abre um PR", "salva a branch e cria PR", "commit and open PR", "save branch with PR", "sobe a branch e abre PR pra main".
+description: Commit session work on a non-main branch, push over HTTPS, and open or reuse a PR targeting main.
+disable-model-invocation: true
 ---
 
 # Commit, Push Branch, and Open PR (Never Merge to Main)

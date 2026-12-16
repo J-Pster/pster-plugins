@@ -1,6 +1,6 @@
 # Context Gardening Cadence & CI Automation
 
-Treat `AGENTS.md`, global rules, and scoped rules as **production configuration code** — high-churn files that silently rot whenever paths, scripts, or dependencies change.
+Treat `AGENTS.md`, global rules, and scoped rules as **production configuration code** - high-churn files that silently rot whenever paths, scripts, or dependencies change.
 
 ## Four-Cadence Maintenance Loop
 
@@ -18,7 +18,7 @@ Run `garden-lint.mjs --repo . --strict` in CI on two triggers:
 
 Install using `${CLAUDE_SKILL_DIR}/templates/garden-lint.yml`.
 
-### 3. Bi-Weekly / Monthly (Doc-Gardening Sweep — OpenAI Harness Pattern)
+### 3. Bi-Weekly / Monthly (Doc-Gardening Sweep - OpenAI Harness Pattern)
 Run a lightweight scheduled or manual gardening pass:
 1. Run `garden-lint.mjs --repo . --json`.
 2. Diff `AGENTS.md` + `docs/` against the last 2–4 weeks of merged PRs.
@@ -26,5 +26,5 @@ Run a lightweight scheduled or manual gardening pass:
 
 ### 4. Quarterly & On Major Model Upgrades (Model-Upgrade Pruning + Skill Audit)
 - **Model-Upgrade Pruning:** Newer frontier models handle behaviors that older models needed explicit instructions for. Remove rules that fail the Miss Test on the current default model.
-- **Memory Curation:** Audit auto-memory (`MEMORY.md`, 200-line/25 KB cap) and cross-session memory stores — promote proven team invariants into git/tooling and delete stale session notes.
+- **Memory Curation:** Audit auto-memory (`MEMORY.md`, 200-line/25 KB cap) and cross-session memory stores - promote proven team invariants into git/tooling and delete stale session notes.
 - **Skill Budget Audit:** Run `garden-lint.mjs --global --skills` to keep global auto-discoverable skills ≤35 and total metadata ≤8,000–12,000 chars.

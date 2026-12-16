@@ -1,20 +1,20 @@
 ---
 name: ui-explore
-description: UI exploration workflows for divergent 3-5 variant prototyping behind a lightweight floating keyboard switcher (1-N, arrows, R replay, ?v=2 URL persistence) and clean 1:1 screenshot-to-UI recreation with same-size rendered comparison. Use when exploring multiple design directions before committing or implementing an existing screenshot/mockup faithfully, or when the user says "prototipa 3 opções", "me mostra variações", "explora direções de UI", "recria esse print", "transforma essa imagem em código", "prototype variants", "explore UI directions", "show me options", "image to UI", "match this mockup 1:1", "build this screenshot".
+description: Prototype 3-5 divergent UI directions behind a keyboard switcher or recreate a target screenshot 1-to-1.
 ---
 
 # UI Explore
 
-Two complementary exploration modes — use **Mode A** when the visual direction is still open, and **Mode B** when a concrete target screenshot or mockup already exists.
+Two complementary exploration modes - use **Mode A** when the visual direction is still open, and **Mode B** when a concrete target screenshot or mockup already exists.
 
-- **Mode A — Divergent Variant Prototyping:** build 3–5 genuinely different structural/aesthetic directions behind a removable floating keyboard switcher → read `references/variant-picker.md`.
-- **Mode B — 1:1 Screenshot-to-UI:** recreate a supplied screenshot or mockup faithfully at its exact viewport before adapting responsively → read `references/image-to-ui.md`.
+- **Mode A - Divergent Variant Prototyping:** build 3–5 genuinely different structural/aesthetic directions behind a removable floating keyboard switcher → read `references/variant-picker.md`.
+- **Mode B - 1:1 Screenshot-to-UI:** recreate a supplied screenshot or mockup faithfully at its exact viewport before adapting responsively → read `references/image-to-ui.md`.
 
 ---
 
 ## Mode A: Divergent Prototyping
 
-0. **Scope gate — existing UI vs. net-new/full redesign (mandatory):**
+0. **Scope gate - existing UI vs. net-new/full redesign (mandatory):**
    - When modifying a **screen or component that already exists**, **hold back**: first inspect and render the **current UI as-is** (via `ui-show` / real source code), then propose **small, surgical, incremental variations** that preserve the existing layout, chrome, density, and visual grammar.
    - **Never** propose a full UI refactor, layout overhaul, or new component architecture on an existing screen unless the user **explicitly** asks for a full redesign/refactor.
    - Only vary layout geometry broadly when the surface is net-new or the user explicitly asks for a full redesign.

@@ -48,5 +48,5 @@ Clear spatial and state rules prevent frustrating web and mobile flows:
 ## 3. Optimistic vs Authoritative State Updates
 
 - **Optimistic updates (instant UI feedback + rollback on error):** use ONLY for low-stakes, easily reversible edits (likes, bookmarks, toggling a checkbox, renaming a draft, reordering a list). Always implement rollback + error toast if the request fails.
-- **Authoritative updates (wait for server confirmation):** required for consequential or irreversible actions (payments, role/permission changes, billing updates, destructive deletes, publishing). Disable re-submission while in flight (keep visible button text stable — swap label in place with reserved width).
+- **Authoritative updates (wait for server confirmation):** required for consequential or irreversible actions (payments, role/permission changes, billing updates, destructive deletes, publishing). Disable re-submission while in flight (keep visible button text stable - swap label in place with reserved width).
 - **Guard against race conditions / stale polls:** when combining optimistic UI with polling or live refetching, track in-flight mutation IDs (or version stamps) so an older poll response cannot overwrite a newer user action and cause flicker.

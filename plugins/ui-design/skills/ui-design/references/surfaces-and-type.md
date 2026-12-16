@@ -25,7 +25,7 @@ Geometric centering often looks off-balance to human eyes. Adjust by `1–2px` w
 
 ## 3. Shadows for Elevation, Borders for Structure
 
-Declare elevation **once** — never stack a heavy 1px solid border under a wide soft shadow.
+Declare elevation **once** - never stack a heavy 1px solid border under a wide soft shadow.
 
 - **Light mode elevated surfaces (cards, popovers, dropdowns):** use a 3-layer neutral shadow (crisp 1px ring + subtle lift + ambient depth) instead of a flat border:
   ```css
@@ -90,6 +90,6 @@ Tailwind: `outline outline-1 -outline-offset-1 outline-black/10 dark:outline-whi
 ## 7. Dark Mode & OKLCH Contrast Discipline
 
 - **Set `color-scheme: dark` on `<html>`** for dark themes (fixes native scrollbars, date pickers and controls), and explicitly style `<select>` `background-color` + `color` to avoid Windows white-on-white dark-mode bugs.
-- **`:root` token pairing pitfall:** if you override any color token on `:root`, pair it with a dark-mode override too — a light-theme `:root` ink override leaks onto dark surfaces and produces dark-on-dark text.
+- **`:root` token pairing pitfall:** if you override any color token on `:root`, pair it with a dark-mode override too - a light-theme `:root` ink override leaks onto dark surfaces and produces dark-on-dark text.
 - **Three-axis dark-mode typography compensation:** light text on dark backgrounds blooms optically. Compensate gently across all three axes: slightly more line-height, a touch more letter-spacing (`+0.005em`–`+0.01em`), and avoiding ultra-thin weights (`<400` on body).
 - **OKLCH contrast tuning:** when deriving `--muted` or `--accent-ink` tokens, mix toward `--ink` (in OKLCH) until contrast hits `>= 4.6:1` on **both** `--bg` and `--surface` (prefer APCA perceptual contrast check when available). Taper chroma as lightness approaches extremes (`L > 0.9` or `L < 0.2`) so pastel highlights and dark fills never look muddy or neon.

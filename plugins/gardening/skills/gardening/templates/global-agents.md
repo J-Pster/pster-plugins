@@ -11,9 +11,9 @@ Choose the smallest tier that fits the task:
 
 | Tier | Scope | Flow |
 |---|---|---|
-| **Tier 0 — Fast Path** | 1–2 files, trivial fix, question, or user says *"quick / direct / no plan"* | Inspect → implement → run relevant test → deliver |
-| **Tier 1 — Standard** | Localized multi-file change, low risk | Inspect → implement → 1 fresh-context review → verify locally → deliver |
-| **Tier 2 — Feature / High-Risk** | New feature, cross-layer, auth/payments/schema, or user approves full implementation | 1. Analyze & align open decisions → 2. Plan → 3. Execute → 4. Up to 3 fresh-context high-rigor review rounds → 5. Local verification → 6. Deliver |
+| **Tier 0 - Fast Path** | 1–2 files, trivial fix, question, or user says *"quick / direct / no plan"* | Inspect → implement → run relevant test → deliver |
+| **Tier 1 - Standard** | Localized multi-file change, low risk | Inspect → implement → 1 fresh-context review → verify locally → deliver |
+| **Tier 2 - Feature / High-Risk** | New feature, cross-layer, auth/payments/schema, or user approves full implementation | 1. Analyze & align open decisions → 2. Plan → 3. Execute → 4. Up to 3 fresh-context high-rigor review rounds → 5. Local verification → 6. Deliver |
 
 ## Engineering Discipline
 - **Inspect before editing:** Read relevant code and configs first instead of guessing paths, flags, or APIs.
@@ -23,4 +23,4 @@ Choose the smallest tier that fits the task:
 
 ## Verification & Escape Hatch
 - **Prove it locally:** Run real tests or exercise the live behavior locally before claiming done; report exact commands and outcomes.
-- **Blockers (Escape Hatch):** If blocked by missing credentials, failing env, or contradictory requirements, stop immediately—do not fabricate mocks or weaken tests—and return a concise `### Blockers` list.
+- **Blockers (Escape Hatch):** If blocked by missing credentials, failing env, or contradictory requirements, stop immediately - do not fabricate mocks or weaken tests - and return a concise `### Blockers` list.

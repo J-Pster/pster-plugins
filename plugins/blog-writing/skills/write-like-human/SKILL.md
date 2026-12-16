@@ -1,6 +1,7 @@
 ---
 name: write-like-human
-description: Writes, rewrites or reviews any kind of text (email, message, LinkedIn or forum post, README section, cover letter, bio, product page copy, proposal, essay, announcement) so it reads as written by a person and not by AI, using every good-writing rule of the blog-writing plugin (the same catalog, lint and AI judge the blog uses) plus the process that makes text human (gather facts, interview for concrete detail, outline, write in the author's voice, test in a loop). Use when João asks to "escreve um texto", "escreve como humano", "escreve sem cara de IA", "deixa esse texto humano", "reescreve isso pra não parecer IA", "revisa esse texto", "melhora esse texto", "write this like a human", "make this not sound like AI", "humanize this text", or asks for any written piece that is not a blog post. For a post on joaopster.com use write-blog-post; to republish a post use republish-blog-post.
+description: Write, rewrite, or review non-blog prose to read naturally using anti-slop lint and AI judge loops.
+disable-model-invocation: true
 ---
 
 # Write like a human

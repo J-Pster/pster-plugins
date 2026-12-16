@@ -1,6 +1,6 @@
 ---
 name: deterministic-parity
-description: Deterministic completeness and parity audit using script-based extraction and set difference (Expected \ RealSupply \ Allowlist = 0) across any two-sided or multi-layer contract: cross-repo/cross-platform feature parity (web vs mobile, desktop vs web), language/runtime ports and forks (Node/Electron -> Rust/Tauri, v1 -> v2), UI-to-backend RPC/IPC/API wiring, and zombie-stub/hollow-supply detection. Strictly bans LLM prose-reading parity rounds. Use whenever asked to find everything missing, audit feature parity, list everything left for an MVP, verify a port/rewrite, or eliminate hidden stubs and cross-layer drift.
+description: Audit cross-platform, port, or UI-to-backend parity via deterministic script extraction and stub checks.
 ---
 
 # Deterministic Surface & Contract Parity
@@ -31,8 +31,8 @@ Every completeness problem has two sides and one fatal trap:
 
 Because of this trap, every item in `Expected` may end in **only two legal states** (eliminating "zombie features" that look clickable in the UI but fail or lie):
 
-1. **`REAL_SUPPLY`** — wired end-to-end to real behavior, verified by a real integration test (not a mocked bridge).
-2. **`EXPLICIT_EXCLUSION`** — recorded in a versioned allowlist **and** hidden/gated from the user-facing surface (e.g., behind a feature flag), never left as a broken button.
+1. **`REAL_SUPPLY`** - wired end-to-end to real behavior, verified by a real integration test (not a mocked bridge).
+2. **`EXPLICIT_EXCLUSION`** - recorded in a versioned allowlist **and** hidden/gated from the user-facing surface (e.g., behind a feature flag), never left as a broken button.
 
 Anything else (`MISSING`, `PHANTOM_CALL`, `HOLLOW_STUB`, `WRONG_LAYER_REJECT`, `PROXY_FALLBACK`) is a **Gap**.
 
@@ -74,11 +74,11 @@ Write or adapt a zero-dependency Node/Python extractor script (starting from `${
      - `Expected \ RealSupply` (what is missing or broken)
      - `CallerStrings \ ServerHandlers` (phantom calls that fail with `method_not_found`)
      - `RealSupply \ Expected` (handlers already built on the backend that are simply unwired)
-   - **Axis 1B (Field-Level Payload & Response Diff):** Existence of an operation name is NOT enough — field drift (`project` vs `projectId`, dropped `dryRun`, enum `'vault'` vs `'orca'`) silently breaks working-looking handlers!
+   - **Axis 1B (Field-Level Payload & Response Diff):** Existence of an operation name is NOT enough: field drift (`project` vs `projectId`, dropped `dryRun`, enum `'vault'` vs `'orca'`) silently breaks working-looking handlers!
      - Extract request keys sent by callers vs keys read/deserialized by the target handler: require **`SentKeys \ AcceptedKeys = 0`** (catches silently ignored parameters).
      - Extract response keys/literals consumed by the UI vs keys produced by the target handler: require **`ConsumedKeys \ ProducedKeys = 0`** (catches undefined reads and broken enum branches).
      - Prefer single-source-of-truth generated types (e.g., `ts-rs`, OpenAPI, Protobuf) typing `call<K extends keyof MethodMap>(method: K, params: MethodMap[K]['params']): Promise<MethodMap[K]['result']>` so field drift fails at compile time.
-     - Complement static checks with **Real-Boundary Round-Trip Tests** (real client/bridge talking to the real compiled server/store over real serialization — NEVER only unit-testing the client against a mocked transport!). For proving that tests actually observe behavior and fail when broken, pair with the `behavior-contract` skill.
+     - Complement static checks with **Real-Boundary Round-Trip Tests** (real client/bridge talking to the real compiled server/store over real serialization; NEVER only unit-testing the client against a mocked transport!). For proving that tests actually observe behavior and fail when broken, pair with the `behavior-contract` skill.
 
 2. **Axis 2: Entry Points, Routes & Visible Surfaces**
    - Extract every route, nav item, settings hub/section, modal, deep-link contract, or CLI entry point.

@@ -1,6 +1,7 @@
 ---
 name: behavior-contract
-description: Prove deterministically that a feature works, not only that it exists. Builds a behavior contract ledger (Gap = Expected \ ProvenClaims \ Exclusions \ KnownGaps = 0) where Expected is extracted from code by script (rejection sites, routes, exported entry points), every claim is bound to a tagged test, and every test is proven able to fail by a named source mutation that a script applies and reverts. Use when asked "how do I know login/payment/X really works", "are these tests real or hollow", "garantir que funciona", "prove this feature", "sanity checks are not enough", to gate a critical flow (auth, money, permissions) in CI, or to replicate such a gate on another feature or repo.
+description: Prove features work deterministically via extracted claims, tagged tests, and mutation controls in CI.
+disable-model-invocation: true
 ---
 
 # Behavior Contract
@@ -28,7 +29,7 @@ useful as a smoke test; it does not prove the refusals, and nothing proves the c
 ## The tool
 
 `${CLAUDE_SKILL_DIR}/scripts/behavior-contract.mjs`, zero dependencies, Node 20+. Copy it (and its
-`behavior-contract.test.mjs`) into the target repo, for example `scripts/behavior-contract/`, so CI does
+`behavior-contract.test.mjs`) into the target repo, for example `<repo>/scripts/behavior-contract/`, so CI does
 not depend on this plugin. The copy here is the source of truth: change it here, re-copy.
 
 ```

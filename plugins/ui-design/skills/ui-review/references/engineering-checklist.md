@@ -46,7 +46,7 @@ Framework-agnostic craft checklist distilled from production web-interface stand
 
 ## 5. Surfaces, Typography & Images
 - Nested radii are concentric (`outer = inner + padding`, escape hatch `> 24px`).
-- Elevation declared once (border OR layered shadow — never heavy border + wide shadow).
+- Elevation declared once (border OR layered shadow - never heavy border + wide shadow).
 - Images/avatars on matching backgrounds use pure black/white inset `outline` (`outline-offset: -1px`), explicit `width`/`height` or `aspect-ratio` (prevents CLS), `object-fit: cover`, and descriptive `alt` (or `alt=""` if decorative).
 - Above-the-fold hero images are eager/priority-loaded; below-the-fold images use `loading="lazy"`.
 - `tabular-nums` applied to live counters, timers, numeric table columns and changing prices.

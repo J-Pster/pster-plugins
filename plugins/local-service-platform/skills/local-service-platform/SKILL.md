@@ -1,6 +1,7 @@
 ---
 name: local-service-platform
-description: Installs and configures a "local service platform" in any repository, one dependency-free Node CLI (svc.mjs) that starts, stops, restarts, status-checks and tails the logs of every local dev service in dependency order with health checks (docker compose databases, APIs, web dev servers, Expo Metro, workers, one-shot steps like migrations and seeds), Windows-safe. Detects the project's services, copies the runtime, writes services.json, then runs and verifies it. Use when the user says "sobe tudo localmente", "cria um svc.mjs", "um comando pra subir todos os serviços", "sobe o banco, a API e o front em ordem", "orquestra os serviços locais", "start all services in order", "local service platform", "one command to run the whole stack locally", "dev services CLI", or asks to replace a pile of terminals, npm scripts and docker commands with one start/stop/status tool. Not for production deploys, CI pipelines or Kubernetes.
+description: Install and configure a dependency-free svc.mjs CLI to orchestrate local dev services with health checks.
+disable-model-invocation: true
 ---
 
 # Local service platform

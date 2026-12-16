@@ -6,7 +6,7 @@ Target `CLS = 0` on load and zero unexpected shifts after user input. Any shift 
 
 ## 1. Images, Media & Embeds
 - **Always reserve space upfront:** set explicit `width` + `height` attributes (or CSS `aspect-ratio` on a sized wrapper) on every `<img>`, `<video>`, `<iframe>`, chart and ad/embed container.
-- **Skeletons mirror final geometry:** match exact line count, height, padding and aspect ratio of the loaded component — a 40px skeleton replaced by a 140px card creates massive CLS.
+- **Skeletons mirror final geometry:** match exact line count, height, padding and aspect ratio of the loaded component - a 40px skeleton replaced by a 140px card creates massive CLS.
 
 ## 2. Web Fonts (FOUT / Metric Mismatch)
 - Preload critical primary fonts and pair with fallback font metric overrides (`size-adjust`, `ascent-override`, `descent-override`, `line-gap-override`) or `next/font` / framework metric matching so fallback and webfont occupy identical line heights and widths.

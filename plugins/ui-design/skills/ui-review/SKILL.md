@@ -1,17 +1,17 @@
 ---
 name: ui-review
-description: Three-layer UI review and anti-slop finish gate combining a zero-dependency deterministic static linter (ui-slop-check.mjs), an 85-rule engineering and accessibility code audit (file:line output), and a separate-context fresh-eyes UX critique (Nielsen 10 heuristics, 5 personas, Cowan cognitive load, 1 finding per round). Use when reviewing, auditing or critiquing frontend code or rendered screens before shipping, or when the user says "revisa minha UI", "audita essa tela", "checa cara de IA", "critica esse design", "roda o lint de UI", "review my UI", "audit UI", "check for AI slop", "critique this screen", "run the UI finish gate".
+description: Run a three-layer UI finish gate combining static anti-slop lint, 85-rule engineering audit, and UX critique.
 ---
 
 # UI Review
 
 > **Paths:** commands below use `${CLAUDE_SKILL_DIR}` for this skill's own folder. Claude Code expands it automatically. In any other agent, replace `${CLAUDE_SKILL_DIR}` with the folder this `SKILL.md` was loaded from (for example `~/.agents/skills/ui-review`).
 
-A three-layer UI finish gate: **mechanical lint → surgical engineering audit → separate-context UX critique**. Match the project's existing styling system and font family — never invent churn.
+A three-layer UI finish gate: **mechanical lint → surgical engineering audit → separate-context UX critique**. Match the project's existing styling system and font family - never invent churn.
 
 Read references on demand:
-- `references/engineering-checklist.md` — ~85 framework-agnostic rules (a11y, focus, forms, typography, overflow, images, touch/drag, dark mode, i18n, hydration).
-- `references/ux-critique.md` — Separate-context critic loop (1 finding/round, max 3 rounds), Nielsen 10 Heuristics (0–4 with `n/a` renormalization), 5 testing personas, Cowan `<= 4` cognitive load checklist, and fresh-eyes finish disposition.
+- `references/engineering-checklist.md` - ~85 framework-agnostic rules (a11y, focus, forms, typography, overflow, images, touch/drag, dark mode, i18n, hydration).
+- `references/ux-critique.md` - Separate-context critic loop (1 finding/round, max 3 rounds), Nielsen 10 Heuristics (0–4 with `n/a` renormalization), 5 testing personas, Cowan `<= 4` cognitive load checklist, and fresh-eyes finish disposition.
 
 ---
 
@@ -71,14 +71,14 @@ src/components/Badge.tsx ✓ pass
 `Approve` | `Needs changes` | `Block`
 ```
 
-Never imply an uninspected category passed — mark it `Not assessed`.
+Never imply an uninspected category passed - mark it `Not assessed`.
 
 ---
 
 ## Layer 3: Separate-Context Visual & UX Critique (For Rendered Screens)
 
-Do **not** grade your own render when accuracy matters — the agent that wrote the code anchors on what it built. When rendered screenshots or live views exist:
+Do **not** grade your own render when accuracy matters - the agent that wrote the code anchors on what it built. When rendered screenshots or live views exist:
 1. Follow `references/ux-critique.md`.
 2. Spawn a **fresh, read-only critic subagent** (or separate review pass) that inspects screenshots **before** seeing Layer 1 linter output so holistic UX judgment stays unanchored.
 3. For iterative visual fixes, use the **1-finding-per-round protocol** (`Task truth → States → Contract → Structure → Finish`, max 3 rounds, keep the best candidate rather than the last).
-4. For pre-ship sign-off, emit a strict 4-word disposition (`recapture | rebuild | fix | ship`) — any claimed fix not visible in the latest screenshot remains unresolved.
+4. For pre-ship sign-off, emit a strict 4-word disposition (`recapture | rebuild | fix | ship`) - any claimed fix not visible in the latest screenshot remains unresolved.

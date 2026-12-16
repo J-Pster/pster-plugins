@@ -7,14 +7,14 @@ Use when evaluating rendered screenshots, live UI, or pre-ship builds. Never rel
 ## 1. The Separate-Context Critic Loop (Iterative Polish)
 
 When refining a rendered screen visually:
-1. **Use fresh eyes.** Spawn a separate, read-only critic subagent (with only the UI contract, visitor mode, and rendered screenshots — **not** the builder's narration and **not** static linter output yet, so holistic judgment stays unanchored).
+1. **Use fresh eyes.** Spawn a separate, read-only critic subagent (with only the UI contract, visitor mode, and rendered screenshots - **not** the builder's narration and **not** static linter output yet, so holistic judgment stays unanchored).
 2. **Walk this 5-level priority cascade and STOP at the first level with a material defect:**
-   1. **Task truth** — Can the user immediately see what this screen is for and take the primary action?
-   2. **States** — Are loading, empty, error, disabled and edge states honest and unbroken?
-   3. **Contract** — Does it obey the locked tokens, visitor mode and visual authority?
-   4. **Structure** — Hierarchy, alignment, density, spacing rhythm, mobile/desktop fit, no collisions or clipping.
-   5. **Finish** — Concentric radii, optical alignment, shadows/outlines, icon weights, micro-copy, dark-mode contrast.
-3. **Return exactly ONE material finding — or `nothing material`.**
+   1. **Task truth** - Can the user immediately see what this screen is for and take the primary action?
+   2. **States** - Are loading, empty, error, disabled and edge states honest and unbroken?
+   3. **Contract** - Does it obey the locked tokens, visitor mode and visual authority?
+   4. **Structure** - Hierarchy, alignment, density, spacing rhythm, mobile/desktop fit, no collisions or clipping.
+   5. **Finish** - Concentric radii, optical alignment, shadows/outlines, icon weights, micro-copy, dark-mode contrast.
+3. **Return exactly ONE material finding - or `nothing material`.**
    - No numeric score padding, no praise, no laundry list of 12 tiny nits.
    - Fix that single highest-leverage defect, re-render, and repeat for **at most 3 rounds**.
    - **Keep the best candidate, not automatically the last** (if round 3 regresses clarity, revert to round 2).
@@ -65,7 +65,7 @@ For final sign-off on rendered captures (desktop + mobile + dark mode if support
   - **GROUND:** whitespace balance, margins, viewport fit, zero clipping or orphan overlaps.
 - **Evidence rule:** the builder's narration of what was fixed is **not** evidence. Any claimed fix that is not visibly verified in the latest screenshots stays **unresolved**.
 - Emit one of four exact dispositions:
-  - `ship` — no material defects across all checked viewports and states.
-  - `fix` — local defects clearly itemized; fix and recapture.
-  - `rebuild` — structural or visitor-mode failure that polishing cannot rescue.
-  - `recapture` — missing viewports, stale screenshots, or broken capture; cannot judge yet.
+  - `ship` - no material defects across all checked viewports and states.
+  - `fix` - local defects clearly itemized; fix and recapture.
+  - `rebuild` - structural or visitor-mode failure that polishing cannot rescue.
+  - `recapture` - missing viewports, stale screenshots, or broken capture; cannot judge yet.

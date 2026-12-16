@@ -1,6 +1,6 @@
 # Adversarial UI Stress-Testing Catalog
 
-Use realistic worst-case data — never `"aaaaaaa"` placeholder spam.
+Use realistic worst-case data - never `"aaaaaaa"` placeholder spam.
 
 ---
 

@@ -49,7 +49,7 @@ Only after inspecting the script output do you run a targeted semantic pass for 
 
 ## Execution Workflows
 
-### 1. `audit` — Deterministic + Semantic Health Check
+### 1. `audit` - Deterministic + Semantic Health Check
 1. Run `garden-lint.mjs` (`--repo <path>` and/or `--global --skills` with `--json`).
 2. Read `${CLAUDE_SKILL_DIR}/references/smell-catalog.md` for severity thresholds and fix patterns.
 3. Run a targeted semantic review across loaded instruction files for:
@@ -59,12 +59,12 @@ Only after inspecting the script output do you run a targeted semantic pass for 
 4. Output a compact ranked table: `File:Line | Smell | Severity | Target Layer | Exact Fix`.
 5. Ask in plain text (or the runtime's question tool when available) before deleting load-bearing project rules if intent is ambiguous.
 
-### 2. `author` — Write or Rewrite High-Compliance Rules
+### 2. `author` - Write or Rewrite High-Compliance Rules
 1. Inspect the target environment first (`package.json`, build/test scripts, linters, existing `AGENTS.md`/`CLAUDE.md`/`GEMINI.md`/symlinks). Never guess commands or paths.
 2. Read `${CLAUDE_SKILL_DIR}/references/authoring-guide.md` and pick the matching skeleton from `${CLAUDE_SKILL_DIR}/templates/`:
-   - `global-agents.md` — Global SSOT (`~/.agents/AGENTS.md`, target **40–80 lines**)
-   - `repo-agents.md` — Repo root SSOT (`./AGENTS.md`, target **60–150 lines**, hard cap **<200 lines**)
-   - `scoped-rule.md` — Folder/glob-scoped rule (loaded lazily only when touching matching paths)
+   - `global-agents.md` - Global SSOT (`~/.agents/AGENTS.md`, target **40–80 lines**)
+   - `repo-agents.md` - Repo root SSOT (`./AGENTS.md`, target **60–150 lines**, hard cap **<200 lines**)
+   - `scoped-rule.md` - Folder/glob-scoped rule (loaded lazily only when touching matching paths)
 3. Enforce **U-shaped ordering**:
    - **Top (Primacy):** Core style / exact runnable commands / 3-tier boundaries (**Always / Ask First / Never**).
    - **Middle (Minimal):** Non-obvious invariants + pointer index with explicit read triggers (`Read X before editing Y`).
@@ -76,14 +76,14 @@ Only after inspecting the script output do you run a targeted semantic pass for 
 5. Make `AGENTS.md` canonical and bridge other tools cleanly (see `${CLAUDE_SKILL_DIR}/references/provider-specs.md`).
 6. Re-run `garden-lint.mjs` on the result and verify **0 errors** (and 0 avoidable warnings).
 
-### 3. `promote` — Prose-to-Determinism Promotion Ladder
+### 3. `promote` - Prose-to-Determinism Promotion Ladder
 For every rule that fails the Determinism Gate or Scope Gate:
 1. **Formatting / style / imports / unsafe commands / protected paths** → Move to ESLint/Biome/Ruff, TypeScript/mypy, CI tests, or `PreToolUse` guard hooks, then **delete the prose**. (If dedicated enforcement skills like `codify-correction`, `agent-guard`, or `ratchet-gate` are installed, hand off implementation to them.)
 2. **Domain / folder-specific invariants** → Extract to subdir `AGENTS.md` or glob-scoped rule.
 3. **Repeatable multi-step runbooks (>6 steps)** → Extract to a repo-scoped `SKILL.md` (with `disable-model-invocation: true` for side-effect or manual workflows).
 4. **Universal non-inferable invariant** → Keep 1 crisp line in root `AGENTS.md` (delete 1 stale line if near cap).
 
-### 4. `prune-skills` — Fix Skill Catalog Overflow
+### 4. `prune-skills` - Fix Skill Catalog Overflow
 1. Run `node "${CLAUDE_SKILL_DIR}/scripts/garden-lint.mjs" --skills --json`.
 2. Read `${CLAUDE_SKILL_DIR}/references/skill-budget-triage.md`.
 3. Produce a concrete triage plan ranked by budget savings:
@@ -92,7 +92,7 @@ For every rule that fails the Determinism Gate or Scope Gate:
    - Compress verbose descriptions to ≤130 chars.
    - Collapse flat skill clusters into single domain-router skills.
 
-### 5. `setup-ci` — Automate Gardening
+### 5. `setup-ci` - Automate Gardening
 1. Read `${CLAUDE_SKILL_DIR}/references/cadence-and-ci.md`.
 2. Copy `${CLAUDE_SKILL_DIR}/templates/garden-lint.yml` into `.github/workflows/` (runs on PRs + weekly Monday cron to catch code refactors that break unedited `AGENTS.md` paths/commands).
 3. Verify the CI command runs cleanly locally before committing.

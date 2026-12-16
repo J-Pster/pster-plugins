@@ -1,6 +1,7 @@
 ---
 name: code-comments
-description: Deterministic code-comment hygiene and AI-slop cleanup backed by a zero-dependency Node CLI, closed-universe set difference (Gap = UnresolvedRemove \ Allowlist \ Baseline = 0), SHA-256 AST/token semantic-equivalence proof, B1-B10 vs G1-G8 taxonomy, and bounded parallel worker adjudication on sharded AMBIGUOUS_RESIDUAL packets. Strictly bans whole-repo LLM prose reading to hunt bad comments. Use whenever asked to clean up comments, remove AI comment slop, audit or review code comments, delete commented-out code, enforce a comment ratchet gate in CI, or decide whether to keep or delete a comment ("clean up comments", "remove AI slop comments", "comment hygiene", "comment audit", "limpa os comentários", "remove comentários inúteis", "remove código comentado", "revisa os comentários", "auditoria de comentários", "higiene de comentários").
+description: Audit and clean code comments deterministically via AST proof, B1-B10 taxonomy, and CI ratchet gates.
+disable-model-invocation: true
 ---
 
 # Code Comments Hygiene

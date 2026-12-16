@@ -1,6 +1,6 @@
 ---
 name: explain-from-base
-description: Explains anything (a concept, a decision, a diff, a system, work the agent just did) starting from its foundation, so a person who does not know the base can follow it to the end. Why before how, no term used before it is defined, one concrete case from the person's own scenario, a fixed quick-reference summary and a short self-check. Use when the person says they did not understand, "explica simples", "explica pela base", "não entendi nada", "ELI5", "me ensina", "como isso funciona", "explain from scratch", "I need the foundation first", when they need to learn something before deciding, or when an earlier explanation was too dense or assumed knowledge they do not have. For a full multi-module course, use a course-creation skill instead.
+description: Explain concepts, diffs, or systems from first principles with why before how, defined terms, and examples.
 ---
 
 # Explain from the base

@@ -28,4 +28,4 @@
 ## Verification & Escape Hatch
 
 - **Verify before handoff:** Run the exact test and typecheck commands above for every touched package and report real output.
-- **Escape hatch:** If blocked by missing env vars, failing external services, or contradictory requirements, stop immediately—do not fabricate mocks or bypass checks—and output `### Blockers`.
+- **Escape hatch:** If blocked by missing env vars, failing external services, or contradictory requirements, stop immediately - do not fabricate mocks or bypass checks - and output `### Blockers`.

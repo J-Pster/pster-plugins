@@ -1,6 +1,7 @@
 ---
 name: email-postmortem
-description: "Builds a short, human-sounding, peer-to-peer incident postmortem email in English for a co-founder (Kermit), leading with a green Resolved callout box, a tight plain-English What happened paragraph, a short What changed list, and an optional email-decision block only when a business rule changed, with zero greeting/CTA/sign-off/filler, linted through write-like-human and writing-rules, and rendered inline directly inside Orca (with local Gmail HTML browser fallback). Use when the user asks for an incident postmortem or resolution summary email, e.g. \"/email-postmortem\", \"email post mortem\", \"email de postmortem\", \"manda o post mortem pro Kermit\", \"postmortem email\", \"email avisando que resolvi o problema\"."
+description: Draft peer-to-peer incident postmortem emails with Resolved callout, linted via writing-rules, for Gmail copy.
+disable-model-invocation: true
 ---
 
 # Email Postmortem (`/email-postmortem`)
@@ -29,10 +30,10 @@ Kermit dislikes long emails and anything that reads like an AI template. Keep th
 - **Always run `writing-rules`:**
   - Save the combined plain-text lint copy (`resolution` lines + body text, stripping `## `, `---`, and `**`, **keeping** `- ` list bullets) to `<scratch>/postmortem-email-lint.txt` and run:
     ```bash
-    node /home/jpster/.agents/skills/writing-rules/scripts/cli.ts <scratch>/postmortem-email-lint.txt
+    node ~/.agents/skills/writing-rules/scripts/cli.ts <scratch>/postmortem-email-lint.txt
     ```
   - Iterate until `PASS (0 error(s), 0 warning(s))`.
-  - Run `python3 /home/jpster/.agents/skills/writing-rules/scripts/measure_voice.py <scratch>/postmortem-email-lint.txt` and the AI judge (`writing-rules/scripts/judge.ts`) until all checks pass.
+  - Run `python3 ~/.agents/skills/writing-rules/scripts/measure_voice.py <scratch>/postmortem-email-lint.txt` and the AI judge (`writing-rules/scripts/judge.ts`) until all checks pass.
 
 ## Subject Format (Mandatory)
 
@@ -73,7 +74,7 @@ Examples:
      ```
    - Run the bundled generator:
      ```bash
-     python3 /home/jpster/.agents/skills/email-postmortem/scripts/build-postmortem-email.py --spec <artifactDir>/scratch/postmortem-email-spec.json
+     python3 ~/.agents/skills/email-postmortem/scripts/build-postmortem-email.py --spec <artifactDir>/scratch/postmortem-email-spec.json
      ```
    - When `ORCA_CHAT_SCRATCH_DIR` is set (running inside Orca), the generator automatically writes a unique theme-aware inline HTML visual into `ORCA_CHAT_SCRATCH_DIR` (following `/opt/Orca/resources/native-chat-visuals/skills/orca-chat-visuals/SKILL.md`) and prints `ORCA_VISUAL: ::orca-visual{file="..." title="..."}`.
 4. **Deliver to the user (inline in Orca when available, browser fallback otherwise):**

@@ -1,6 +1,6 @@
 ---
 name: writing-rules
-description: The rules for what good and bad text is on João's blog, in a single catalog (each rule with a bad example, a good example and how it is tested) that the write-blog-post, republish-blog-post and write-like-human skills follow, plus the tests that prove those rules like unit tests, with a deterministic lint (regex, exit code, post-save hook) and a structured AI judge (binary checks with critique and excerpt), in a fix-and-rerun loop. Also creates a new rule from a correction by João and freezes legacy in a baseline that only shrinks. Use when João asks to "ver as regras de texto", "o que é texto bom", "testar o texto", "rodar o lint de texto", "ver se tem cara de IA", "checar o carrossel/post", "transformar essa correção em regra", "adicionar regra de texto", or says "show the writing rules", "lint this text", "does this sound like AI", "turn this correction into a rule", "prose lint", "anti-slop", or when another skill in this plugin says to run the check.
+description: Manage blog and prose writing rules, deterministic anti-slop lint, AI judge checks, and ratchet baselines.
 ---
 
 # Writing rules

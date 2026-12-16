@@ -1,6 +1,6 @@
 ---
 name: ui-qa
-description: Hands-on UI resilience testing combining adversarial worst-case realistic data stress testing (break-ui), an executable Playwright/CDP Cumulative Layout Shift (CLS) hunter with Slow-4G throttling and red-outline before/after video comparison (cls-capture.cjs), and real-browser verification for scroll-reveal traps, Tab-walk focus visibility, mobile 320px/390px collisions and form validation recovery. Use when stress-testing a screen, hunting layout shifts or verifying rendered UI edge cases before shipping, or when the user says "quebra minha UI", "testa casos extremos", "corrige layout shift", "caça CLS", "pula quando carrega", "verifica no navegador", "break my UI", "stress test UI", "fix layout shift", "check CLS", "verify responsive UI".
+description: Stress-test UI resilience with worst-case data, Playwright CLS capture, and responsive browser edge-case checks.
 ---
 
 # UI QA
@@ -9,9 +9,9 @@ description: Hands-on UI resilience testing combining adversarial worst-case rea
 
 Happy-path data hides 80% of real UI bugs. Use the right mode below for the problem at hand:
 
-- **Mode A — Break UI (Adversarial Data Stress Test):** feed realistic worst-case data into the UI to expose overflow, clipping, broken initials, layout collisions and pluralization bugs → read `references/break-catalog.md`.
-- **Mode B — Hunt & Prove CLS Fixes (Layout Shift):** record Slow-4G + 4× CPU videos with red outlines on every moving element, fix the root causes, and prove zero shifts with side-by-side before/after video → read `references/cls-catalog.md` and run `scripts/cls-capture.cjs`.
-- **Mode C — Real-Browser Rendering & A11y Verification:** run mechanized headless probes (`scripts/render-probes.cjs`) for pixel-behind contrast, real Tab-walk `:focus-visible` ring contrast, `elementFromPoint` text occlusion, and `375px` spill/table clipping, plus check scroll-reveal traps, loaded fonts and form validation recovery → read `references/browser-checks.md`.
+- **Mode A - Break UI (Adversarial Data Stress Test):** feed realistic worst-case data into the UI to expose overflow, clipping, broken initials, layout collisions and pluralization bugs → read `references/break-catalog.md`.
+- **Mode B - Hunt & Prove CLS Fixes (Layout Shift):** record Slow-4G + 4× CPU videos with red outlines on every moving element, fix the root causes, and prove zero shifts with side-by-side before/after video → read `references/cls-catalog.md` and run `scripts/cls-capture.cjs`.
+- **Mode C - Real-Browser Rendering & A11y Verification:** run mechanized headless probes (`scripts/render-probes.cjs`) for pixel-behind contrast, real Tab-walk `:focus-visible` ring contrast, `elementFromPoint` text occlusion, and `375px` spill/table clipping, plus check scroll-reveal traps, loaded fonts and form validation recovery → read `references/browser-checks.md`.
 
 ---
 
@@ -35,7 +35,7 @@ Requires `playwright-core`, Chrome/Chromium, and optionally `ffmpeg` for side-by
      routes: ['/', '/dashboard', '/settings'],
      network: 'slow4g', // 'slow4g' | '3g' | false
      settle: 3000,
-     // Optional authenticated session (captured via `login` subcommand — passwords never touch the agent)
+     // Optional authenticated session (captured via `login` subcommand - passwords never touch the agent)
      // storageState: 'auth.json',
      // Optional interactive flows:
      // flows: { 'submit-invalid': { route: '/settings', steps: async (page) => { ... } } }
@@ -47,7 +47,7 @@ Requires `playwright-core`, Chrome/Chromium, and optionally `ffmpeg` for side-by
    ```
    Output goes to `out/layout-shift/before/report.md` + `report.json` + `.webm` videos with red boxes flashing around every moving element.
    - Note: elements in `report.md` are named strictly by CSS selector path, never by inner text, to avoid prompt injection from untrusted page content.
-   - Prioritize any shift marked **`moved an interactive element`** (causes user mis-taps — highest severity).
+   - Prioritize any shift marked **`moved an interactive element`** (causes user mis-taps - highest severity).
 3. Fix each shift using `references/cls-catalog.md`.
 4. Record **after** and generate side-by-side MP4 proofs:
    ```bash

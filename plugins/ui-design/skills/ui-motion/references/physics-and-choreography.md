@@ -41,12 +41,12 @@ export const rubberband = (overshoot, dimension, c = 0.55) =>
 
 ## 3. Multi-Element Choreography
 
-1. **One entrance per container.** Never animate a panel AND stagger its children — pick one.
+1. **One entrance per container.** Never animate a panel AND stagger its children - pick one.
 2. **Uniform stagger is forbidden.** Equal delays (`0, 50, 100, 150, 200ms`) feel mechanical (the group equivalent of `linear`). Use shrinking gaps (`0, 50, 90, 120ms` or `stagger(0.06, { ease: "easeOut" })`).
 3. **Cap long lists.** Stop staggering after ~5 visible items so total entrance stays `<= 300ms` (for product UI: `30–60ms` gaps; for rare marketing heroes: up to `100ms`).
 4. **Exiting elements leave layout flow immediately.** Use `AnimatePresence mode="popLayout"` (or `position: absolute` during exit) so siblings smoothly close the gap *while* the item fades out instead of snapping after exit finishes.
 5. **Exits are simultaneous, shorter, and match entry direction.** Never reverse-stagger exits. Subtle in-place exits travel a fixed short offset (`-12px`, `150ms ease-out`); edge-attached surfaces (drawers, toasts) exit back to their origin edge (`translateY(100%)`). When direction depends on user action (next/prev), pass `custom` direction to **both** `AnimatePresence` and the animated child.
-6. **`AnimatePresence initial={false}`:** add `initial={false}` on mounted lists/tabs/accordions so initial page load does not replay enter animations — *except* when a first-paint entrance is explicitly desired (e.g., toast mounting dynamically).
+6. **`AnimatePresence initial={false}`:** add `initial={false}` on mounted lists/tabs/accordions so initial page load does not replay enter animations - *except* when a first-paint entrance is explicitly desired (e.g., toast mounting dynamically).
 
 ## 4. High-Craft Micro-Interaction Recipes
 
@@ -73,7 +73,7 @@ Swap tiny inline icons smoothly with `scale(0.25 -> 1)`, `opacity(0 -> 1)` and `
   pointer-events: none;
 }
 ```
-With Motion, use `{ type: "spring", duration: 0.3, bounce: 0 }`. For subtle crossfade seams on text/surfaces, `filter: blur(2px)` masks jumps — never animate blur above `20px` (heavy GPU stall, especially Safari).
+With Motion, use `{ type: "spring", duration: 0.3, bounce: 0 }`. For subtle crossfade seams on text/surfaces, `filter: blur(2px)` masks jumps - never animate blur above `20px` (heavy GPU stall, especially Safari).
 
 ### Asymmetric Hold-to-Confirm (`clip-path`)
 ```css

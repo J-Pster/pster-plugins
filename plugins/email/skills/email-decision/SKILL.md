@@ -1,6 +1,7 @@
 ---
 name: email-decision
-description: "Builds a short, genuinely human, first-person technical or product decision email in English for a co-founder (Kermit), styled in plain normal Gmail font with simple bold topic titles, zero divider lines, zero multiple-choice menus, zero greeting/CTA/sign-off, stating what Joao recommends and why straight from his own words, strictly following write-like-human and writing-rules, hardened through a mandatory 3-round, 3-reviewer editorial gate, and rendered inline directly inside Orca chat with one-click Gmail copy. Use when the user asks for an email to align on any technical, product, business-rule, or architecture decision, e.g. \"/email-decision\", \"email de decisao\", \"email pro Kermit sobre a decisao\", \"decision email\", \"manda a decisao por email\", \"email de reflexao\", \"decisao de regra de negocio\", \"alinhar regra de negocio com meu socio\"."
+description: Draft first-person technical or product decision emails for a co-founder, 3-round reviewed, for Gmail copy.
+disable-model-invocation: true
 ---
 
 # Email Decision (`/email-decision`)
@@ -71,9 +72,9 @@ Run Round 1 (substance & voice) -> Round 2 (tighten & de-AI) -> Round 3 (final s
    - Write Draft v1 to `<artifactDir>/scratch/decision-email/body.txt` (plain normal-font bold topic titles, first-person prose, zero `<hr>`, zero `1A/1B` menus, zero greeting/CTA/sign-off).
    - Strip `**` into `lint.txt` and run:
      ```bash
-     node /home/jpster/.agents/skills/writing-rules/scripts/cli.ts <scratch>/lint.txt
-     python3 /home/jpster/.agents/skills/writing-rules/scripts/measure_voice.py <scratch>/lint.txt
-     node /home/jpster/.agents/skills/writing-rules/scripts/judge.ts <scratch>/lint.txt
+     node ~/.agents/skills/writing-rules/scripts/cli.ts <scratch>/lint.txt
+     python3 ~/.agents/skills/writing-rules/scripts/measure_voice.py <scratch>/lint.txt
+     node ~/.agents/skills/writing-rules/scripts/judge.ts <scratch>/lint.txt
      ```
    - Iterate through all 3 reviewer rounds until 3/3 `SIGN-OFF`, `0 error(s), 0 warning(s)`, and `PASS` on every judge check.
 3. **Render the Inline Orca Visual (and browser fallback):**
@@ -88,7 +89,7 @@ Run Round 1 (substance & voice) -> Round 2 (tighten & de-AI) -> Round 3 (final s
      ```
    - Run:
      ```bash
-     python3 /home/jpster/.agents/skills/email-decision/scripts/build-decision-email.py --spec <artifactDir>/scratch/decision-email/spec.json
+     python3 ~/.agents/skills/email-decision/scripts/build-decision-email.py --spec <artifactDir>/scratch/decision-email/spec.json
      ```
 4. **Deliver inline in Orca:**
    - Put the printed `::orca-visual{file="..." title="..."}` on its own line (outside any code block). Outside Orca, output the clickable `file://` link to `email-draft.html`.

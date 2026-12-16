@@ -1,6 +1,7 @@
 ---
 name: git-commit
-description: Creates git commits with conventional commits plus gitmoji, no AI attribution. Two modes. Session mode commits only the files this chat session changed and leaves other agents' and the user's edits untouched. Multi-repo mode commits every dirty repo under a workspace root, matching each changed file to a task id (one commit per task per repo). Use only when the user asks to commit. Triggers - "/commit", "/git-commit", "commita o que você fez", "commit your work", "faz commit só do seu trabalho", "parallel-commit PROJ-123 PROJ-456", "commita tudo por task", "commit all repos by task".
+description: Create conventional git commits with gitmoji and zero AI attribution in session or multi-repo task mode.
+disable-model-invocation: true
 ---
 
 # Git Commit
