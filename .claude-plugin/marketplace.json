@@ -61,6 +61,12 @@
       "source": "./plugins/gardening",
       "description": "Provider-agnostic context gardening for AI coding agents: author, audit, prune, and CI-lint global rules, AGENTS.md/CLAUDE.md/GEMINI.md, path-scoped rules, and skill budgets across Gemini/Antigravity, Claude Code, Codex, Cursor, Windsurf, and Copilot, backed by a zero-dependency Node CLI.",
       "category": "development"
+    },
+    {
+      "name": "youtube",
+      "source": "./plugins/youtube",
+      "description": "Slash-only YouTube transcript workflow (/youtube-mcp) powered by the local @sinco-lab/mcp-youtube-transcript MCP server, with guided setup and IPv4 troubleshooting.",
+      "category": "productivity"
     }
   ]
 }

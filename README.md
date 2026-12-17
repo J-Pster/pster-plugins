@@ -16,6 +16,7 @@ João Pster's [Claude Code](https://code.claude.com) plugin marketplace.
 | [learning](plugins/learning) | Explains any concept, decision or piece of work from its foundation up: why before how, no term before it is defined, one running case from your own scenario, a quick-reference summary and a self-check. | `/plugin install learning@pster-plugins` |
 | [code-comments](plugins/code-comments) | Deterministic code-comment hygiene and AI-slop cleanup (`Gap = UnresolvedRemove \ Allowlist \ Baseline = 0`) with a zero-dependency Node CLI, SHA-256 AST/token semantic-equivalence proof, B1-B10 vs G1-G8 taxonomy, bounded shard adjudication for ambiguous comments, and CI ratchet gates. | `/plugin install code-comments@pster-plugins` |
 | [gardening](plugins/gardening) | Provider-agnostic context gardening for AI coding agents: author, audit, prune, and CI-lint global rules, `AGENTS.md`/`CLAUDE.md`/`GEMINI.md`, path-scoped rules, and skill catalog budgets across Gemini/Antigravity, Claude Code, Codex, Cursor, Windsurf, and Copilot with a zero-dependency Node CLI. | `/plugin install gardening@pster-plugins` |
+| [youtube](plugins/youtube) | Slash-only YouTube transcript workflow (`/youtube-mcp`) powered by the local `@sinco-lab/mcp-youtube-transcript` MCP server, including guided setup and IPv4 troubleshooting. | `/plugin install youtube@pster-plugins` |
 
 ## Use the skills in other agents
 

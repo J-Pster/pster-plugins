@@ -1,0 +1,11 @@
+{
+  "name": "youtube",
+  "displayName": "YouTube",
+  "version": "1.0.0",
+  "description": "Slash-only YouTube transcript workflow (/youtube-mcp) powered by the local @sinco-lab/mcp-youtube-transcript MCP server, with guided setup and IPv4 troubleshooting.",
+  "author": { "name": "João Pster", "url": "https://github.com/J-Pster" },
+  "homepage": "https://github.com/J-Pster/pster-plugins",
+  "repository": "https://github.com/J-Pster/pster-plugins",
+  "license": "MIT",
+  "keywords": ["youtube", "transcript", "mcp", "summary", "video", "captions"]
+}

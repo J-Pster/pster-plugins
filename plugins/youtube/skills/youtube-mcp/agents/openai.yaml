@@ -1,0 +1,5 @@
+interface:
+  display_name: "YouTube MCP"
+  short_description: "Fetch and summarize YouTube transcripts via mcp-youtube-transcript."
+policy:
+  allow_implicit_invocation: false
