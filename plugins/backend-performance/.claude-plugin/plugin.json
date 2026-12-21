@@ -1,0 +1,29 @@
+{
+  "name": "backend-performance",
+  "displayName": "Backend Performance Engineering",
+  "version": "1.0.0",
+  "description": "End-to-end backend performance auditing, bottleneck hunting, and verified optimization for PostgreSQL 15-18, NestJS + TypeORM on Node.js, AWS Cognito auth hot paths, and AWS ECS Fargate / RDS Proxy / ElastiCache Redis / API Gateway / Lambda / SQS infrastructure, backed by zero-dependency deterministic Node CLIs and fresh-context read-only review agents.",
+  "author": {
+    "name": "João Pster",
+    "url": "https://github.com/J-Pster"
+  },
+  "homepage": "https://github.com/J-Pster/pster-plugins",
+  "repository": "https://github.com/J-Pster/pster-plugins",
+  "license": "MIT",
+  "keywords": [
+    "performance",
+    "backend",
+    "postgresql",
+    "nestjs",
+    "typeorm",
+    "nodejs",
+    "cognito",
+    "aws",
+    "rds-proxy",
+    "ecs-fargate",
+    "caching",
+    "benchmarking",
+    "profiling",
+    "bottleneck"
+  ]
+}

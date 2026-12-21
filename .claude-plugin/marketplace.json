@@ -67,6 +67,12 @@
       "source": "./plugins/youtube",
       "description": "Slash-only YouTube transcript workflow (/youtube-mcp) powered by the local @sinco-lab/mcp-youtube-transcript MCP server, with guided setup and IPv4 troubleshooting.",
       "category": "productivity"
+    },
+    {
+      "name": "backend-performance",
+      "source": "./plugins/backend-performance",
+      "description": "End-to-end backend performance auditing, bottleneck hunting, and verified optimization for PostgreSQL 15-18, NestJS + TypeORM on Node.js, AWS Cognito auth hot paths, and AWS ECS/RDS Proxy/Redis/API Gateway/Lambda/SQS infrastructure, backed by deterministic Node CLIs and fresh-context read-only review agents.",
+      "category": "development"
     }
   ]
 }
