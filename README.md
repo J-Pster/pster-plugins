@@ -18,6 +18,7 @@ João Pster's [Claude Code](https://code.claude.com) plugin marketplace.
 | [gardening](plugins/gardening) | Provider-agnostic context gardening for AI coding agents: author, audit, prune, and CI-lint global rules, `AGENTS.md`/`CLAUDE.md`/`GEMINI.md`, path-scoped rules, and skill catalog budgets across Gemini/Antigravity, Claude Code, Codex, Cursor, Windsurf, and Copilot with a zero-dependency Node CLI. | `/plugin install gardening@pster-plugins` |
 | [youtube](plugins/youtube) | Slash-only YouTube transcript workflow (`/youtube-mcp`) powered by the local `@sinco-lab/mcp-youtube-transcript` MCP server, including guided setup and IPv4 troubleshooting. | `/plugin install youtube@pster-plugins` |
 | [dev-test-and-screenshot](plugins/dev-test-and-screenshot) | Exercise local web or mobile features end-to-end, capture real step screenshots without staging or auth screens, validate them with `check-shots.sh`, and present visual proof inline in chat or on Linear, GitHub, or Jira. | `/plugin install dev-test-and-screenshot@pster-plugins` |
+| [backend-performance](plugins/backend-performance) | End-to-end backend performance auditing, bottleneck hunting, and verified optimization for PostgreSQL 15-18, NestJS + TypeORM on Node.js, AWS Cognito auth hot paths, and AWS ECS/RDS Proxy/Redis/API Gateway/Lambda/SQS infrastructure, with deterministic static scanner (`perf-scan.mjs`), pool/capacity calculator (`pool-math.mjs`), and read-only review agents. | `/plugin install backend-performance@pster-plugins` |
 
 ## Use the skills in other agents
 
