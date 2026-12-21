@@ -1,0 +1,96 @@
+{
+  "schemaVersion": 1,
+  "excludeDirs": [
+    "node_modules",
+    "dist",
+    ".angular",
+    ".next",
+    "coverage",
+    ".git",
+    "build",
+    "out"
+  ],
+  "excludePatterns": [
+    "**/*.spec.ts",
+    "**/*.test.ts",
+    "**/*.spec.tsx",
+    "**/*.test.tsx",
+    "**/*.stories.ts",
+    "**/e2e/**",
+    "**/playwright/**"
+  ],
+  "rawTimerAllowedPaths": [
+    "**/realtime/**",
+    "**/*poller*"
+  ],
+  "lazyBoundaries": [
+    {
+      "lib": "@sentry/*",
+      "ownerFiles": [
+        "src/app/core/observability/sentry-init.ts"
+      ],
+      "severity": "P0",
+      "matchSubpaths": true
+    },
+    {
+      "lib": "posthog-js",
+      "ownerFiles": [
+        "src/app/core/observability/posthog-init.ts"
+      ],
+      "severity": "P0",
+      "matchSubpaths": true
+    },
+    {
+      "lib": "jspdf",
+      "ownerFiles": [
+        "src/app/core/pdf/**"
+      ],
+      "severity": "P1",
+      "matchSubpaths": true
+    },
+    {
+      "lib": "pdfjs-dist",
+      "ownerFiles": [
+        "src/app/core/pdf/**"
+      ],
+      "severity": "P1",
+      "matchSubpaths": true
+    },
+    {
+      "lib": "aws-amplify",
+      "ownerFiles": [
+        "src/app/core/realtime/appsync-loader.ts"
+      ],
+      "severity": "P0",
+      "matchSubpaths": true
+    },
+    {
+      "lib": "socket.io-client",
+      "ownerFiles": [
+        "src/app/core/realtime/socket-loader.ts"
+      ],
+      "severity": "P1",
+      "matchSubpaths": true
+    }
+  ],
+  "rules": {
+    "css-oversized-component-style": {
+      "warnBytes": 24576,
+      "errorBytes": 51200
+    },
+    "angular-defer-immediate-storm": {
+      "maxImmediateDeferPerTemplate": 2
+    },
+    "rxjs-uncleaned-subscribe": {
+      "exemptHttpOneShot": false,
+      "scanRootServices": false
+    },
+    "img-missing-dimensions": {
+      "ignoreAspectRatioClass": false
+    },
+    "cjs-or-heavy-barrel-import": {
+      "bannedBarrels": []
+    }
+  },
+  "severityOverrides": {}
+}

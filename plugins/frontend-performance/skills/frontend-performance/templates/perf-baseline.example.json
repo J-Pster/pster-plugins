@@ -1,0 +1,9 @@
+{
+  "schemaVersion": 1,
+  "generatedAt": "2026-01-01T00:00:00.000Z",
+  "entries": {
+    "src/app/features/legacy/legacy-modal.component.ts::angular-missing-onpush": 1,
+    "src/app/features/reports/reports-table.component.html::angular-template-method-call": 4,
+    "src/app/features/reports/reports-table.component.scss::css-oversized-component-style": 1
+  }
+}

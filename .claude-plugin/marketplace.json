@@ -67,6 +67,12 @@
       "source": "./plugins/youtube",
       "description": "Slash-only YouTube transcript workflow (/youtube-mcp) powered by the local @sinco-lab/mcp-youtube-transcript MCP server, with guided setup and IPv4 troubleshooting.",
       "category": "productivity"
+    },
+    {
+      "name": "frontend-performance",
+      "source": "./plugins/frontend-performance",
+      "description": "Frontend performance auditing, bundle retain-chain analysis, Angular/SPA runtime scanning, and Core Web Vitals budgets.",
+      "category": "development"
     }
   ]
 }

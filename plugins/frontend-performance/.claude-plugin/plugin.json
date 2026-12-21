@@ -1,0 +1,23 @@
+{
+  "name": "frontend-performance",
+  "displayName": "Frontend Performance",
+  "version": "1.0.0",
+  "description": "Deterministic static performance scanning, esbuild/Angular bundle retain-chain auditing, Core Web Vitals & LoAF profiling, and shrink-only CI performance budgets.",
+  "author": {
+    "name": "João Pster",
+    "url": "https://github.com/J-Pster"
+  },
+  "homepage": "https://github.com/J-Pster/pster-plugins",
+  "repository": "https://github.com/J-Pster/pster-plugins",
+  "license": "MIT",
+  "keywords": [
+    "frontend-performance",
+    "core-web-vitals",
+    "angular",
+    "esbuild",
+    "bundle-budget",
+    "profiling",
+    "loaf",
+    "ratchet"
+  ]
+}
