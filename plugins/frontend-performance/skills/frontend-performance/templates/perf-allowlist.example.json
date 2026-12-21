@@ -1,0 +1,17 @@
+{
+  "schemaVersion": 1,
+  "entries": [
+    {
+      "file": "src/app/shared/skeleton/skeleton-list.component.html",
+      "rule": "angular-for-track-index",
+      "reason": "Fixed-length static skeleton placeholder rows never reorder or mutate identity",
+      "addedBy": "frontend-team"
+    },
+    {
+      "file": "src/app/core/cache/config-cache.service.ts",
+      "rule": "rxjs-share-replay-no-refcount",
+      "reason": "Bounded app-lifetime configuration singleton evicted on logout and tenant switch",
+      "addedBy": "frontend-team"
+    }
+  ]
+}

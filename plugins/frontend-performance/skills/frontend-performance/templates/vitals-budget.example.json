@@ -1,0 +1,62 @@
+{
+  "schemaVersion": 1,
+  "cwv": {
+    "ttfbMs": {
+      "warn": 600,
+      "fail": 800
+    },
+    "fcpMs": {
+      "warn": 1500,
+      "fail": 1800
+    },
+    "lcpMs": {
+      "warn": 2000,
+      "fail": 2500
+    },
+    "inpMs": {
+      "warn": 150,
+      "fail": 200
+    },
+    "cls": {
+      "warn": 0.05,
+      "fail": 0.1
+    },
+    "tbtMs": {
+      "warn": 150,
+      "fail": 200
+    }
+  },
+  "loaf": {
+    "maxLoafCount": 5,
+    "maxForcedLayoutMs": 16
+  },
+  "cdp": {
+    "scriptDurationMs": 1000,
+    "layoutDurationMs": 150,
+    "recalcStyleDurationMs": 150,
+    "domNodes": 1500,
+    "jsEventListeners": 800
+  },
+  "network": {
+    "maxApiRequests": 25,
+    "maxJsTransferBytes": 250000,
+    "maxFirstWindowChunkBytes": 184320,
+    "maxDuplicateGets": 0,
+    "maxFailedReads": 0,
+    "maxNPlusOneCount": 5,
+    "maxHiddenTabPolls": 0
+  },
+  "heapLeak": {
+    "maxHeapGrowthPct": 15,
+    "failOnMonotonicNodes": true,
+    "failOnMonotonicListeners": true
+  },
+  "regressionDeltas": {
+    "lcpMs": 150,
+    "inpMs": 30,
+    "cls": 0.02,
+    "tbtMs": 50,
+    "jsTransferBytes": 15000,
+    "apiRequestCount": 2
+  }
+}
