@@ -67,6 +67,12 @@
       "source": "./plugins/youtube",
       "description": "Slash-only YouTube transcript workflow (/youtube-mcp) powered by the local @sinco-lab/mcp-youtube-transcript MCP server, with guided setup and IPv4 troubleshooting.",
       "category": "productivity"
+    },
+    {
+      "name": "dev-test-and-screenshot",
+      "source": "./plugins/dev-test-and-screenshot",
+      "description": "Exercise local web or mobile features end-to-end, capture real step screenshots without staging or auth screens, validate them deterministically, and present visual proof inline in chat or on Linear, GitHub, or Jira.",
+      "category": "development"
     }
   ]
 }
