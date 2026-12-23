@@ -23,7 +23,7 @@
     {
       "name": "ui-design",
       "source": "./plugins/ui-design",
-      "description": "Generic, framework-agnostic UI design direction, motion engineering, deterministic anti-slop review, layout-shift & adversarial UI QA, and variant prototyping for web, mobile-web and Expo apps.",
+      "description": "Generic, framework-agnostic dual-mode UI craft (Strict System, Creative-Within-Rules, Concept-First Studio), tactile interaction & motion engineering, posture-aware deterministic anti-slop review, layout-shift & adversarial UI QA, faithful screen previews, and variant prototyping for web, mobile-web and Expo apps.",
       "category": "design"
     },
     {

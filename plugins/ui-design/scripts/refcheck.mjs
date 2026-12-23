@@ -49,6 +49,12 @@ function skillDirOf(file, root) {
 function extractScriptFlags(scriptPath) {
   const src = readFileSync(scriptPath, 'utf8');
   const flags = new Set();
+  if (scriptPath.endsWith('.py')) {
+    for (const m of src.matchAll(/add_argument\([^)]*['"](--[a-z0-9-]+)['"]/g)) {
+      flags.add(m[1]);
+    }
+    return flags;
+  }
   for (const m of src.matchAll(/(?:arg\s*===\s*|args\.includes\(\s*)['"](--[a-z0-9-]+)['"]/g)) {
     flags.add(m[1]);
   }
@@ -58,14 +64,26 @@ function extractScriptFlags(scriptPath) {
 function headingSlugs(mdPath) {
   const src = readFileSync(mdPath, 'utf8');
   const slugs = new Set();
-  for (const m of src.matchAll(/^#{1,6}\s+(.+)$/gm)) {
-    const slug = m[1]
+  const seen = new Map();
+  let inFence = false;
+  for (const line of src.split(/\r?\n/)) {
+    if (/^\s*```/.test(line)) {
+      inFence = !inFence;
+      continue;
+    }
+    if (inFence) continue;
+    const m = /^#{1,6}\s+(.+?)\s*#*$/.exec(line);
+    if (!m) continue;
+    const base = m[1]
       .replace(/[`*_~]/g, '')
       .trim()
       .toLowerCase()
-      .replace(/[^\w\s-]/g, '')
-      .replace(/\s+/g, '-');
-    if (slug) slugs.add(slug);
+      .replace(/[^\p{L}\p{N}\s-]/gu, '')
+      .replace(/ /g, '-');
+    if (!base) continue;
+    const count = seen.get(base) || 0;
+    seen.set(base, count + 1);
+    slugs.add(count === 0 ? base : `${base}-${count}`);
   }
   return slugs;
 }
@@ -74,7 +92,12 @@ export function checkPluginRefs(root = PLUGIN_ROOT) {
   const repoRoot = resolve(root, '..', '..');
   const files = walk(root);
   const mdFiles = files.filter((f) => f.endsWith('.md'));
-  const scriptFiles = files.filter((f) => /\.(?:mjs|cjs)$/i.test(f));
+  const scriptFiles = files.filter((f) => /\.(?:mjs|cjs|py)$/i.test(f));
+  const slugCache = new Map();
+  const getSlugs = (mdPath) => {
+    if (!slugCache.has(mdPath)) slugCache.set(mdPath, headingSlugs(mdPath));
+    return slugCache.get(mdPath);
+  };
 
   const scriptsByName = new Map();
   const flagsByScript = new Map();
@@ -95,10 +118,17 @@ export function checkPluginRefs(root = PLUGIN_ROOT) {
     const skillDir = skillDirOf(f, root);
     const isNotice = basename(f) === 'NOTICE.md';
 
-    // 1. Markdown relative links: [text](path)
+    // 1. Markdown relative links & same-file anchors: [text](path#anchor) / [text](#anchor)
     for (const m of src.matchAll(/\]\(([^)\s]+)\)/g)) {
       const raw = m[1];
-      if (/^(?:https?:|mailto:|file:|#)/i.test(raw)) continue;
+      if (/^(?:https?:|mailto:|file:)/i.test(raw)) continue;
+      if (raw.startsWith('#')) {
+        const fragment = raw.slice(1);
+        if (fragment && !getSlugs(f).has(fragment.toLowerCase())) {
+          add('warn', f, lineAt(src, m.index), 'dead-anchor', `Heading anchor "#${fragment}" not found in "${basename(f)}".`);
+        }
+        continue;
+      }
       const [targetPath, fragment] = raw.split('#');
       if (!targetPath) continue;
       const resolved = resolve(dirname(f), targetPath);
@@ -106,7 +136,7 @@ export function checkPluginRefs(root = PLUGIN_ROOT) {
         add('error', f, lineAt(src, m.index), 'dead-link', `Relative link "${raw}" does not exist on disk.`);
         continue;
       }
-      if (fragment && resolved.endsWith('.md') && !headingSlugs(resolved).has(fragment.toLowerCase())) {
+      if (fragment && resolved.endsWith('.md') && !getSlugs(resolved).has(fragment.toLowerCase())) {
         add('warn', f, lineAt(src, m.index), 'dead-anchor', `Heading anchor "#${fragment}" not found in "${targetPath}".`);
       }
     }
@@ -143,15 +173,15 @@ export function checkPluginRefs(root = PLUGIN_ROOT) {
     }
 
     // 4. Repo-qualified plugins/ui-design/... paths
-    for (const m of src.matchAll(/\bplugins\/ui-design\/([A-Za-z0-9_./-]+\.(?:md|mjs|cjs))/g)) {
+    for (const m of src.matchAll(/\bplugins\/ui-design\/([A-Za-z0-9_./-]+\.(?:md|mjs|cjs|py))/g)) {
       const resolved = resolve(root, m[1]);
       if (!existsSync(resolved)) {
         add('error', f, lineAt(src, m.index), 'missing-plugin-path', `Path "plugins/ui-design/${m[1]}" does not exist.`);
       }
     }
 
-    // 5. Backticked .md / .mjs / .cjs filenames
-    for (const m of src.matchAll(/`([A-Za-z0-9_./-]+\.(?:md|mjs|cjs))`/g)) {
+    // 5. Backticked .md / .mjs / .cjs / .py filenames
+    for (const m of src.matchAll(/`([A-Za-z0-9_./-]+\.(?:md|mjs|cjs|py))`/g)) {
       const name = m[1];
       if (name.includes('<') || name.includes('*') || name.startsWith('http')) continue;
       const base = basename(name);
@@ -169,15 +199,21 @@ export function checkPluginRefs(root = PLUGIN_ROOT) {
       }
     }
 
-    // 6. CLI flags on script invocations
+    // 6. CLI flags on script invocations (supports trailing `\` line continuations)
     const lines = src.split('\n');
     for (let i = 0; i < lines.length; i += 1) {
       const line = lines[i];
       if (/^\s*#/.test(line)) continue;
       for (const [scriptName, paths] of scriptsByName.entries()) {
         if (!line.includes(scriptName)) continue;
+        let combined = line;
+        let j = i;
+        while (/\\\s*$/.test(combined) && j + 1 < lines.length) {
+          combined = combined.replace(/\\\s*$/, ' ') + lines[j + 1];
+          j += 1;
+        }
         // Extract the slice starting from scriptName to end of command segment
-        const after = line.slice(line.indexOf(scriptName) + scriptName.length);
+        const after = combined.slice(combined.indexOf(scriptName) + scriptName.length);
         const cmdPart = after.split(/&&|\|\||;/)[0];
         const targetScript =
           (skillDir && paths.find((p) => p.startsWith(skillDir))) || paths[0];
@@ -207,7 +243,7 @@ export function checkPluginRefs(root = PLUGIN_ROOT) {
       const skillMdPath = join(sDir, 'SKILL.md');
       if (!existsSync(skillMdPath)) continue;
       const skillMd = readFileSync(skillMdPath, 'utf8');
-      const localFiles = walk(sDir).filter((p) => p !== skillMdPath && /\.(?:md|mjs|cjs)$/i.test(p));
+      const localFiles = walk(sDir).filter((p) => p !== skillMdPath && /\.(?:md|mjs|cjs|py)$/i.test(p));
       const allDocs = localFiles.filter((p) => p.endsWith('.md')).map((p) => readFileSync(p, 'utf8')).join('\n') + '\n' + skillMd;
       for (const lf of localFiles) {
         const rel = relative(sDir, lf).replaceAll('\\', '/');

@@ -1,6 +1,6 @@
 ---
 name: ui-qa
-description: Stress-test UI resilience with worst-case data, Playwright CLS capture, and responsive browser edge-case checks.
+description: Stress-test live UI with worst-case data, Playwright layout-shift (CLS) capture, and responsive browser probes.
 ---
 
 # UI QA
