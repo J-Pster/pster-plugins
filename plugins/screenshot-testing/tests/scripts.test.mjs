@@ -7,7 +7,7 @@ import { describe, it } from 'node:test';
 import { fileURLToPath } from 'node:url';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
-const SCRIPTS_DIR = path.resolve(__dirname, '../skills/dev-test-and-screenshot/scripts');
+const SCRIPTS_DIR = path.resolve(__dirname, '../skills/screenshot-testing/scripts');
 const CHECK_SHOTS = path.join(SCRIPTS_DIR, 'check-shots.sh');
 const UPLOAD_SCRIPT = path.join(SCRIPTS_DIR, 'upload-attachment.sh');
 

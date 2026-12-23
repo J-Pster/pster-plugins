@@ -1,5 +1,5 @@
 ---
-name: dev-test-and-screenshot
+name: screenshot-testing
 description: Test a local web or mobile feature, capture real step screenshots, and show visual proof inline in chat or on Linear/GitHub/Jira.
 ---
 

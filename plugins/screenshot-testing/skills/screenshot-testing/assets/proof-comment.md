@@ -1,5 +1,5 @@
 <!--
-Template for the visual proof comment posted by dev-test-and-screenshot.
+Template for the visual proof comment posted by screenshot-testing.
 Fill every <...> slot, delete the guidance comments, keep prose <= 160 words (excluding image lines) in plain English.
 Each SCREENSHOT:<file> placeholder MUST be replaced by ![<title>](<assetUrl>) (or a local path for standalone reports) before delivery.
 No placeholder, login screen, or account-switch screenshot may remain.

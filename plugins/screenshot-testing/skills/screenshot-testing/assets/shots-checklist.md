@@ -1,4 +1,4 @@
-# Screenshot checklist (dev-test-and-screenshot)
+# Screenshot checklist (screenshot-testing)
 
 Contents: before, per shot, upload and delivery, mobile extras. Tick every line before posting or delivering the proof.
 

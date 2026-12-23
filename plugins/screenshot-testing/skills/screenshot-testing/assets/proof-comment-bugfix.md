@@ -1,5 +1,5 @@
 <!--
-Bug-fix variant of the visual proof comment (dev-test-and-screenshot).
+Bug-fix variant of the visual proof comment (screenshot-testing).
 Each path gets a BEFORE and AFTER shot from real local reproduction. Keep prose <= 140 words (excluding image lines) in plain English.
 If the bug cannot be reproduced locally any more, drop the Before lines and note why in one line under **Not tested locally:**.
 Each SCREENSHOT:<file> placeholder MUST be replaced by ![<title>](<assetUrl>) (or a local path for standalone reports) before delivery.
