@@ -1,3 +1,7 @@
+<div align="center">
+  <img src="./assets/pster-plugins-banner.png" alt="pster-plugins" width="100%" />
+</div>
+
 # pster-plugins
 
 João Pster's [Claude Code](https://code.claude.com) plugin marketplace.
