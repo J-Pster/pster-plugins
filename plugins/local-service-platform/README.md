@@ -1,6 +1,6 @@
 # local-service-platform
 
-A Claude Code plugin that sets up one command to run a repository's whole local stack. The agent
+An AI coding agent plugin (Agent Skills format) that sets up one command to run a repository's whole local stack. The agent
 finds the project's services (Docker Compose databases, APIs, web dev servers, Expo Metro, workers,
 migrations and seeds), copies a small Node CLI into the repo, writes its `services.json`, and proves
 it works by bringing everything up and down.
@@ -23,6 +23,13 @@ by people and AI agents; the project-specific parts were left out and the lesson
 | `local-service-platform` | `/local-service-platform:local-service-platform` | Detects the services, installs the runtime in `tools/service-platform/`, writes `services.json`, runs `check`, `up`, `status`, `down` and reports. |
 
 ## Install
+
+```bash
+# Any supported AI agent (Codex, Antigravity, Claude Code, Cursor, Copilot, etc.)
+npx skills add J-Pster/pster-plugins --skill local-service-platform
+```
+
+Or via Claude Code plugin marketplace:
 
 ```
 /plugin marketplace add J-Pster/pster-plugins

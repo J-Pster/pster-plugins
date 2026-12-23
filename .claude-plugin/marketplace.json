@@ -5,7 +5,7 @@
     "url": "https://github.com/J-Pster"
   },
   "metadata": {
-    "description": "João Pster's Claude Code plugins."
+    "description": "João Pster's cross-agent skills, hooks, and deterministic audit plugins for AI coding agents."
   },
   "plugins": [
     {

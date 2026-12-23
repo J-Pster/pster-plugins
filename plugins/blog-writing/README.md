@@ -1,6 +1,6 @@
 # blog-writing
 
-A Claude Code plugin for writing, republishing and testing blog posts. It interviews the author, drafts the post, reviews it for structure, SEO and AI-writing patterns, and checks every text against a catalog of writing rules with a deterministic lint and an AI judge. The texts it writes and checks can be in Portuguese, English or Spanish.
+An AI coding agent plugin (Agent Skills format) for writing, republishing and testing blog posts. It interviews the author, drafts the post, reviews it for structure, SEO and AI-writing patterns, and checks every text against a catalog of writing rules with a deterministic lint and an AI judge. The texts it writes and checks can be in Portuguese, English or Spanish.
 
 This plugin encodes João's personal style for his blog, [joaopster.com](https://joaopster.com), and the republish skill targets his accounts (TabNews, Dev.to, LinkedIn, Instagram). If you want to use it for your own writing, fork it and adapt the rule catalog, the paths and the platforms.
 
@@ -16,6 +16,13 @@ This plugin encodes João's personal style for his blog, [joaopster.com](https:/
 The first two run at the root of the blog repository (an Astro site with posts in `src/content/blog/`). The other two run in any project.
 
 ## Install
+
+```bash
+# Any supported AI agent (Codex, Antigravity, Claude Code, Cursor, Copilot, etc.)
+npx skills add J-Pster/pster-plugins
+```
+
+Or via Claude Code plugin marketplace:
 
 ```
 /plugin marketplace add J-Pster/pster-plugins
