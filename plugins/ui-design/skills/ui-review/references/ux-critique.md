@@ -7,11 +7,16 @@ Use when evaluating rendered screenshots, live UI, or pre-ship builds. Never rel
 ## 1. The Separate-Context Critic Loop (Iterative Polish)
 
 When refining a rendered screen visually:
-1. **Use fresh eyes.** Spawn a separate, read-only critic subagent (with only the UI contract, visitor mode, and rendered screenshots - **not** the builder's narration and **not** static linter output yet, so holistic judgment stays unanchored).
+1. **Use fresh eyes with posture-matched inputs.** Spawn a separate, read-only critic subagent with the Craft Posture, UI contract, visitor mode, and rendered screenshots - **not** the builder's narration and **not** static linter output yet, so holistic judgment stays unanchored. Match reference attachments to the posture so every Level 3 check is visually verifiable:
+   - `Strict System` / `Creative-Within-Rules`: attach the **token spec + 1 sibling reference screenshot** from the existing app.
+   - `Concept-First Studio`: attach the **`ui-explore` side-by-side comparison sheet** if verifying concept divergence visually (otherwise treat 3-concept divergence as an upstream `ui-explore` gate before visual critique).
 2. **Walk this 5-level priority cascade and STOP at the first level with a material defect:**
    1. **Task truth** - Can the user immediately see what this screen is for and take the primary action?
    2. **States** - Are loading, empty, error, disabled and edge states honest and unbroken?
-   3. **Contract** - Does it obey the locked tokens, visitor mode and visual authority?
+   3. **Contract & Originality** - Calibrate strictly to the declared Craft Posture:
+      - `Strict System`: skip originality critique; verify strict token, grid, and primitive fidelity against the attached token spec and sibling reference screenshot.
+      - `Creative-Within-Rules`: verify zero token drift against the attached token spec and sibling reference + 1 restrained signature move; flag the 4 Default AI Looks or Overcorrection Trap.
+      - `Concept-First Studio`: verify the attached `ui-explore` comparison sheet (when provided) shows distinct concepts, plus Rule of 3, Silhouette/Squint Test, Single-Move Audit, and Swap Test (looks engineered for *this* product, not a template).
    4. **Structure** - Hierarchy, alignment, density, spacing rhythm, mobile/desktop fit, no collisions or clipping.
    5. **Finish** - Concentric radii, optical alignment, shadows/outlines, icon weights, micro-copy, dark-mode contrast.
 3. **Return exactly ONE material finding - or `nothing material`.**
@@ -25,7 +30,7 @@ When refining a rendered screen visually:
 
 When conducting a comprehensive design/UX critique (not a quick loop):
 
-### A. Nielsen's 10 Usability Heuristics (`0–4` per heuristic, `/40` total)
+### A. Nielsen's 10 Usability Heuristics (`0-4` per heuristic, `/40` total)
 Score each `0` (broken) to `4` (exemplary). Mark inapplicable heuristics `n/a` by Visitor Mode (e.g., error recovery on a static marketing page) and renormalize the denominator so irrelevant items never distort the score:
 1. Visibility of system status
 2. Match between system and real world
@@ -46,7 +51,7 @@ Check for these concrete cognitive-load traps:
 - **Premature complexity:** exposing advanced settings before the primary workflow is understood.
 - **Ambiguous hierarchy:** two buttons styled as primary, or headings indistinguishable from body labels.
 
-### C. Persona Walk (Pick 2–3 Matching the Surface)
+### C. Persona Walk (Pick 2-3 Matching the Surface)
 Walk the actual task flow through realistic user lenses:
 - **Alex (Impatient Power User):** uses keyboard shortcuts, scans in 2 seconds, hates unnecessary animations and extra clicks.
 - **Jordan (Confused First-Timer):** does not know domain jargon, needs clear defaults, empty states and safe undo.
@@ -59,7 +64,12 @@ Walk the actual task flow through realistic user lenses:
 ## 3. Fresh-Eyes Pre-Ship Finish Disposition
 
 For final sign-off on rendered captures (desktop + mobile + dark mode if supported):
-- Inspect three concrete layers explicitly:
+- Inspect four concrete layers explicitly:
+  - **IDENTITY:** passes the Swap Test and avoids the 4 Default AI Looks + Studio Portfolio overcorrection (respecting `Strict System` when familiarity is intentional).
+    - **Silhouette / Squint Test:** blur/squint at the full-page screenshot, calibrated by Visitor Mode:
+      - `Persuade` / `Experience`: fail if massing reads as a generic hero + 3-card row or terminal/paper template rather than a recognizable product silhouette.
+      - `Operate` / `Read`: pass when the primary work surface or reading column dominates clearly over quiet chrome; fail if panels, badges, and cards flatten into equal-weight visual noise.
+    - **Single-Move Audit:** answer "What single thing would a user describe to a teammate?" Fail if the answer is a disqualifier (e.g., purple blur, fake terminal, giant stacked serif) or if 3+ sections compete for the hero move.
   - **TYPE:** hierarchy, legibility, wrapping, dark-mode contrast, loaded webfonts.
   - **MATERIAL:** surface separation, elevation consistency, radii, outlines, borders.
   - **GROUND:** whitespace balance, margins, viewport fit, zero clipping or orphan overlaps.

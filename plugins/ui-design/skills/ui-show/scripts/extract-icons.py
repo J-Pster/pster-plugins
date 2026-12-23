@@ -3,7 +3,7 @@
 Extract exact vector SVG <symbol> sprites from a project's real icon font
 (e.g., @expo/vector-icons Ionicons.ttf + glyphmaps/Ionicons.json) or SVG folder.
 
-Produces a tiny inline <svg style="display:none"> sprite so /ui-show previews
+Produces a tiny inline <svg style="display:none"> sprite so ui-show previews
 render pixel-identical production icons with zero CDN or network dependencies.
 """
 
@@ -16,8 +16,15 @@ import sys
 from pathlib import Path
 from typing import Iterable
 
-from fontTools.pens.svgPathPen import SVGPathPen
-from fontTools.ttLib import TTFont
+try:
+    from fontTools.pens.svgPathPen import SVGPathPen
+    from fontTools.ttLib import TTFont
+except ImportError:
+    print(
+        'Missing dependency: fontTools. Install with "pip install fonttools" (or run inside a venv with fonttools installed).',
+        file=sys.stderr,
+    )
+    sys.exit(2)
 
 DEFAULT_VECTOR_ICON_ROOTS = [
     "node_modules/@expo/vector-icons/build/vendor/react-native-vector-icons",

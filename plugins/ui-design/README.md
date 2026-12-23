@@ -6,11 +6,12 @@ A generic, framework-agnostic UI design and design-engineering plugin for web, m
 
 | Skill | Command | What it does |
 |---|---|---|
-| `ui-design` | `/ui-design:ui-design` | Daily design workhorse: Visitor Modes, Visual Authority, Anti-Slop Craft Floor, surfaces, typography, icons, navigation laws, AI-UI discipline, mobile-web native feel and steering moves (`bolder`, `quieter`, `polish`, `clarify`, `colorize`). |
-| `ui-motion` | `/ui-design:ui-motion` | Motion frequency gate, physics curves, Apple/WWDC springs and gestures, choreography, compositor performance, filmstrip failure modes, safe removal hazards and Expo/Reanimated 4 recipes. |
-| `ui-review` | `/ui-design:ui-review` | Three-layer finish gate: zero-dependency static slop linter (`ui-slop-check.mjs`), 85-rule engineering & accessibility code audit (`file:line`), and separate-context UX critique (Nielsen 10 heuristics, 5 personas, Cowan cognitive load, 1 finding per round). |
-| `ui-qa` | `/ui-design:ui-qa` | Adversarial worst-case data stress testing, executable Playwright/CDP Cumulative Layout Shift (CLS) hunter (`cls-capture.cjs` with Slow 4G, 4× CPU, red-outline video and ffmpeg before/after comparison), and real-browser focus/scroll-reveal/mobile collision checks. |
-| `ui-explore` | `/ui-design:ui-explore` | Divergent 3–5 variant prototyping behind a floating keyboard switcher (`1–N`, `←/→`, `R`, `?v=2`) and clean 1:1 screenshot-to-UI recreation. |
+| `ui-design` | `/ui-design:ui-design` | Daily design workhorse: Craft Posture (`Strict System`, `Creative-Within-Rules` with Allowed/Forbidden moves, `Concept-First Studio`), Visitor Modes, Visual Authority, 4 Default AI Looks & Overcorrection Trap, Signature Move & Swap Test, Anti-Slop Craft Floor, color-commitment grammars, header dropdown a11y & hover corridors, zero-shift interactive typography, compact telemetry widgets, surfaces, icons, navigation laws, AI-UI discipline, mobile-web native feel and steering moves (`bolder`, `quieter`, `polish`, `clarify`, `colorize`). |
+| `ui-motion` | `/ui-design:ui-motion` | Motion frequency gate, physics curves, Apple/WWDC springs and gestures, origin-aware `@starting-style` / Base UI popovers, zero-jump shared indicators, warm tooltip groups, CSS `linear()` springs, WAAPI `commitStyles()` interruption, shared-viewport morphing dropdowns, choreography, compositor performance, filmstrip failure modes, safe removal hazards and Expo/Reanimated 4 recipes. |
+| `ui-review` | `/ui-design:ui-review` | Three-layer finish gate: zero-dependency static slop linter (`ui-slop-check.mjs` with `--posture strict|creative|studio`, 4 multi-cue AI Default Look & Overcorrection detectors, reflex-font studio check, and low-FP craft/a11y rules), posture-calibrated Layer 2 85-rule engineering & accessibility audit (`file:line`), and posture-calibrated Layer 3 separate-context UX & originality critique (4 Default Looks, Swap Test, Nielsen 10 heuristics, 5 personas, Cowan cognitive load, 1 finding per round). |
+| `ui-qa` | `/ui-design:ui-qa` | Live UI stress-testing with adversarial worst-case data, executable Playwright/CDP layout-shift (CLS) capture (`cls-capture.cjs` with Slow 4G, 4× CPU, red-outline video and ffmpeg before/after comparison), and mechanized real-browser render & a11y probes (`render-probes.cjs`). |
+| `ui-explore` | `/ui-design:ui-explore` | Posture-aware divergent 3–5 variant prototyping (`Creative-Within-Rules` vs `Concept-First Studio`) behind a floating keyboard switcher (`1–N`, `←/→`, `R`, `?v=2`) and clean 1:1 screenshot-to-UI recreation. |
+| `ui-show` | `/ui-design:ui-show` | Faithful interactive HTML preview of existing web and mobile screens as-is using real extracted icon fonts or local SVG sprites (`extract-icons.py` / `build-show.py`) and JSON fixtures. |
 
 ## Install
 
@@ -29,7 +30,7 @@ node scripts/sync-local.mjs
 
 - **Static UI slop & wiring linter** (Node 22+, zero dependencies):
   ```bash
-  node plugins/ui-design/skills/ui-review/scripts/ui-slop-check.mjs [--git] [--json] [--fail-on error|warning|never] [--radius 4,8,12] [--allow-gradients] [--snapshot <file>] [--compare-wiring <file>] <files...>
+  node plugins/ui-design/skills/ui-review/scripts/ui-slop-check.mjs [--git] [--json] [--fail-on error|warning|never] [--posture strict|creative|studio] [--radius 4,8,12] [--allow-gradients] [--snapshot <file>] [--compare-wiring <file>] <files...>
   ```
 - **Layout-shift (CLS) hunter** (requires `playwright-core`, Chrome and optional `ffmpeg`):
   ```bash

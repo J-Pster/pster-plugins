@@ -4,6 +4,7 @@
 //
 // Usage:
 //   node ui-slop-check.mjs [--git] [--json] [--fail-on error|warning|never]
+//                          [--posture strict|creative|studio]
 //                          [--radius 4,8,12] [--allow-gradients]
 //                          [--snapshot <file>] [--compare-wiring <file>] [file ...]
 import { execFileSync } from 'node:child_process';
@@ -192,6 +193,20 @@ export function checkScaleZero(file, content) {
       )
     );
   }
+  for (const m of content.matchAll(/(?:class|className)\s*=\s*["'`]([^"'`]*\bscale-0\b[^"'`]*)["'`]/g)) {
+    const tokens = m[1].split(/\s+/).filter(Boolean);
+    if (tokens.some((tok) => /^(?:[a-z0-9-]+:)*(?:w|h|size)-(?:[1-5]|3\.5|4\.5)$/.test(tok))) continue;
+    out.push(
+      finding(
+        file,
+        content,
+        m.index,
+        'scale-zero-entrance',
+        'warning',
+        'Avoid animating surfaces from scale-0; start from scale-95 + opacity-0.'
+      )
+    );
+  }
   return out;
 }
 
@@ -267,6 +282,23 @@ export function checkDecoration(file, content, { allowGradients = false } = {}) 
   for (const m of content.matchAll(/\banimate-ping\b/g)) {
     out.push(finding(file, content, m.index, 'pulsing-dot', 'warning', 'Decorative animate-ping dot; keep only for real live-telemetry indicators.'));
   }
+  for (const m of content.matchAll(/(?:class|className)\s*=\s*["'`]([^"'`]*\banimate-pulse\b[^"'`]*)["'`]/g)) {
+    const tokens = m[1].split(/\s+/).filter(Boolean);
+    const hasFullRound = tokens.some((tok) => /^(?:[a-z0-9-]+:)*rounded-full$/.test(tok));
+    const hasDotSize = tokens.some((tok) => /^(?:[a-z0-9-]+:)*(?:w|h|size)-(?:1|1\.5|2|2\.5|3)$/.test(tok));
+    if (hasFullRound && hasDotSize) {
+      out.push(
+        finding(
+          file,
+          content,
+          m.index,
+          'pulsing-dot',
+          'warning',
+          'Decorative animate-pulse dot; keep only for real live-telemetry indicators.'
+        )
+      );
+    }
+  }
   for (const m of content.matchAll(/(?:class|className)\s*=\s*["'`]([^"'`]*\bborder-l-4\b[^"'`]*\brounded-(?:lg|xl|2xl)\b|[^"'`]*\brounded-(?:lg|xl|2xl)\b[^"'`]*\bborder-l-4\b)[^"'`]*["'`]/g)) {
     out.push(
       finding(
@@ -284,29 +316,701 @@ export function checkDecoration(file, content, { allowGradients = false } = {}) 
 
 export function checkSlopCopy(file, content) {
   const out = [];
+  const sanitized = content
+    .replace(/^---\r?\n[\s\S]*?\r?\n---(?=\r?\n|$)/, (m) => ' '.repeat(m.length))
+    .replace(/<style\b[\s\S]*?<\/style>/gi, (m) => ' '.repeat(m.length))
+    .replace(/<script\b[\s\S]*?<\/script>/gi, (m) => ' '.repeat(m.length));
+
   const patterns = [
     {
       regex: /\b(?:Lorem ipsum|Acme Corp|John Doe|Jane Doe)\b/gi,
       rule: 'placeholder-copy',
       message: 'Generic placeholder copy detected; use realistic domain content.',
+      target: content,
     },
     {
-      regex: /\b(?:Priya\s+(?:Nair|Patel|Sharma)|(?:Amara|Chidi|Tunde)\s+Okafor|Elara\s+Vance|Kestrel\s+(?:Labs|AI|Studio)|Halcyon\s+(?:Labs|AI|Studio))\b/g,
+      regex: /\b(?:Priya\s+(?:Nair|Patel|Sharma)|(?:Amara|Chidi|Tunde)\s+Okafor|Elara\s+Vance|(?:Kestrel|Halcyon|Fieldnote|Lumen)\s+(?:Labs|AI|Studio|HQ))\b/g,
       rule: 'ai-placeholder-cast',
       message: 'Overused AI default persona/brand name detected.',
+      target: content,
     },
     {
-      regex: />\s*[^<{]*(?:\bElevate your\b|\bSeamless(?:ly)?\b|\bSupercharge your\b|\bUnlock the power of\b)[^<{]*</gi,
+      regex: /(?<!=)>\s*[^<{]*(?:\bElevate your\b|\bSeamless(?:ly)?\b|\bSupercharge your\b|\bUnlock the power of\b)[^<{]*</gi,
       rule: 'slop-copy',
       message: 'Generic AI marketing cliché in visible UI copy.',
+      target: sanitized,
     },
   ];
-  for (const { regex, rule, message } of patterns) {
-    for (const m of content.matchAll(regex)) {
+  for (const { regex, rule, message, target } of patterns) {
+    for (const m of target.matchAll(regex)) {
       out.push(finding(file, content, m.index, rule, 'warning', message));
     }
   }
+
+  // Second-gen AI copy tells in visible markup text only (require >= 2 distinct cues).
+  const virtueWords = new Set();
+  let firstVirtueIdx = -1;
+  let contrastCount = 0;
+  let firstContrastIdx = -1;
+  for (const seg of sanitized.matchAll(/(?<!=)>([^<{]+)</g)) {
+    const text = seg[1];
+    if (/(?:===|!==|\b(?:const|let|var|return|function)\b|;\s*$)/.test(text)) continue;
+    const baseIdx = seg.index + 1;
+    for (const vm of text.matchAll(/\b(calm|quiet|honest|thoughtful|intentional|effortless)\b/gi)) {
+      virtueWords.add(vm[1].toLowerCase());
+      if (firstVirtueIdx < 0) firstVirtueIdx = baseIdx + vm.index;
+    }
+    for (const cm of text.matchAll(/\b[A-Za-z]+,\s+not\s+[A-Za-z]+\b|\brather than\b/gi)) {
+      contrastCount += 1;
+      if (firstContrastIdx < 0) firstContrastIdx = baseIdx + cm.index;
+    }
+  }
+  if (virtueWords.size >= 2) {
+    out.push(
+      finding(
+        file,
+        content,
+        firstVirtueIdx,
+        'second-gen-slop-copy',
+        'warning',
+        `Multiple virtue-slop adjectives in visible copy (${[...virtueWords].join(', ')}); replace with concrete product specifics.`
+      )
+    );
+  }
+  if (contrastCount >= 2) {
+    out.push(
+      finding(
+        file,
+        content,
+        firstContrastIdx,
+        'second-gen-slop-copy',
+        'warning',
+        `Repeated contrast-frame phrasing (${contrastCount}x "X, not Y" / "rather than") in visible copy; state what the product does directly.`
+      )
+    );
+  }
   return out;
+}
+
+function findClassWith(content, predicates) {
+  for (const m of content.matchAll(/(?:class|className)\s*=\s*["'`]([^"'`]+)["'`]/g)) {
+    if (predicates.every((re) => re.test(m[1]))) return m.index;
+  }
+  return -1;
+}
+
+function firstMatchIndex(content, regex) {
+  const m = regex.exec(content);
+  return m ? m.index : -1;
+}
+
+function findWarmLightHex(content, { allowNeutral = false } = {}) {
+  for (const m of content.matchAll(/#([0-9a-f]{6})\b/gi)) {
+    const hex = m[1];
+    const r = Number.parseInt(hex.slice(0, 2), 16);
+    const g = Number.parseInt(hex.slice(2, 4), 16);
+    const b = Number.parseInt(hex.slice(4, 6), 16);
+    if (r === 255 && g === 255 && b === 255) continue;
+    if (allowNeutral) {
+      if (r >= 232 && g >= 230 && b >= 220 && r >= g && g >= b && r - b <= 30) return m.index;
+    } else if (r >= 240 && g >= 230 && b >= 210 && r >= g && g >= b && r - b >= 1 && r - b <= 45) {
+      return m.index;
+    }
+  }
+  return -1;
+}
+
+function findOpeningTagEnd(content, openStart) {
+  let quote = '';
+  let braceDepth = 0;
+  for (let i = openStart + 1; i < content.length; i += 1) {
+    const ch = content[i];
+    if (quote) {
+      if (ch === '\\') i += 1;
+      else if (ch === quote) quote = '';
+      continue;
+    }
+    if (ch === '"' || ch === "'" || ch === '`') {
+      quote = ch;
+      continue;
+    }
+    if (ch === '{') {
+      braceDepth += 1;
+      continue;
+    }
+    if (ch === '}') {
+      braceDepth = Math.max(0, braceDepth - 1);
+      continue;
+    }
+    if (ch === '>' && braceDepth === 0) return i;
+  }
+  return -1;
+}
+
+function rightmostCompoundSelector(selector) {
+  let paren = 0;
+  let bracket = 0;
+  let quote = '';
+  let lastSplit = -1;
+  for (let i = 0; i < selector.length; i += 1) {
+    const ch = selector[i];
+    if (quote) {
+      if (ch === '\\') i += 1;
+      else if (ch === quote) quote = '';
+      continue;
+    }
+    if (ch === '"' || ch === "'") quote = ch;
+    else if (ch === '(') paren += 1;
+    else if (ch === ')') paren = Math.max(0, paren - 1);
+    else if (ch === '[') bracket += 1;
+    else if (ch === ']') bracket = Math.max(0, bracket - 1);
+    else if (paren === 0 && bracket === 0 && /[\s>+~]/.test(ch)) {
+      lastSplit = i;
+    }
+  }
+  return selector.slice(lastSplit + 1).trim();
+}
+
+export function checkPaperEdition(file, content) {
+  const twCreamIdx = firstMatchIndex(content, /\bbg-(?:stone|amber)-50\b/i);
+  const hexCreamIdx = findWarmLightHex(content, { allowNeutral: false });
+  const creamIdx =
+    twCreamIdx >= 0 && hexCreamIdx >= 0 ? Math.min(twCreamIdx, hexCreamIdx) : Math.max(twCreamIdx, hexCreamIdx);
+
+  let italicHeadingIdx = -1;
+  for (const m of content.matchAll(/<h([1-3])\b[^>]*>([\s\S]{0,240}?)<\/h\1>/gi)) {
+    if (/<(?:em|i)\b|<span\b[^>]*\bitalic\b/i.test(m[2])) {
+      italicHeadingIdx = m.index;
+      break;
+    }
+  }
+
+  const cues = [
+    ['warm-cream-ground', creamIdx],
+    ['serif-display', firstMatchIndex(content, /\bfont-serif\b|\b(?:Fraunces|Playfair|Instrument Serif|Cormorant|Newsreader)\b/i)],
+    ['italic-heading-word', italicHeadingIdx],
+    [
+      'tiny-mono-eyebrow',
+      findClassWith(content, [/\bfont-mono\b/, /\buppercase\b/, /\btext-xs\b|text-\[(?:9|10|11)px\]|\btracking-widest\b/]),
+    ],
+    ['numbered-kicker', firstMatchIndex(content, />\s*0[1-9]\s*\/\s*[A-Z]{3,}/)],
+  ].filter(([, idx]) => idx >= 0);
+
+  if (cues.length < 3) return [];
+  const earliest = Math.min(...cues.map(([, idx]) => idx));
+  return [
+    finding(
+      file,
+      content,
+      earliest,
+      'paper-edition-cues',
+      'warning',
+      `Combines ${cues.length} Paper Edition AI-default cues (${cues.map(([n]) => n).join(', ')}); verify visual direction is original rather than template.`
+    ),
+  ];
+}
+
+export function checkLaunchPage(file, content) {
+  const gridIdx = firstMatchIndex(content, /\b(?:md:|lg:)?grid-cols-3\b/);
+  const hasRoundedCards = /\brounded-(?:xl|2xl)\b/.test(content);
+  const gradHeadlineIdx = firstMatchIndex(content, /\bbg-clip-text\b|-webkit-background-clip\s*:\s*text/i);
+  const pillBadgeIdx = firstMatchIndex(
+    content,
+    /\brounded-full\b[\s\S]{0,180}?(?:Introducing|Now in beta|\bv\d+\.\d+\b)/i
+  );
+  const headlineOrBadgeIdx =
+    gradHeadlineIdx >= 0 && pillBadgeIdx >= 0
+      ? Math.min(gradHeadlineIdx, pillBadgeIdx)
+      : Math.max(gradHeadlineIdx, pillBadgeIdx);
+
+  const cues = [
+    ['near-black-canvas', firstMatchIndex(content, /\bbg-(?:black|zinc-950|neutral-950)\b|#(?:000(?:000)?|050505|09090b|0a0a0a)\b/i)],
+    [
+      'purple-blur-halo',
+      firstMatchIndex(
+        content,
+        /(?:indigo|violet|purple|fuchsia)[\s\S]{0,160}?(?:radial-gradient|blur-(?:2xl|3xl))|(?:radial-gradient|blur-(?:2xl|3xl))[\s\S]{0,160}?(?:indigo|violet|purple|fuchsia)/i
+      ),
+    ],
+    [
+      'tilted-3d-preview',
+      firstMatchIndex(
+        content,
+        /perspective\(|rotateX\(|(?:-?rotate-[1-6])\b[\s\S]{0,120}?shadow-2xl|shadow-2xl[\s\S]{0,120}?(?:-?rotate-[1-6])\b/i
+      ),
+    ],
+    ['3-col-rounded-grid', gridIdx >= 0 && hasRoundedCards ? gridIdx : -1],
+    ['gradient-headline-or-pill-badge', headlineOrBadgeIdx],
+  ].filter(([, idx]) => idx >= 0);
+
+  if (cues.length < 3) return [];
+  const earliest = Math.min(...cues.map(([, idx]) => idx));
+  return [
+    finding(
+      file,
+      content,
+      earliest,
+      'launch-page-cues',
+      'warning',
+      `Combines ${cues.length} Launch Page AI-default cues (${cues.map(([n]) => n).join(', ')}); differentiate structure and lighting from generic SaaS templates.`
+    ),
+  ];
+}
+
+export function checkDarkDevTool(file, content) {
+  const cssGridIdx = firstMatchIndex(content, /background-image\s*:[^;]*(?:linear|radial)-gradient[^;]*1px/i);
+  const twGridIdx = firstMatchIndex(content, /bg-\[(?:linear|radial)-gradient[^\]]*1px/i);
+  const gridBgIdx =
+    cssGridIdx >= 0 && /background-size\s*:/i.test(content) ? cssGridIdx : twGridIdx;
+
+  const trafficRedIdx = firstMatchIndex(content, /\bbg-red-500\b/);
+  const hasTrafficLights =
+    trafficRedIdx >= 0 && /\bbg-yellow-500\b/.test(content) && /\bbg-green-500\b/.test(content);
+  const shellCmdIdx = firstMatchIndex(content, /<(?:pre|code)\b[^>]*>[^<]*\$\s*(?:npx|curl|npm|pnpm)\b/);
+  const terminalChromeIdx = hasTrafficLights
+    ? shellCmdIdx >= 0
+      ? Math.min(trafficRedIdx, shellCmdIdx)
+      : trafficRedIdx
+    : -1;
+
+  const cues = [
+    ['near-black-canvas', firstMatchIndex(content, /#(?:0a0a0a|09090b|000(?:000)?)\b|\bbg-(?:zinc-950|neutral-950|black)\b/i)],
+    ['faint-grid-bg', gridBgIdx],
+    [
+      'white-hairline-border',
+      firstMatchIndex(content, /\bborder-white\/(?:5|10)\b|rgba\(\s*255\s*,\s*255\s*,\s*255\s*,\s*0\.0[5-9]\s*\)/i),
+    ],
+    ['fake-terminal-chrome', terminalChromeIdx],
+    [
+      'pulsing-green-dot',
+      findClassWith(content, [/\banimate-(?:ping|pulse)\b/, /\brounded-full\b/, /\bbg-(?:green|emerald)-[45]00\b/]),
+    ],
+  ].filter(([, idx]) => idx >= 0);
+
+  if (cues.length < 3) return [];
+  const earliest = Math.min(...cues.map(([, idx]) => idx));
+  return [
+    finding(
+      file,
+      content,
+      earliest,
+      'dark-dev-tool-cues',
+      'warning',
+      `Combines ${cues.length} Dark Dev Tool AI-default cues (${cues.map(([n]) => n).join(', ')}); verify aesthetics fit the real product instead of boilerplate.`
+    ),
+  ];
+}
+
+export function checkOvercorrectionStudio(file, content) {
+  const twStoneIdx = firstMatchIndex(content, /\bbg-(?:stone-(?:50|100)|neutral-100)\b/i);
+  const hexStoneIdx = findWarmLightHex(content, { allowNeutral: true });
+  const stoneIdx =
+    twStoneIdx >= 0 && hexStoneIdx >= 0 ? Math.min(twStoneIdx, hexStoneIdx) : Math.max(twStoneIdx, hexStoneIdx);
+
+  const bigDisplayIdx = firstMatchIndex(content, /\btext-(?:6xl|7xl|8xl|9xl)\b|clamp\(\s*[3-9]rem/i);
+  const tightTrack = /\btracking-tighter\b|letter-spacing\s*:\s*-0\.0[4-9]em/i.test(content);
+  const monoIdx = firstMatchIndex(content, /\bfont-mono\b|\bmonospace\b/i);
+  const numberedLabelIdx = firstMatchIndex(
+    content,
+    /\(\s*0[1-9]\s*\)|>\s*0[1-9]\s*(?:[\/.\-]\s*[A-Za-z]|\s+(?=[A-Z]{2,}))/
+  );
+
+  let cityClockIdx = -1;
+  for (const m of content.matchAll(/<(header|nav)\b[^>]*>([\s\S]{0,1200}?)<\/\1>/gi)) {
+    if (
+      /toLocaleTimeString|timeZone|\b(?:LISBON|TOKYO|NEW YORK|LONDON|BERLIN|PARIS)\b[\s\S]{0,80}?\b(?:LISBON|TOKYO|NEW YORK|LONDON|BERLIN|PARIS)\b/.test(
+        m[2]
+      )
+    ) {
+      cityClockIdx = m.index;
+      break;
+    }
+  }
+
+  const cues = [
+    ['stone-offwhite-ground', stoneIdx],
+    ['oversized-tight-display', bigDisplayIdx >= 0 && tightTrack ? bigDisplayIdx : -1],
+    ['numbered-mono-labels', monoIdx >= 0 && numberedLabelIdx >= 0 ? numberedLabelIdx : -1],
+    ['city-clock-header', cityClockIdx],
+  ].filter(([, idx]) => idx >= 0);
+
+  if (cues.length < 3) return [];
+  const earliest = Math.min(...cues.map(([, idx]) => idx));
+  return [
+    finding(
+      file,
+      content,
+      earliest,
+      'overcorrection-studio-cues',
+      'warning',
+      `Combines ${cues.length} Studio Portfolio overcorrection cues (${cues.map(([n]) => n).join(', ')}); avoid swapping one AI default for another.`
+    ),
+  ];
+}
+
+export function checkReflexFontImport(file, content) {
+  const out = [];
+  const reflexUrlRe = /(?:Space(?:\+|%20)Grotesk|Plus(?:\+|%20)Jakarta(?:\+|%20)Sans|Fraunces|Playfair(?:\+|%20)Display|Syne|DM(?:\+|%20)Sans|Outfit)/gi;
+  for (const m of content.matchAll(/https?:\/\/fonts\.googleapis\.com\/[^\s"'`)]+/gi)) {
+    const hits = [...new Set([...m[0].matchAll(reflexUrlRe)].map((h) => h[0].replace(/\+|%20/g, ' ')))];
+    if (hits.length) {
+      out.push(
+        finding(
+          file,
+          content,
+          m.index,
+          'reflex-font-import',
+          'warning',
+          `Reflex AI font import (${hits.join(', ')}) under studio posture; pick a deliberate typeface matched to the brief.`
+        )
+      );
+    }
+  }
+  for (const m of content.matchAll(/@import\s+(?:url\(\s*)?["']([^"']+)["']/gi)) {
+    if (/fonts\.googleapis\.com/i.test(m[1])) continue;
+    if (!/(?:@fontsource|fonts?[./]|fontshare|bunny\.net|typekit)/i.test(m[1])) continue;
+    const hit = /(?:^|[/?&=+@])(space[-_ +]?grotesk|plus[-_ +]?jakarta[-_ +]?sans|fraunces|playfair[-_ +]?display|syne|dm[-_ +]?sans|outfit)(?=$|[/?&.@;:+])/i.exec(
+      m[1]
+    );
+    if (hit) {
+      out.push(
+        finding(
+          file,
+          content,
+          m.index,
+          'reflex-font-import',
+          'warning',
+          `Reflex AI font @import (${hit[1]}) under studio posture; pick a deliberate typeface matched to the brief.`
+        )
+      );
+    }
+  }
+  for (const m of content.matchAll(/import\s*\{([^}]+)\}\s*from\s*["']next\/font\/google["']/g)) {
+    const hits = [
+      ...new Set(
+        [...m[1].matchAll(/\b(Space_Grotesk|Plus_Jakarta_Sans|Fraunces|Playfair_Display|Syne|DM_Sans|Outfit)\b/g)].map(
+          (h) => h[1].replaceAll('_', ' ')
+        )
+      ),
+    ];
+    if (hits.length) {
+      out.push(
+        finding(
+          file,
+          content,
+          m.index,
+          'reflex-font-import',
+          'warning',
+          `Reflex AI next/font/google import (${hits.join(', ')}) under studio posture; pick a deliberate typeface matched to the brief.`
+        )
+      );
+    }
+  }
+  return out;
+}
+
+const THEME_OR_FONT_ENTRY = /(?:^|[\\/])(?:(?:_app|_document|.*layout.*|root|theme|tokens|fonts?|typography|globals?|base)\.[^\\/]+|index\.html?)$/i;
+
+export function checkNewFontImport(file, content) {
+  if (THEME_OR_FONT_ENTRY.test(file)) return [];
+  const out = [];
+  const patterns = [
+    /https?:\/\/fonts\.googleapis\.com\/[^\s"'`)]+/gi,
+    /import\s+[^;\n]*\bfrom\s+["']next\/font\/[^"']+["']/g,
+    /@import\s+(?:url\(\s*)?["'][^"']*(?:@fontsource|fonts\.bunny\.net|fontshare|typekit)[^"']*["']/gi,
+    /@font-face\s*\{/gi,
+  ];
+  for (const re of patterns) {
+    for (const m of content.matchAll(re)) {
+      out.push(
+        finding(
+          file,
+          content,
+          m.index,
+          'new-font-import',
+          'warning',
+          'New webfont import or @font-face outside theme/layout entry files; preserve existing system typography under strict/creative posture.'
+        )
+      );
+    }
+  }
+  return out;
+}
+
+export function checkMixedNeutralFamilies(file, content) {
+  const warm = /\b(?:bg|text|border|ring|divide)-stone-\d{2,3}\b/.exec(content);
+  const cool = /\b(?:bg|text|border|ring|divide)-(?:slate|zinc|gray)-\d{2,3}\b/.exec(content);
+  if (!warm || !cool) return [];
+  return [
+    finding(
+      file,
+      content,
+      Math.max(warm.index, cool.index),
+      'mixed-neutral-families',
+      'warning',
+      `Mixes warm neutral (${warm[0]}) and cool neutral (${cool[0]}) in the same file; standardize on one neutral ramp.`
+    ),
+  ];
+}
+
+export function checkBorderPlusWideShadow(file, content, sharedVars = {}) {
+  const out = [];
+  if (MARKUP_LIKE_FILE.test(file)) {
+    for (const m of content.matchAll(/(?:class|className)\s*=\s*["'`]([^"'`]+)["'`]/g)) {
+      const tokens = m[1].split(/\s+/).filter(Boolean);
+      const has1pxBorder = tokens.some((t) => /^(?:(?:sm|md|lg|xl|2xl|dark):)?border$/.test(t));
+      const hasThickBorder = tokens.some((t) => /^(?:(?:sm|md|lg|xl|2xl|dark):)?border-(?:2|4)$/.test(t));
+      const hasSolidBorder = has1pxBorder || hasThickBorder;
+      const cancelsBorder = tokens.some((t) => /^(?:(?:sm|md|lg|xl|2xl|dark):)?border-(?:0|none|transparent)$/.test(t));
+      const hasSubtleHairline =
+        has1pxBorder &&
+        !hasThickBorder &&
+        tokens.some((t) => /^(?:(?:sm|md|lg|xl|2xl|dark):)?border-(?:white|black)\/(?:[1-9]|1[0-5]|\[0?\.(?:0\d|1[0-5])\])$/.test(t));
+      const hasWideShadow = tokens.some((t) => /^(?:(?:sm|md|lg|xl|2xl|dark):)?shadow-(?:lg|xl|2xl)$/.test(t));
+      if (hasSolidBorder && !cancelsBorder && !hasSubtleHairline && hasWideShadow) {
+        out.push(
+          finding(
+            file,
+            content,
+            m.index,
+            'border-plus-wide-shadow',
+            'warning',
+            'Combines a solid border with a wide drop shadow (shadow-lg/xl/2xl); use either a crisp hairline or elevation, not both.'
+          )
+        );
+      }
+    }
+  }
+
+  const rules = extractCssRules(file, content);
+  const fileVars = collectCssCustomProps(rules);
+  for (const r of rules) {
+    if (r.isKeyframes) continue;
+    const localVars = {};
+    for (const d of r.decls) {
+      if (d.prop.startsWith('--')) localVars[d.prop] = d.value;
+    }
+    const borderDecl = r.decls.find((d) => {
+      if (d.prop !== 'border') return false;
+      const v = d.value.toLowerCase();
+      if (/\b(?:none|hidden|transparent)\b/.test(v)) return false;
+      const w = parseBorderWidthPx(d.prop, d.value);
+      if (w === null || w <= 0) return false;
+      if (w <= 1) {
+        const resolved = resolveCssVars(d.value, localVars, fileVars, sharedVars);
+        const colorTok =
+          /(?:rgba?|hsla?|oklch)\([^)]+\)|#[0-9a-f]{8}\b|#[0-9a-f]{4}\b/i.exec(resolved)?.[0];
+        if (colorTok) {
+          const parsedColor = parseColorLightness(colorTok);
+          if (parsedColor && parsedColor.alpha <= 0.15) return false;
+        }
+      }
+      return true;
+    });
+    const shadowDecl = r.decls.find((d) => d.prop === 'box-shadow' && !/^(?:none|inherit|initial|unset)$/i.test(d.value.trim()));
+    if (!borderDecl || !shadowDecl) continue;
+
+    const layers = splitTopLevel(shadowDecl.value, ',');
+    const hasWideBlur = layers.some((layer) => {
+      if (/\binset\b/i.test(layer)) return false;
+      const stripped = stripBalancedCall(layer, /^(?:rgba?|hsla?|oklch|oklab|color-mix|var)\(/i);
+      const lengths = [...stripped.matchAll(/(?<![\w.-])(-?\d*\.?\d+)(px|rem|em)\b|(?<![\w.-])(0)(?![\w.-])/g)];
+      if (lengths.length < 3) return false;
+      const blur = lengths[2];
+      if (blur[3] === '0') return false;
+      const blurPx = blur[2] === 'px' ? Number(blur[1]) : Number(blur[1]) * 16;
+      return Number.isFinite(blurPx) && blurPx >= 12;
+    });
+
+    if (hasWideBlur) {
+      out.push(
+        finding(
+          file,
+          content,
+          shadowDecl.index,
+          'border-plus-wide-shadow',
+          'warning',
+          `Rule "${r.selector}" combines a solid border with a wide box-shadow (>=12px blur); prefer a 1px hairline ring or shadow alone.`
+        )
+      );
+    }
+  }
+  return out;
+}
+
+export function checkPositiveTabindex(file, content) {
+  const regex = /\btabindex\s*=\s*(?:\{\s*[1-9]\d*\s*\}|["']?[1-9]\d*)/gi;
+  return [...content.matchAll(regex)].map((m) =>
+    finding(
+      file,
+      content,
+      m.index,
+      'positive-tabindex',
+      'warning',
+      'Positive tabindex breaks natural DOM focus order; use 0, -1, or reorder markup.'
+    )
+  );
+}
+
+const NON_ZOOM_INPUT_TYPE = /\btype\s*=\s*["']?(?:checkbox|radio|hidden|range|file|submit|button|reset|color|image)["']?/i;
+
+export function checkMobileInputZoom(file, content) {
+  const out = [];
+  if (MARKUP_LIKE_FILE.test(file)) {
+    for (const m of content.matchAll(/<(?:input|select|textarea)\b/gi)) {
+      const end = findOpeningTagEnd(content, m.index);
+      if (end < 0) continue;
+      const attrs = content.slice(m.index + m[0].length, end);
+      if (NON_ZOOM_INPUT_TYPE.test(attrs)) continue;
+      const cls = /(?:class|className)\s*=\s*["'`]([^"'`]+)["'`]/.exec(attrs);
+      if (!cls) continue;
+      const tokens = cls[1].split(/\s+/).filter(Boolean);
+      const hasSub16 = tokens.some((t) => /^(?:text-xs|text-sm|text-\[(?:[89]|1[0-5])px\])$/.test(t));
+      const hasSafe16 = tokens.some((t) => /^(?:text-base|text-lg|text-xl|text-\[(?:1[6-9]|[2-9]\d)px\])$/.test(t));
+      if (hasSub16 && !hasSafe16) {
+        out.push(
+          finding(
+            file,
+            content,
+            m.index,
+            'mobile-input-zoom',
+            'warning',
+            'Form control font-size below 16px triggers iOS Safari auto-zoom on focus; use text-base (16px) on mobile.'
+          )
+        );
+      }
+    }
+  }
+
+  const rules = extractCssRules(file, content);
+  for (const r of rules) {
+    if (r.isKeyframes || /min-width\s*:/i.test(r.media)) continue;
+    const targetsZoomableInput = splitTopLevel(r.selector).some((rawSel) => {
+      const compound = rightmostCompoundSelector(rawSel.trim());
+      if (!/^(?:input|select|textarea)(?=$|[.#:\[])/i.test(compound)) return false;
+      if (/::|:(?:before|after|first-line|first-letter|placeholder)\b/i.test(compound)) return false;
+      if (NON_ZOOM_INPUT_TYPE.test(compound)) return false;
+      return true;
+    });
+    if (!targetsZoomableInput) continue;
+    for (const d of r.decls) {
+      if (d.prop !== 'font-size') continue;
+      const v = d.value.replace(/!important/gi, '').trim();
+      if (/^(?:[89]|1[0-5])(?:\.\d+)?px$/i.test(v)) {
+        out.push(
+          finding(
+            file,
+            content,
+            d.index,
+            'mobile-input-zoom',
+            'warning',
+            `font-size: ${v} on "${r.selector}" triggers iOS Safari auto-zoom on focus; keep mobile inputs >= 16px.`
+          )
+        );
+      }
+    }
+  }
+  return out;
+}
+
+export function checkUnlabeledIconButton(file, content) {
+  const out = [];
+  for (const m of content.matchAll(/<button\b/gi)) {
+    const openEnd = findOpeningTagEnd(content, m.index);
+    if (openEnd < 0) continue;
+    if (content[openEnd - 1] === '/') continue;
+    const attrs = content.slice(m.index + m[0].length, openEnd);
+    const tail = content.slice(openEnd + 1, openEnd + 2001);
+    const closeMatch = /<\/button>/i.exec(tail);
+    if (!closeMatch) continue;
+    const inner = tail.slice(0, closeMatch.index);
+    if (/(?:aria-label|aria-labelledby|title)\s*=/i.test(attrs)) continue;
+    if (/\bsr-only\b|\bvisually-hidden\b/i.test(inner)) continue;
+    if (/<title\b[^>]*>[^<]*\S[^<]*<\/title>/i.test(inner)) continue;
+    if (/<svg\b[^>]*\baria-label\s*=/i.test(inner)) continue;
+    if (!/<svg\b|<[A-Z]\w*Icon\b/.test(inner)) continue;
+    const visibleText = inner
+      .replace(/<!--[\s\S]*?-->/g, '')
+      .replace(/\{\/\*[\s\S]*?\*\/\}/g, '')
+      .replace(/<svg\b[\s\S]*?<\/svg>/gi, '')
+      .replace(/<[^>]*>/g, '')
+      .replace(/\s+/g, '')
+      .trim();
+    if (!visibleText) {
+      out.push(
+        finding(
+          file,
+          content,
+          m.index,
+          'unlabeled-icon-button',
+          'warning',
+          'Icon-only <button> has no aria-label, aria-labelledby, title, or sr-only text.'
+        )
+      );
+    }
+  }
+  return out;
+}
+
+export function checkColorSchemeMissing(fileEntries, sharedVars = {}) {
+  let hasColorScheme = false;
+  let firstDark = null;
+
+  for (const entry of fileEntries) {
+    const { file, content } = entry;
+    if (
+      /<meta\b[^>]*name\s*=\s*["']color-scheme["'][^>]*content\s*=\s*["'][^"']*\bdark\b[^"']*["']|<meta\b[^>]*content\s*=\s*["'][^"']*\bdark\b[^"']*["'][^>]*name\s*=\s*["']color-scheme["']/i.test(
+        content
+      )
+    ) {
+      hasColorScheme = true;
+    }
+    if (!CSS_LIKE_FILE.test(file) && !MARKUP_STYLE_FILE.test(file)) continue;
+    const rules = extractCssRules(file, content);
+    const fileVars = collectCssCustomProps(rules);
+
+    for (const r of rules) {
+      if (r.isKeyframes) continue;
+      if (r.decls.some((d) => d.prop === 'color-scheme' && /\bdark\b/i.test(d.value))) {
+        hasColorScheme = true;
+      }
+      if (firstDark) continue;
+      const isDarkScope =
+        /\[data-theme\s*=\s*["']dark["']\]|\.dark(?![\w-])/i.test(r.selector) ||
+        /prefers-color-scheme\s*:\s*dark/i.test(r.media);
+      if (!isDarkScope) continue;
+
+      const localVars = {};
+      for (const d of r.decls) {
+        if (d.prop.startsWith('--')) localVars[d.prop] = d.value;
+      }
+      for (const d of r.decls) {
+        const isBgDecl =
+          d.prop === 'background-color' ||
+          (d.prop === 'background' && !/gradient|url\(/i.test(d.value)) ||
+          /^--(?:bg|background|surface|canvas)/i.test(d.prop);
+        if (!isBgDecl) continue;
+        const resolved = resolveCssVars(d.value, localVars, fileVars, sharedVars);
+        const color = parseColorLightness(resolved);
+        if (color && color.alpha >= 0.8 && color.L < 0.5) {
+          firstDark = { file, content, index: d.index };
+          break;
+        }
+      }
+    }
+  }
+
+  if (!firstDark || hasColorScheme) return [];
+  return [
+    finding(
+      firstDark.file,
+      firstDark.content,
+      firstDark.index,
+      'color-scheme-missing',
+      'warning',
+      'Dark theme CSS declares dark surfaces without color-scheme; add color-scheme: dark so native inputs and scrollbars match.'
+    ),
+  ];
 }
 
 export function collectLabels(file, content) {
@@ -659,20 +1363,23 @@ function resolveCssVars(value, localVars = {}, fileVars = {}, sharedVars = {}, d
 
 function parseBorderWidthPx(prop, value) {
   const v = value.replace(/!important/gi, '').trim().toLowerCase();
-  if (!v || v.includes('var(')) return null;
+  if (!v) return null;
   if (prop === 'border' || /^border-(?:top|right|bottom|left|block|inline)$/.test(prop)) {
-    if (/^(?:none|0)$/.test(v)) return 0;
-    const len = /(?:^|\s)(\d*\.?\d+)(px|rem|em)(?=\s|$)|\b(0)(?=\s|$)/.exec(v);
+    const stripped = stripBalancedCall(v, /^var\(/i).trim();
+    if (!stripped) return null;
+    if (/^(?:none|0)$/.test(stripped)) return 0;
+    const len = /(?:^|\s)(\d*\.?\d+)(px|rem|em)(?=\s|$)|\b(0)(?=\s|$)/.exec(stripped);
     if (len) {
       if (len[3] === '0') return 0;
       const n = Number(len[1]);
       return len[2] === 'px' ? n : n * 16;
     }
-    if (/\bthin\b/.test(v)) return 1;
-    if (/\bmedium\b/.test(v)) return 3;
-    if (/\bthick\b/.test(v)) return 5;
+    if (/\bthin\b/.test(stripped)) return 1;
+    if (/\bmedium\b/.test(stripped)) return 3;
+    if (/\bthick\b/.test(stripped)) return 5;
     return null;
   }
+  if (v.includes('var(')) return null;
   if (/^border(?:-(?:top|right|bottom|left|block|inline))?-width$/.test(prop)) {
     if (/^0$/.test(v)) return 0;
     const len = /^(\d*\.?\d+)(px|rem|em)$/.exec(v);
@@ -1365,6 +2072,7 @@ export function scanFiles(files, options = {}) {
   const radii = new Set();
   const hues = new Set();
   const scanned = [];
+  const styleEntries = [];
   const sharedVars = {};
 
   for (const file of expanded) {
@@ -1385,6 +2093,10 @@ export function scanFiles(files, options = {}) {
       continue;
     }
     scanned.push(file);
+    if (CSS_LIKE_FILE.test(file) || MARKUP_STYLE_FILE.test(file)) {
+      styleEntries.push({ file, content });
+    }
+    const posture = options.posture ?? 'creative';
     findings.push(
       ...checkInertControls(file, content),
       ...checkViewportZoomLock(file, content),
@@ -1394,7 +2106,6 @@ export function scanFiles(files, options = {}) {
       ...checkOutlineRemoval(file, content),
       ...checkScaleZero(file, content),
       ...checkMissingStates(file, content),
-      ...checkGenericDashboard(file, content),
       ...checkEmojiInChrome(file, content),
       ...checkDecoration(file, content, options),
       ...checkSlopCopy(file, content),
@@ -1404,14 +2115,34 @@ export function scanFiles(files, options = {}) {
       ...checkStickyTopCollisions(file, content),
       ...checkBareGridFr(file, content),
       ...checkHorizontalOverflowTraps(file, content),
-      ...checkMissingReducedMotion(file, content)
+      ...checkMissingReducedMotion(file, content),
+      ...checkMixedNeutralFamilies(file, content),
+      ...checkBorderPlusWideShadow(file, content, sharedVars),
+      ...checkPositiveTabindex(file, content),
+      ...checkMobileInputZoom(file, content),
+      ...checkUnlabeledIconButton(file, content)
     );
+    if (posture !== 'strict') {
+      findings.push(
+        ...checkGenericDashboard(file, content),
+        ...checkPaperEdition(file, content),
+        ...checkLaunchPage(file, content),
+        ...checkDarkDevTool(file, content),
+        ...checkOvercorrectionStudio(file, content)
+      );
+    }
+    if (posture === 'studio') {
+      findings.push(...checkReflexFontImport(file, content));
+    } else {
+      findings.push(...checkNewFontImport(file, content));
+    }
     labels.push(...collectLabels(file, content));
     for (const r of collectRadii(content)) radii.add(r);
     for (const h of collectAccentHues(content)) hues.add(h);
   }
 
   findings.push(...duplicateLabelFindings(labels));
+  findings.push(...checkColorSchemeMissing(styleEntries, sharedVars));
 
   const scale = options.radiusScale || [];
   const offScale = scale.length ? [...radii].filter((v) => v !== 9999 && !scale.includes(v)) : [];
@@ -1465,6 +2196,7 @@ function parseArgs(argv) {
     git: false,
     json: false,
     failOn: 'error',
+    posture: 'creative',
     radiusScale: [],
     allowGradients: false,
     snapshot: null,
@@ -1477,6 +2209,7 @@ function parseArgs(argv) {
     else if (arg === '--json') options.json = true;
     else if (arg === '--allow-gradients') options.allowGradients = true;
     else if (arg === '--fail-on') options.failOn = argv[++i];
+    else if (arg === '--posture') options.posture = argv[++i];
     else if (arg === '--snapshot') options.snapshot = argv[++i];
     else if (arg === '--compare-wiring') options.compareWiring = argv[++i];
     else if (arg === '--radius') {
@@ -1490,6 +2223,9 @@ function parseArgs(argv) {
   }
   if (!['error', 'warning', 'never'].includes(options.failOn)) {
     throw new Error('--fail-on must be error, warning or never.');
+  }
+  if (options.posture !== null && !['strict', 'creative', 'studio'].includes(options.posture)) {
+    throw new Error('--posture must be strict, creative or studio.');
   }
   return { options, files };
 }
@@ -1512,46 +2248,55 @@ function isMainModule() {
 }
 
 if (isMainModule()) {
-  const { options, files } = parseArgs(process.argv.slice(2));
-  let targets = options.git ? [...new Set([...discoverGitFiles(), ...files])] : files;
-  if (!targets.length && options.compareWiring && existsSync(options.compareWiring)) {
-    const snap = JSON.parse(readFileSync(options.compareWiring, 'utf8'));
-    targets = Object.keys(snap.files || {});
+  let parsed = null;
+  try {
+    parsed = parseArgs(process.argv.slice(2));
+  } catch (err) {
+    console.error(`ui-slop-check: ${err instanceof Error ? err.message : String(err)}`);
+    process.exitCode = 2;
   }
+  if (parsed) {
+    const { options, files } = parsed;
+    let targets = options.git ? [...new Set([...discoverGitFiles(), ...files])] : files;
+    if (!targets.length && options.compareWiring && existsSync(options.compareWiring)) {
+      const snap = JSON.parse(readFileSync(options.compareWiring, 'utf8'));
+      targets = Object.keys(snap.files || {});
+    }
 
-  if (options.snapshot) {
-    const expanded = expandTargets(targets).filter((f) => FRONTEND_FILE.test(f) && !TEST_OR_FIXTURE.test(f));
-    const snap = buildWiringSnapshot(expanded);
-    mkdirSync(dirname(resolve(options.snapshot)), { recursive: true });
-    writeFileSync(options.snapshot, JSON.stringify(snap, null, 2) + '\n', 'utf8');
-    if (options.json) {
-      console.log(JSON.stringify({ snapshot: options.snapshot, ...snap }, null, 2));
-    } else {
-      const w = snap.wiring;
-      console.log(
-        `snapshot saved to ${options.snapshot}: ${Object.keys(snap.files).length} file(s) | links ${w.links.length}, handlers ${w.handlers.length}, fields ${w.fields.length}, buttons ${w.buttons.length}, testHooks ${w.testHooks.length}`
-      );
-    }
-    process.exitCode = 0;
-  } else {
-    const result = scanFiles(targets, options);
-    const code = exitCodeFor(result.counts, options.failOn);
-    if (options.json) {
-      console.log(JSON.stringify({ ...result, exitCode: code }, null, 2));
-    } else {
-      for (const item of result.findings) {
-        console.log(`${item.file}:${item.line}:${item.column} [${item.severity}] ${item.rule}: ${item.message}`);
+    if (options.snapshot) {
+      const expanded = expandTargets(targets).filter((f) => FRONTEND_FILE.test(f) && !TEST_OR_FIXTURE.test(f));
+      const snap = buildWiringSnapshot(expanded);
+      mkdirSync(dirname(resolve(options.snapshot)), { recursive: true });
+      writeFileSync(options.snapshot, JSON.stringify(snap, null, 2) + '\n', 'utf8');
+      if (options.json) {
+        console.log(JSON.stringify({ snapshot: options.snapshot, ...snap }, null, 2));
+      } else {
+        const w = snap.wiring;
+        console.log(
+          `snapshot saved to ${options.snapshot}: ${Object.keys(snap.files).length} file(s) | links ${w.links.length}, handlers ${w.handlers.length}, fields ${w.fields.length}, buttons ${w.buttons.length}, testHooks ${w.testHooks.length}`
+        );
       }
-      if (result.wiring) {
-        const parts = Object.entries(result.wiring)
-          .filter(([, s]) => s.before > 0)
-          .map(([k, s]) => `${k} ${s.kept}/${s.before}`);
-        console.log(`wiring: ${parts.join(', ') || 'none recorded'}`);
+      process.exitCode = 0;
+    } else {
+      const result = scanFiles(targets, options);
+      const code = exitCodeFor(result.counts, options.failOn);
+      if (options.json) {
+        console.log(JSON.stringify({ ...result, exitCode: code }, null, 2));
+      } else {
+        for (const item of result.findings) {
+          console.log(`${item.file}:${item.line}:${item.column} [${item.severity}] ${item.rule}: ${item.message}`);
+        }
+        if (result.wiring) {
+          const parts = Object.entries(result.wiring)
+            .filter(([, s]) => s.before > 0)
+            .map(([k, s]) => `${k} ${s.kept}/${s.before}`);
+          console.log(`wiring: ${parts.join(', ') || 'none recorded'}`);
+        }
+        console.log(
+          `files ${result.counts.scannedFiles} | errors ${result.counts.errors} | warnings ${result.counts.warnings} | accent hues ${result.counts.accentHues.length} (${result.counts.accentHues.join(', ') || 'none'}) | radii ${result.counts.radii.join(', ') || 'none'}`
+        );
       }
-      console.log(
-        `files ${result.counts.scannedFiles} | errors ${result.counts.errors} | warnings ${result.counts.warnings} | accent hues ${result.counts.accentHues.length} (${result.counts.accentHues.join(', ') || 'none'}) | radii ${result.counts.radii.join(', ') || 'none'}`
-      );
+      process.exitCode = code;
     }
-    process.exitCode = code;
   }
 }

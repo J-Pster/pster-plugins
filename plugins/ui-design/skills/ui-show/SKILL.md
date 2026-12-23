@@ -1,6 +1,6 @@
 ---
 name: ui-show
-description: Render an interactive HTML preview of current web or mobile screens using real icon fonts and JSON fixtures.
+description: Render a faithful interactive HTML preview of existing screens as-is using real icon fonts and JSON fixtures.
 ---
 
 # UI Show
@@ -48,6 +48,7 @@ Never fake production icons with Unicode glyphs (`◔`, `▣`, `△`, `□`) or 
      ```
    - Scope the app's dark/light CSS variables inside `.app-dark` / `.app-light` (never override host `:root` theme tokens).
    - **Mobile viewport standard (mandatory for mobile screens):** always size each phone frame to **iPhone 13 (`390px × 844px`)** with fixed height (`height: 844px; overflow: hidden`) and real internal vertical scrolling (`flex: 1; overflow-y: auto; -webkit-overflow-scrolling: touch`) on the screen scroll area while keeping the status bar / header / floating bottom tab bar anchored identically to mobile - never stretch the phone taller than `844px` to fit overflowing content.
+   - **Web viewport & icon path (non-Expo web apps):** provide a Desktop (`1440px`) / Mobile (`390px`) viewport toggle in the top controls so reviewers inspect responsive layout in place, and inline local SVG sprites extracted from the repo's real icon library (Lucide, Heroicons, or local SVG directory) rather than fake Unicode glyphs.
    - Provide top controls for **Screen view**, **Theme (Dark / Light)**, and **Real states** (`Online`, `Offline + Queue`, `Empty`), plus working scroll, accordions, jump links, filters, and tab navigation.
 
 4. **Compile with `build-show.py`:**
@@ -61,7 +62,5 @@ Never fake production icons with Unicode glyphs (`◔`, `▣`, `△`, `□`) or 
    ```
 
 5. **Deliver inline when supported, with browser fallback:**
-   - **If running inside Orca with `ORCA_CHAT_SCRATCH_DIR` set:**
-     - Read `/opt/Orca/resources/native-chat-visuals/skills/orca-chat-visuals/SKILL.md` first and output `--out "$ORCA_CHAT_SCRATCH_DIR/<unique-name>.html"` (under 512 KB, no `100vh`, no local images when using inline `<script>`).
-     - Embed it directly in the reply on its own line: `::orca-visual{file="<unique-name>.html" title="<Screen(s)> - Current UI"}`.
-   - **Otherwise:** save to the session scratch folder and return clickable `file://` links.
+   - **Portable default:** save the compiled HTML to the session scratch folder and return clickable `file://` links so the user can open the interactive preview directly in any browser.
+   - **Optional Orca inline embedding (when `ORCA_CHAT_SCRATCH_DIR` is set):** output `--out "$ORCA_CHAT_SCRATCH_DIR/<unique-name>.html"` (under 512 KB, no `100vh`, no external local image paths when using inline `<script>`), follow host-provided inline visual instructions, and emit `::orca-visual{file="<unique-name>.html" title="<Screen(s)> - Current UI"}` on its own line.

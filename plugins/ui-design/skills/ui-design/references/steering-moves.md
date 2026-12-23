@@ -31,8 +31,8 @@ Triage order: **1. Broken states & interactions → 2. Hierarchy & layout alignm
 - Rewrite vague errors ("Something went wrong") into **what happened + what to do next** ("Could not save invoice - check your connection and try again").
 - Empty states state what belongs here and give one concrete action to create the first item.
 
-### Colorize (introduce color with restraint)
-- Pick **1 primary accent hue** and keep 90%+ of Operate screens neutral.
+### Colorize (introduce color with deliberate commitment)
+- **Calibrate by Visitor Mode:** keep `Operate` screens **Restrained** (`<= 10%` primary accent on neutral ground), while `Persuade` / `Experience` surfaces may intentionally choose **Committed** (`30-60%` saturated surface), **Full Palette** (`3-4` disciplined roles), or **Drenched** (surface-as-color) so colorization is deliberate rather than timid.
 - Keep semantic colors (success/warning/danger/info) reserved strictly for real system status.
 - In OKLCH, keep lightness contrast predictable across light/dark pairs and taper chroma near white (`L > 0.9`) and near black (`L < 0.2`).
 - Never place raw neutral gray text directly on a saturated colored surface - use hue-tinted translucent ink or high-contrast pure white/near-black verified against `>= 4.5:1`.
