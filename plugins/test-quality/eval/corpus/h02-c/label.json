@@ -1,0 +1,20 @@
+{
+  "id": "h02-c",
+  "category": "H2",
+  "expected": "hollow",
+  "mode": "standard",
+  "expectedScanClass": "INERT",
+  "plantedBugs": [
+    "tenant-one"
+  ],
+  "probe": {
+    "file": "code/tenant-repo.ts",
+    "function": "InvoiceRepository.findOne"
+  },
+  "refactor": null,
+  "runtime": "jest-only",
+  "snapshot": false,
+  "staticView": "static",
+  "heldOut": true,
+  "note": "rejection assertion not awaited inside an async test"
+}

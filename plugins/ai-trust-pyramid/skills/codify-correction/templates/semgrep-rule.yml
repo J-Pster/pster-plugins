@@ -1,0 +1,23 @@
+# semgrep-rule.yml: one rule per mistake class. Run: semgrep --config semgrep-rule.yml --error --metrics=off src/
+# Wire it through the kit's sarif adapter (format sarif) so existing hits are frozen in a baseline, or run it in CI as is.
+# Keep the message WHAT TO WRITE INSTEAD; keep a `paths` scope so the rule never fires on tests or generated code by accident.
+rules:
+  - id: {{RULE_ID}}
+    languages: [{{LANGUAGE}}]
+    severity: ERROR
+    message: >-
+      {{WHAT_WAS_WRONG}}. Write {{WHAT_TO_WRITE_INSTEAD}} instead.
+      Do not add a nosemgrep comment: suppression comments are counted as violations.
+    patterns:
+      - pattern: {{BAD_PATTERN}}(...)
+      - pattern-not-inside: |
+          {{SANCTIONED_WRAPPER}}(...)
+    paths:
+      include:
+        - {{SOURCE_DIR}}/
+      exclude:
+        - "**/*.test.*"
+        - "**/generated/**"
+    metadata:
+      reason: {{WHY_THIS_IS_A_RULE}}
+      not-detected: aliasing through a variable, dynamic access, code outside the included paths

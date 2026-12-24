@@ -1,0 +1,20 @@
+{
+  "id": "h02-b",
+  "category": "H2",
+  "expected": "hollow",
+  "mode": "standard",
+  "expectedScanClass": "INERT",
+  "plantedBugs": [
+    "fee-rate"
+  ],
+  "probe": {
+    "file": "code/fee.ts",
+    "function": "quote"
+  },
+  "refactor": null,
+  "runtime": "jest-only",
+  "snapshot": false,
+  "staticView": "static",
+  "heldOut": false,
+  "note": "then-callback assertion on a promise that is not returned"
+}

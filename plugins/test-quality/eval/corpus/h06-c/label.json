@@ -1,0 +1,21 @@
+{
+  "id": "h06-c",
+  "category": "H6",
+  "expected": "hollow",
+  "mode": "standard",
+  "expectedScanClass": "HAS_INDEPENDENT_ORACLE",
+  "plantedBugs": [
+    "tenant-list",
+    "tenant-status"
+  ],
+  "probe": {
+    "file": "code/tenant-repo.ts",
+    "function": "InvoiceRepository.listOpen"
+  },
+  "refactor": null,
+  "runtime": "node",
+  "snapshot": false,
+  "staticView": "static",
+  "heldOut": true,
+  "note": "the sum is a real oracle, but the rows were pre-filtered by the double: static cannot see the missing scope"
+}

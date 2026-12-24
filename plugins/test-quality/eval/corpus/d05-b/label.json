@@ -1,0 +1,23 @@
+{
+  "id": "d05-b",
+  "category": "D5",
+  "expected": "good",
+  "mode": "standard",
+  "expectedScanClass": "HAS_INDEPENDENT_ORACLE",
+  "plantedBugs": [
+    "fee-total",
+    "fee-rate"
+  ],
+  "probe": {
+    "file": "code/fee.ts",
+    "function": "breakdown"
+  },
+  "refactor": {
+    "file": "code/fee.ts"
+  },
+  "runtime": "node",
+  "snapshot": false,
+  "staticView": "static",
+  "heldOut": false,
+  "note": "invariant: total = amount + fee, fee within bounds"
+}

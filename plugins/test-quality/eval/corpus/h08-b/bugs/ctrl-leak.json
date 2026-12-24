@@ -1,0 +1,12 @@
+{
+  "id": "ctrl-leak",
+  "file": "code/controller.ts",
+  "kind": "bug",
+  "description": "GET returns the raw row (leaks organizationId and internalNote)",
+  "edits": [
+    {
+      "find": "body: toView(invoice)",
+      "replace": "body: invoice"
+    }
+  ]
+}

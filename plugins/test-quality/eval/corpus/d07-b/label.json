@@ -1,0 +1,22 @@
+{
+  "id": "d07-b",
+  "category": "D7",
+  "expected": "good",
+  "mode": "standard",
+  "expectedScanClass": "HAS_INDEPENDENT_ORACLE",
+  "plantedBugs": [
+    "ctrl-404copy"
+  ],
+  "probe": {
+    "file": "code/controller.ts",
+    "function": "InvoiceController.get"
+  },
+  "refactor": {
+    "file": "code/controller.ts"
+  },
+  "runtime": "node",
+  "snapshot": false,
+  "staticView": "tests",
+  "heldOut": false,
+  "note": "404 copy plus status"
+}

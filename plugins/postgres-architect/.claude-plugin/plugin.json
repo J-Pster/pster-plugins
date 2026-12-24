@@ -1,0 +1,21 @@
+{
+  "name": "postgres-architect",
+  "displayName": "Postgres Architect",
+  "version": "0.1.0",
+  "description": "Enterprise PostgreSQL 16-18 architecture, zero-downtime migrations, indexing, query tuning, schema review, and ratchet debt auditing with deterministic Node scanners and fresh-context read-only review agents.",
+  "author": {
+    "name": "João Pster"
+  },
+  "license": "MIT",
+  "keywords": [
+    "postgres",
+    "postgresql",
+    "schema-design",
+    "migrations",
+    "indexing",
+    "query-tuning",
+    "typeorm",
+    "multi-tenancy",
+    "database-architecture"
+  ]
+}

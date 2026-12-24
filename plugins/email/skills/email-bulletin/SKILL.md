@@ -41,7 +41,7 @@ Write in the language the reader needs (English for Kermit).
 
 ## Subject Format
 
-`[BULLETIN] <Mon D> - <the biggest item in plain words>`, for example `[BULLETIN] Dec 11 - Vendor app matches the web`. No colon and no ticket id. For a reply in an existing thread leave `"subject": ""`.
+`[BULLETIN] <the biggest item in plain words>`, for example `[BULLETIN] Vendor app matches the web`. Never include a date, a colon or a ticket id. For a reply in an existing thread leave `"subject": ""`.
 
 ## Workflow
 

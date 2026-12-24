@@ -1,0 +1,12 @@
+{
+  "id": "fee-rate",
+  "file": "code/fee.ts",
+  "kind": "bug",
+  "description": "first-tier rate 50% instead of 5%",
+  "edits": [
+    {
+      "find": "amountCents * 0.05",
+      "replace": "amountCents * 0.5"
+    }
+  ]
+}

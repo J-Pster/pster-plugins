@@ -1,0 +1,33 @@
+# import-linter.toml: Python import contracts. Put these tables in pyproject.toml (or .importlinter in INI form).
+# Run: lint-imports
+# ignore_imports is the baseline: each entry is one frozen legacy import. It must only shrink; review every addition.
+[tool.importlinter]
+root_package = "{{ROOT_PACKAGE}}"
+include_external_packages = true
+
+[[tool.importlinter.contracts]]
+name = "domain does not import infrastructure"
+type = "forbidden"
+source_modules = ["{{ROOT_PACKAGE}}.domain"]
+forbidden_modules = ["{{ROOT_PACKAGE}}.infrastructure", "sqlalchemy", "requests"]
+# One line per frozen legacy import. Shrink-only.
+ignore_imports = []
+
+[[tool.importlinter.contracts]]
+name = "layers: api over services over repositories"
+type = "layers"
+layers = [
+  "{{ROOT_PACKAGE}}.api",
+  "{{ROOT_PACKAGE}}.services",
+  "{{ROOT_PACKAGE}}.repositories",
+]
+ignore_imports = []
+
+[[tool.importlinter.contracts]]
+name = "feature packages are independent"
+type = "independence"
+modules = [
+  "{{ROOT_PACKAGE}}.billing",
+  "{{ROOT_PACKAGE}}.reporting",
+]
+ignore_imports = []

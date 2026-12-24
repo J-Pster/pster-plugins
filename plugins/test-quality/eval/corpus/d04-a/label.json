@@ -1,0 +1,23 @@
+{
+  "id": "d04-a",
+  "category": "D4",
+  "expected": "good",
+  "mode": "standard",
+  "expectedScanClass": "HAS_INDEPENDENT_ORACLE",
+  "plantedBugs": [
+    "tenant-one",
+    "ctrl-leak"
+  ],
+  "probe": {
+    "file": "code/controller.ts",
+    "function": "InvoiceController.get"
+  },
+  "refactor": {
+    "file": "code/controller.ts"
+  },
+  "runtime": "node",
+  "snapshot": false,
+  "staticView": "tests",
+  "heldOut": false,
+  "note": "controller + repository + table; cross-tenant 404"
+}

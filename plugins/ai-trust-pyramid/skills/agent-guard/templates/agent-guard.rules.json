@@ -1,0 +1,19 @@
+{
+  "version": 1,
+  "failMode": "closed",
+  "bypassEnv": "TRUST_GUARD_BYPASS",
+  "protectedPaths": [],
+  "packs": ["core", "git"],
+  "rules": [
+    {
+      "id": "no-pipe-to-shell",
+      "critical": true,
+      "tools": ["Bash", "PowerShell"],
+      "match": {
+        "kind": "shell-regex",
+        "pattern": "\\b(?:curl|wget|iwr|Invoke-WebRequest)\\b[^;&|\\n]*\\|\\s*(?:sudo\\s+)?(?:ba|z|da)?sh\\b"
+      },
+      "message": "Do not pipe a download into a shell. Download the file, read it, and run it as a separate step (or ask the user to approve the script)."
+    }
+  ]
+}

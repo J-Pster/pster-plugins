@@ -1,0 +1,12 @@
+{
+  "id": "authz-status",
+  "file": "code/authz.ts",
+  "kind": "bug",
+  "description": "unpaid invoices can be refunded",
+  "edits": [
+    {
+      "find": "invoice.status !== 'paid'",
+      "replace": "invoice.status === 'void'"
+    }
+  ]
+}

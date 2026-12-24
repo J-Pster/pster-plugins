@@ -1,0 +1,9 @@
+{
+  "name": "ratchet-deep-review",
+  "displayName": "Ratchet Deep Review",
+  "version": "0.1.0",
+  "description": "Deep review of the entries frozen in shrink-only lint baselines as bug and vulnerability candidates: risk-tiered queue, per-entry triage with independent refuting verifiers and a validated ledger, variant hunting and route peer diff beyond the linters, and root-cause fixes with regression tests that shrink the baseline.",
+  "author": { "name": "ratchet-deep-review maintainers" },
+  "license": "MIT",
+  "keywords": ["ratchet", "baseline", "triage", "security-review", "variant-analysis", "multi-tenant", "lint-debt"]
+}

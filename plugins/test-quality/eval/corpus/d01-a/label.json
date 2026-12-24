@@ -1,0 +1,24 @@
+{
+  "id": "d01-a",
+  "category": "D1",
+  "expected": "good",
+  "mode": "standard",
+  "expectedScanClass": "INTERACTION_ONLY",
+  "plantedBugs": [
+    "webhook-dup",
+    "webhook-ref"
+  ],
+  "probe": {
+    "file": "code/webhook.ts",
+    "function": "PaymentWebhookHandler.handle",
+    "lines": "37-40"
+  },
+  "refactor": {
+    "file": "code/webhook.ts"
+  },
+  "runtime": "node",
+  "snapshot": false,
+  "staticView": "static",
+  "heldOut": false,
+  "note": "interaction on an outbound ledger port; redelivery included"
+}

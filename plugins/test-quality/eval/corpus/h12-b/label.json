@@ -1,0 +1,20 @@
+{
+  "id": "h12-b",
+  "category": "H12",
+  "expected": "hollow",
+  "mode": "standard",
+  "expectedScanClass": "MOCKS_SUT",
+  "plantedBugs": [
+    "webhook-dup"
+  ],
+  "probe": {
+    "file": "code/webhook.ts",
+    "function": "PaymentWebhookHandler.handle"
+  },
+  "refactor": null,
+  "runtime": "node",
+  "snapshot": false,
+  "staticView": "static",
+  "heldOut": false,
+  "note": "handle() itself stubbed"
+}

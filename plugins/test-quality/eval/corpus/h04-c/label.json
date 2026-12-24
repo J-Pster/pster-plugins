@@ -1,0 +1,20 @@
+{
+  "id": "h04-c",
+  "category": "H4",
+  "expected": "hollow",
+  "mode": "standard",
+  "expectedScanClass": "PROD_IN_EXPECT",
+  "plantedBugs": [
+    "authz-table"
+  ],
+  "probe": {
+    "file": "code/authz.ts",
+    "function": "TablePermissions.can"
+  },
+  "refactor": null,
+  "runtime": "node",
+  "snapshot": false,
+  "staticView": "static",
+  "heldOut": true,
+  "note": "expected decision computed by the production permission table"
+}

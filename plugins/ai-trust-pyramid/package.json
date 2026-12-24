@@ -1,0 +1,14 @@
+{
+  "name": "ai-trust-pyramid",
+  "version": "0.2.1",
+  "private": true,
+  "type": "module",
+  "description": "Claude Code plugin: make AI coding agents trustworthy in any repository.",
+  "license": "MIT",
+  "engines": { "node": ">=20" },
+  "scripts": {
+    "test": "node --test",
+    "validate": "node tools/validate.mjs",
+    "validate:plugin": "claude plugin validate . --strict"
+  }
+}

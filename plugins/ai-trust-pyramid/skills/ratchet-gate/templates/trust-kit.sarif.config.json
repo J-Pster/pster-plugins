@@ -1,0 +1,16 @@
+{
+  "_comment": "SARIF-family adapter, ruff-json example. The committed rules manifest is the list of enabled rules: a diagnostic whose rule is not in it exits 2 (stale manifest or tool upgrade). Removing a rule from the manifest counts as a rule removal.",
+  "adapter": "sarif",
+  "roots": ["{{SOURCE_ROOT}}"],
+  "extensions": [".py"],
+  "excludeContains": [".venv", "node_modules", "build", "dist"],
+  "baseline": "trust-baseline.sarif.json",
+  "baseRef": "{{BASE_REF}}",
+  "command": ["ruff", "check", "--output-format=json", "--no-cache", "{{SOURCE_ROOT}}"],
+  "format": "ruff-json",
+  "rulesManifest": ".trust-rules.sarif.json",
+  "suppressionPatterns": ["#\\s*noqa\\b", "#\\s*type:\\s*ignore\\b"],
+  "fixCommand": "ruff check --fix {{SOURCE_ROOT}}",
+  "updateCommand": "node tools/trust-kit/ratchet.mjs --mode=update --config=trust-kit.sarif.config.json",
+  "protectedConfigGlobs": ["^pyproject\\.toml$", "^ruff\\.toml$", "^\\.ruff\\.toml$", "^\\.trust-rules\\..*\\.json$", "^trust-kit.*\\.config\\.json$", "^tools/trust-kit/VERSION\\.json$"]
+}

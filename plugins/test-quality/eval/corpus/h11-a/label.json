@@ -1,0 +1,20 @@
+{
+  "id": "h11-a",
+  "category": "H11",
+  "expected": "hollow",
+  "mode": "standard",
+  "expectedScanClass": "INERT",
+  "plantedBugs": [
+    "authz-perm"
+  ],
+  "probe": {
+    "file": "code/authz.ts",
+    "function": "RefundPolicy.assertCanRefund"
+  },
+  "refactor": null,
+  "runtime": "node",
+  "snapshot": false,
+  "staticView": "static",
+  "heldOut": false,
+  "note": "if (err) assert..."
+}

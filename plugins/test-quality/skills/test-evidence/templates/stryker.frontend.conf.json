@@ -1,0 +1,23 @@
+{
+  "$schema": "./node_modules/@stryker-mutator/core/schema/stryker-schema.json",
+  "testRunner": "vitest",
+  "vitest": { "configFile": "<audit dir>/vitest.stryker.config.ts", "related": true },
+  "ignorers": ["angular"],
+  "coverageAnalysis": "perTest",
+  "disableBail": true,
+  "checkers": ["typescript"],
+  "tsconfigFile": "tsconfig.spec.json",
+  "mutate": [
+    "src/app/<feature>/**/*.ts",
+    "!src/**/*.spec.ts",
+    "!src/**/*.component.ts",
+    "!src/**/*.routes.ts"
+  ],
+  "ignorePatterns": ["dist", "coverage", "reports", ".angular", ".claude", ".agents", ".env*"],
+  "incremental": true,
+  "incrementalFile": "reports/stryker/<feature>.incremental.json",
+  "reporters": ["clear-text", "json"],
+  "jsonReporter": { "fileName": "reports/stryker/<feature>.json" },
+  "concurrency": "50%",
+  "timeoutMS": 10000
+}

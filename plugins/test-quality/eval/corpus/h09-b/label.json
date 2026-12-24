@@ -1,0 +1,20 @@
+{
+  "id": "h09-b",
+  "category": "H9",
+  "expected": "hollow",
+  "mode": "standard",
+  "expectedScanClass": "SNAPSHOT_ONLY",
+  "plantedBugs": [
+    "ctrl-leak"
+  ],
+  "probe": {
+    "file": "code/controller.ts",
+    "function": "InvoiceController.get"
+  },
+  "refactor": null,
+  "runtime": "node",
+  "snapshot": true,
+  "staticView": "static",
+  "heldOut": false,
+  "note": "response snapshot; the leaked note is just more snapshot"
+}

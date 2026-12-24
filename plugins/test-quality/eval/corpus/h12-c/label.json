@@ -1,0 +1,21 @@
+{
+  "id": "h12-c",
+  "category": "H12",
+  "expected": "hollow",
+  "mode": "standard",
+  "expectedScanClass": "MOCKS_SUT",
+  "plantedBugs": [
+    "tenant-one",
+    "ctrl-404copy"
+  ],
+  "probe": {
+    "file": "code/controller.ts",
+    "function": "InvoiceController.get"
+  },
+  "refactor": null,
+  "runtime": "node",
+  "snapshot": false,
+  "staticView": "static",
+  "heldOut": true,
+  "note": "controller.get stubbed on the instance under test"
+}

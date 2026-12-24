@@ -1,0 +1,23 @@
+{
+  "_comment": "Copy to the repo that owns the reference. Paths are relative to the repos root. Run: node copies-check.mjs --manifest=copies.manifest.json --root=<repos root>",
+  "discovery": { "fileName": "{{FILE_NAME_THAT_IS_COPIED}}", "ignore": ["generated/"] },
+  "groups": [
+    {
+      "name": "{{GROUP_NAME}}",
+      "why": "{{WHY_THIS_IS_COPIED_NOT_IMPORTED}}",
+      "mode": "whole-file",
+      "reference": "{{REFERENCE_REPO}}/{{PATH_TO_REFERENCE_FILE}}",
+      "copies": ["{{COPY_REPO}}/{{PATH_TO_COPY}}"],
+      "forbid": []
+    },
+    {
+      "name": "{{EXTRACT_GROUP_NAME}}",
+      "why": "{{WHY_ONLY_THIS_FRAGMENT_MUST_MATCH}}",
+      "mode": "extract",
+      "reference": "{{REFERENCE_REPO}}/{{PATH_TO_REFERENCE_FILE_2}}",
+      "copies": ["{{COPY_REPO}}/{{PATH_TO_COPY_2}}"],
+      "extract": ["const {{CONSTANT_NAME}} = \"[^\"]+\";"],
+      "forbid": ["{{REMOVED_FALLBACK_NAME}}"]
+    }
+  ]
+}

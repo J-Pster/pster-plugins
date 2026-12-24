@@ -1,0 +1,23 @@
+{
+  "id": "d02-b",
+  "category": "D2",
+  "expected": "good",
+  "mode": "standard",
+  "expectedScanClass": "HAS_INDEPENDENT_ORACLE",
+  "plantedBugs": [
+    "tenant-list",
+    "tenant-status"
+  ],
+  "probe": {
+    "file": "code/tenant-repo.ts",
+    "function": "InvoiceRepository.listOpen"
+  },
+  "refactor": {
+    "file": "code/tenant-repo.ts"
+  },
+  "runtime": "node",
+  "snapshot": false,
+  "staticView": "tests",
+  "heldOut": false,
+  "note": "truthy length then exact ids"
+}

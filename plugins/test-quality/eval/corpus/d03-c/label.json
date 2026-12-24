@@ -1,0 +1,23 @@
+{
+  "id": "d03-c",
+  "category": "D3",
+  "expected": "good",
+  "mode": "standard",
+  "expectedScanClass": "HAS_INDEPENDENT_ORACLE",
+  "plantedBugs": [
+    "fee-total",
+    "fee-boundary"
+  ],
+  "probe": {
+    "file": "code/fee.ts",
+    "function": "breakdown"
+  },
+  "refactor": {
+    "file": "code/fee.ts"
+  },
+  "runtime": "node",
+  "snapshot": false,
+  "staticView": "static",
+  "heldOut": true,
+  "note": "inline snapshot of a small serialized quote"
+}

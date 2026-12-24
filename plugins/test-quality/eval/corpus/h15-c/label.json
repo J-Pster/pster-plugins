@@ -1,0 +1,22 @@
+{
+  "id": "h15-c",
+  "category": "H15",
+  "expected": "brittle",
+  "mode": "standard",
+  "expectedScanClass": "KEY_ORDER_EQUALITY",
+  "plantedBugs": [
+    "ctrl-leak"
+  ],
+  "probe": {
+    "file": "code/controller.ts",
+    "function": "toView"
+  },
+  "refactor": {
+    "file": "code/controller.ts"
+  },
+  "runtime": "node",
+  "snapshot": false,
+  "staticView": "static",
+  "heldOut": true,
+  "note": "Object.keys order pinned"
+}

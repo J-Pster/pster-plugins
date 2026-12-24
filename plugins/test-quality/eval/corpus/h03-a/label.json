@@ -1,0 +1,20 @@
+{
+  "id": "h03-a",
+  "category": "H3",
+  "expected": "hollow",
+  "mode": "standard",
+  "expectedScanClass": "ECHO_ONLY",
+  "plantedBugs": [
+    "ctrl-leak"
+  ],
+  "probe": {
+    "file": "code/controller.ts",
+    "function": "InvoiceController.get"
+  },
+  "refactor": null,
+  "runtime": "node",
+  "snapshot": false,
+  "staticView": "static",
+  "heldOut": false,
+  "note": "reader stub returns a row, test checks the row id came back"
+}

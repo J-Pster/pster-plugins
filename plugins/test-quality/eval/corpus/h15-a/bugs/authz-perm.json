@@ -1,0 +1,12 @@
+{
+  "id": "authz-perm",
+  "file": "code/authz.ts",
+  "kind": "bug",
+  "description": "role permission check removed",
+  "edits": [
+    {
+      "find": "    if (!this.permissions.can(actor.role, 'invoice.refund')) {\n      throw new ForbiddenError('You do not have permission to refund invoices.');\n    }\n",
+      "replace": ""
+    }
+  ]
+}

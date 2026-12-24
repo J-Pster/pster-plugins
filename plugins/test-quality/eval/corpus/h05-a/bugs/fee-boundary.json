@@ -1,0 +1,12 @@
+{
+  "id": "fee-boundary",
+  "file": "code/fee.ts",
+  "kind": "fix",
+  "description": "FIX of the shipped bug: day 30 still charged 5% (off-by-one on the 10% tier)",
+  "edits": [
+    {
+      "find": "if (daysLate <= 30)",
+      "replace": "if (daysLate < 30)"
+    }
+  ]
+}

@@ -1,0 +1,20 @@
+{
+  "id": "h14-b",
+  "category": "H14",
+  "expected": "hollow",
+  "mode": "standard",
+  "expectedScanClass": "HAS_INDEPENDENT_ORACLE",
+  "plantedBugs": [
+    "webhook-dup"
+  ],
+  "probe": {
+    "file": "code/webhook.ts",
+    "function": "PaymentWebhookHandler.handle"
+  },
+  "refactor": null,
+  "runtime": "node",
+  "snapshot": false,
+  "staticView": "tests",
+  "heldOut": false,
+  "note": "two distinct events; never a redelivery"
+}

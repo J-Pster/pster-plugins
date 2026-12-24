@@ -1,0 +1,21 @@
+{
+  "id": "h07-b",
+  "category": "H7",
+  "expected": "hollow",
+  "mode": "standard",
+  "expectedScanClass": "WEAK_ONLY",
+  "plantedBugs": [
+    "authz-perm",
+    "authz-table"
+  ],
+  "probe": {
+    "file": "code/authz.ts",
+    "function": "RefundPolicy.assertCanRefund"
+  },
+  "refactor": null,
+  "runtime": "node",
+  "snapshot": false,
+  "staticView": "static",
+  "heldOut": false,
+  "note": "permissions stubbed true; only \"does not throw\""
+}

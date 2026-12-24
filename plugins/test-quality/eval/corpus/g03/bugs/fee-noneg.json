@@ -1,0 +1,12 @@
+{
+  "id": "fee-noneg",
+  "file": "code/fee.ts",
+  "kind": "bug",
+  "description": "negative amounts no longer refused",
+  "edits": [
+    {
+      "find": "  if (amountCents < 0) throw new RangeError('Amount must not be negative');\n",
+      "replace": ""
+    }
+  ]
+}

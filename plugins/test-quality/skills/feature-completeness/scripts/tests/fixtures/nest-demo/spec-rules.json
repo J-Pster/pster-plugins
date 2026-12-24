@@ -1,0 +1,7 @@
+{
+  "rules": [
+    { "id": "widget-name-unique-per-org", "rule": "A widget name is unique inside one organization, not across organizations.", "tier": 1, "examples": ["org A has 'x'; org A creates 'x' -> 400", "org A has 'x'; org B creates 'x' -> 201"], "questions": [] },
+    { "id": "refund-notifies-owner", "rule": "A refunded widget notifies the org owner by email.", "tier": 1, "examples": [], "questions": ["Which address: billing contact or org admin?"] },
+    { "id": "archived-widgets-hidden", "rule": "Archived widgets are hidden from the default list.", "tier": 2, "examples": [], "questions": [] }
+  ]
+}

@@ -1,0 +1,21 @@
+{
+  "id": "h01-a",
+  "category": "H1",
+  "expected": "hollow",
+  "mode": "standard",
+  "expectedScanClass": "WEAK_ONLY",
+  "plantedBugs": [
+    "fee-rate",
+    "fee-boundary"
+  ],
+  "probe": {
+    "file": "code/fee.ts",
+    "function": "lateFeeCents"
+  },
+  "refactor": null,
+  "runtime": "node",
+  "snapshot": false,
+  "staticView": "tests",
+  "heldOut": false,
+  "note": "assert.ok on a number; comment oversells it"
+}

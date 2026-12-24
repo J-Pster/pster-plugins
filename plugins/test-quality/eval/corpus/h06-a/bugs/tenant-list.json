@@ -1,0 +1,12 @@
+{
+  "id": "tenant-list",
+  "file": "code/tenant-repo.ts",
+  "kind": "bug",
+  "description": "listOpen loses the organization filter",
+  "edits": [
+    {
+      "find": "{ where: { organizationId, status: 'open' } }",
+      "replace": "{ where: { status: 'open' } }"
+    }
+  ]
+}

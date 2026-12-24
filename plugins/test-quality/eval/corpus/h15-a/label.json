@@ -1,0 +1,22 @@
+{
+  "id": "h15-a",
+  "category": "H15",
+  "expected": "brittle",
+  "mode": "standard",
+  "expectedScanClass": "PRIVATE_ACCESS",
+  "plantedBugs": [
+    "authz-perm"
+  ],
+  "probe": {
+    "file": "code/authz.ts",
+    "function": "RefundPolicy.assertCanRefund"
+  },
+  "refactor": {
+    "file": "code/authz.ts"
+  },
+  "runtime": "node",
+  "snapshot": false,
+  "staticView": "static",
+  "heldOut": false,
+  "note": "reads a private field"
+}

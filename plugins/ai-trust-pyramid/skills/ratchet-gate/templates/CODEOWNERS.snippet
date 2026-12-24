@@ -1,0 +1,17 @@
+# Gate files: a change here loosens or replaces the thing that judges every other change.
+# The config snapshot only makes loosening explicit; CODEOWNERS makes it a hard review gate.
+/trust-baseline*.json              {{OWNER}}
+/config-snapshot.*.json            {{OWNER}}
+/trust-kit*.config.json            {{OWNER}}
+/.trust-rules.*.json               {{OWNER}}
+/tools/trust-kit/                  {{OWNER}}
+/scripts/lint/                     {{OWNER}}
+/scripts/preflight.sh              {{OWNER}}
+/.trust-pyramid/                   {{OWNER}}
+/.githooks/                        {{OWNER}}
+/.husky/                           {{OWNER}}
+/.pre-commit-config.yaml           {{OWNER}}
+/lefthook.yml                      {{OWNER}}
+/.github/workflows/                {{OWNER}}
+/.claude/hooks/                    {{OWNER}}
+/.claude/settings.json             {{OWNER}}

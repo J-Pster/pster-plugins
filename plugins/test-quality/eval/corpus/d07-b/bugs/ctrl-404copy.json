@@ -1,0 +1,12 @@
+{
+  "id": "ctrl-404copy",
+  "file": "code/controller.ts",
+  "kind": "bug",
+  "description": "404 copy changed",
+  "edits": [
+    {
+      "find": "message: 'Invoice not found'",
+      "replace": "message: 'Not found'"
+    }
+  ]
+}

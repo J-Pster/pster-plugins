@@ -1,0 +1,23 @@
+{
+  "id": "d01-b",
+  "category": "D1",
+  "expected": "good",
+  "mode": "standard",
+  "expectedScanClass": "INTERACTION_ONLY",
+  "plantedBugs": [
+    "webhook-type",
+    "webhook-dup"
+  ],
+  "probe": {
+    "file": "code/webhook.ts",
+    "function": "PaymentWebhookHandler.handle"
+  },
+  "refactor": {
+    "file": "code/webhook.ts"
+  },
+  "runtime": "node",
+  "snapshot": false,
+  "staticView": "static",
+  "heldOut": false,
+  "note": "negative interaction paired with the positive outcome and the outcome values"
+}

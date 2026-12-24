@@ -1,0 +1,12 @@
+{
+  "id": "webhook-type",
+  "file": "code/webhook.ts",
+  "kind": "bug",
+  "description": "every event type credits the ledger",
+  "edits": [
+    {
+      "find": "    if (event.type !== 'payment.succeeded') return 'ignored';\n",
+      "replace": ""
+    }
+  ]
+}

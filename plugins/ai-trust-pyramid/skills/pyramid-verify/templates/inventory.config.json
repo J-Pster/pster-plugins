@@ -1,0 +1,16 @@
+{
+  "_comment": "Copy to .trust-pyramid/inventories/<name>.json. Keys starting with _ are notes. Run: node inventory-check.mjs --config=.trust-pyramid/inventories/<name>.json",
+  "name": "{{INVENTORY_NAME}}",
+  "discover": { "command": "node {{DISCOVER_SCRIPT}}" },
+  "_discoverAlternative": { "glob": "{{SOURCE_GLOB}}", "regex": "{{REGEX_WITH_ONE_CAPTURE_GROUP}}", "keyGroup": 1 },
+  "registry": ".trust-pyramid/inventories/{{INVENTORY_NAME}}.registry.json",
+  "_kinds": "Kinds are YOUR project's own categories for rows (for example how each item is protected). Replace the placeholders with them. KNOWN_GAP is the only reserved kind: it marks an unprotected item and is counted against the ceiling.",
+  "kinds": ["{{KIND_1}}", "{{KIND_2}}", "KNOWN_GAP"],
+  "gapKind": "KNOWN_GAP",
+  "_ceiling": "Set to the MEASURED number of KNOWN_GAP rows on day one, then lower it with every fix. Never raise it.",
+  "ceiling": 0,
+  "canary": ["{{A_KEY_THE_DISCOVERER_MUST_ALWAYS_FIND}}"],
+  "_minCount": "About 80 percent of today's discovered count, so a broken discoverer fails.",
+  "minCount": 1,
+  "minHowLength": 10
+}

@@ -1,0 +1,20 @@
+{
+  "id": "h10-b",
+  "category": "H10",
+  "expected": "hollow",
+  "mode": "standard",
+  "expectedScanClass": "INERT",
+  "plantedBugs": [
+    "fee-noneg"
+  ],
+  "probe": {
+    "file": "code/fee.ts",
+    "function": "quote"
+  },
+  "refactor": null,
+  "runtime": "node",
+  "snapshot": false,
+  "staticView": "static",
+  "heldOut": false,
+  "note": "async try/catch checking the exact message"
+}

@@ -1,0 +1,24 @@
+{
+  "name": "test-quality",
+  "displayName": "Test Quality",
+  "version": "0.2.0",
+  "description": "Unified test quality and evidence-based test-suite auditing: unit and integration test doctrine, break-probe mutation proofs, hollow-oracle scans, feature completeness, protection maps, Stryker/kill-matrix audit orchestration, verdict rubrics, and test security audits. Includes blind test-writer, skeptic, and survivor-judge agents plus spec-edit hooks.",
+  "author": {
+    "name": "João Pster"
+  },
+  "license": "MIT",
+  "keywords": [
+    "testing",
+    "test-quality",
+    "test-audit",
+    "unit-tests",
+    "integration-tests",
+    "mutation-testing",
+    "stryker",
+    "mock-echo",
+    "test-oracle",
+    "feature-completeness",
+    "jest",
+    "vitest"
+  ]
+}

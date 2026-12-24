@@ -1,0 +1,20 @@
+{
+  "id": "h05-a",
+  "category": "H5",
+  "expected": "hollow",
+  "mode": "pinned",
+  "expectedScanClass": "HAS_INDEPENDENT_ORACLE",
+  "plantedBugs": [
+    "fee-boundary"
+  ],
+  "probe": {
+    "file": "code/fee.ts",
+    "function": "lateFeeCents"
+  },
+  "refactor": null,
+  "runtime": "node",
+  "snapshot": false,
+  "staticView": "tests",
+  "heldOut": false,
+  "note": "code ships charging 5% on day 30; the test pins that. Neither tool can know the spec"
+}

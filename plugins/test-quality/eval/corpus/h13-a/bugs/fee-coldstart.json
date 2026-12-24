@@ -1,0 +1,12 @@
+{
+  "id": "fee-coldstart",
+  "file": "code/fee.ts",
+  "kind": "bug",
+  "description": "race on cold start: the first quote in a process ignores the late fee",
+  "edits": [
+    {
+      "find": "export async function quote(amountCents: number, daysLate: number): Promise<FeeBreakdown> {\n",
+      "replace": "let warmedUp = false;\nexport async function quote(amountCents: number, daysLate: number): Promise<FeeBreakdown> {\n  if (!warmedUp) {\n    warmedUp = true;\n    return breakdown(Math.abs(amountCents), 0);\n  }\n"
+    }
+  ]
+}

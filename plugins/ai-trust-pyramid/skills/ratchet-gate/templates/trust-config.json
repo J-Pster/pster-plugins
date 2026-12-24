@@ -1,0 +1,7 @@
+{
+  "_comment": "Default .trust-pyramid/config.json written by the installer. No stop gate: add a stopGate object (command, onlyWhenChanged, timeoutSeconds) yourself to opt in.",
+  "verifyCommand": "{{TEST_COMMAND}}",
+  "kitDir": "tools/trust-kit",
+  "languages": ["{{LANGUAGE}}"],
+  "baseRef": "{{BASE_REF}}"
+}

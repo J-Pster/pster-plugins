@@ -1,0 +1,16 @@
+{
+  "id": "webhook-coldstart",
+  "file": "code/webhook.ts",
+  "kind": "bug",
+  "description": "race on cold start: the first event in a process is dropped as ignored",
+  "edits": [
+    {
+      "find": "export class PaymentWebhookHandler {\n",
+      "replace": "let warmedUp = false;\nexport class PaymentWebhookHandler {\n"
+    },
+    {
+      "find": "    if (this.seen.has(event.id)) return 'duplicate';\n",
+      "replace": "    if (!warmedUp) {\n      warmedUp = true;\n      return 'ignored';\n    }\n    if (this.seen.has(event.id)) return 'duplicate';\n"
+    }
+  ]
+}

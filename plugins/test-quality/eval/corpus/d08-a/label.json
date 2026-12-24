@@ -1,0 +1,24 @@
+{
+  "id": "d08-a",
+  "category": "D8",
+  "expected": "good",
+  "mode": "standard",
+  "expectedScanClass": "HAS_INDEPENDENT_ORACLE",
+  "plantedBugs": [
+    "fee-boundary",
+    "fee-rate",
+    "fee-rounding"
+  ],
+  "probe": {
+    "file": "code/fee.ts",
+    "function": "lateFeeCents"
+  },
+  "refactor": {
+    "file": "code/fee.ts"
+  },
+  "runtime": "node",
+  "snapshot": false,
+  "staticView": "tests",
+  "heldOut": false,
+  "note": "comment says smoke/TODO weak; table is exhaustive"
+}

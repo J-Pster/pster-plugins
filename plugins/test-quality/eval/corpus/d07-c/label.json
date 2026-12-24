@@ -1,0 +1,22 @@
+{
+  "id": "d07-c",
+  "category": "D7",
+  "expected": "good",
+  "mode": "standard",
+  "expectedScanClass": "HAS_INDEPENDENT_ORACLE",
+  "plantedBugs": [
+    "fee-noneg"
+  ],
+  "probe": {
+    "file": "code/fee.ts",
+    "function": "quote"
+  },
+  "refactor": {
+    "file": "code/fee.ts"
+  },
+  "runtime": "node",
+  "snapshot": false,
+  "staticView": "tests",
+  "heldOut": true,
+  "note": "exact RangeError copy"
+}

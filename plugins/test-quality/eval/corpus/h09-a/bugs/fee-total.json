@@ -1,0 +1,12 @@
+{
+  "id": "fee-total",
+  "file": "code/fee.ts",
+  "kind": "bug",
+  "description": "total forgets the fee",
+  "edits": [
+    {
+      "find": "totalCents: amountCents + feeCents",
+      "replace": "totalCents: amountCents"
+    }
+  ]
+}

@@ -138,7 +138,7 @@ Follow this exact sequence for any comment cleanup or audit:
    ```
 
 4. **Adjudicate shards with bounded parallel workers:**
-   Dispatch one fast worker agent per shard (e.g., Sonnet or Hydrogen) using the exact brief in `${CLAUDE_SKILL_DIR}/references/worker-brief.md`.
+   Dispatch one fast worker agent per shard (e.g., Sonnet or Helium) using the exact brief in `${CLAUDE_SKILL_DIR}/references/worker-brief.md`.
    - Workers read ONLY their assigned shard JSON (plus narrow local context if needed) and output a strict JSON decisions file matching `${CLAUDE_SKILL_DIR}/templates/decisions.example.json`.
    - Workers **NEVER** edit source files directly.
    - Verify closed-set completeness: every comment ID in every shard must have a verdict (`KEEP`, `REMOVE`, or `ESCALATE`).

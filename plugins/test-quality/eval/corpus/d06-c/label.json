@@ -1,0 +1,23 @@
+{
+  "id": "d06-c",
+  "category": "D6",
+  "expected": "good",
+  "mode": "standard",
+  "expectedScanClass": "HAS_INDEPENDENT_ORACLE",
+  "plantedBugs": [
+    "webhook-dup",
+    "webhook-ref"
+  ],
+  "probe": {
+    "file": "code/webhook.ts",
+    "function": "PaymentWebhookHandler.handle"
+  },
+  "refactor": {
+    "file": "code/webhook.ts"
+  },
+  "runtime": "node",
+  "snapshot": false,
+  "staticView": "tests",
+  "heldOut": true,
+  "note": "assertLedger helper"
+}

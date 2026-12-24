@@ -14,3 +14,53 @@ jobs:
         with:
           node-version: 22
       - run: node scripts/check-skills.mjs
+
+  ai-trust-pyramid:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: plugins/ai-trust-pyramid
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm test
+      - run: npm run validate
+
+  ratchet-deep-review:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: plugins/ratchet-deep-review
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm test
+
+  test-quality:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: TypeScript for AST scripts
+        run: |
+          mkdir -p "$RUNNER_TEMP/ts" && npm install --prefix "$RUNNER_TEMP/ts" --no-save --no-audit --no-fund typescript@5.9.3
+          echo "TS_MODULE=$RUNNER_TEMP/ts/node_modules/typescript" >> "$GITHUB_ENV"
+      - run: node --test plugins/test-quality/skills/*/scripts/tests/*.test.mjs plugins/test-quality/hooks/tests/*.test.mjs plugins/test-quality/eval/tests/*.test.mjs
+
+  postgres-architect:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: plugins/postgres-architect
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm test

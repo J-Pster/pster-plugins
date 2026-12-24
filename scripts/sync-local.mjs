@@ -188,12 +188,9 @@ function syncLinksDir(destDir, skills, label, report) {
   }
 }
 
-function syncAntigravitySkillsJson(plugins, report) {
+function syncAntigravitySkillsJson(_plugins, report) {
   const skillsJsonPath = path.join(HOME, '.gemini', 'config', 'skills.json');
   const agentsSkillsPath = toForward(path.join(HOME, '.agents', 'skills'));
-  const desiredRepoPaths = plugins
-    .filter((p) => p.skillsRoot)
-    .map((p) => toForward(p.skillsRoot));
 
   let data = { entries: [] };
   if (fs.existsSync(skillsJsonPath)) {
@@ -204,7 +201,6 @@ function syncAntigravitySkillsJson(plugins, report) {
     return;
   }
 
-  const desiredRepoSet = new Set(desiredRepoPaths.map((p) => (IS_WIN ? p.toLowerCase() : p)));
   const existingKeys = new Set();
   const nextEntries = [];
   let dirty = false;
@@ -217,26 +213,27 @@ function syncAntigravitySkillsJson(plugins, report) {
     const norm = toForward(entry.path);
     const key = IS_WIN ? norm.toLowerCase() : norm;
 
-    // Prune stale entries pointing into this repo
-    if (isInsideRepo(norm) && !desiredRepoSet.has(key)) {
+    // Prune direct repo plugin paths so skills are registered once via ~/.agents/skills
+    if (isInsideRepo(norm)) {
       dirty = true;
-      report[CHECK_ONLY ? 'drift' : 'changed'].push(`[antigravity] prune stale skills.json entry: ${norm}`);
+      report[CHECK_ONLY ? 'drift' : 'changed'].push(`[antigravity] prune duplicate repo skills.json entry: ${norm}`);
       continue;
     }
     if (!existingKeys.has(key)) {
       existingKeys.add(key);
       nextEntries.push({ ...entry, path: norm });
+    } else {
+      dirty = true;
+      report[CHECK_ONLY ? 'drift' : 'changed'].push(`[antigravity] prune duplicate skills.json entry: ${norm}`);
     }
   }
 
-  for (const reqPath of [agentsSkillsPath, ...desiredRepoPaths]) {
-    const key = IS_WIN ? reqPath.toLowerCase() : reqPath;
-    if (!existingKeys.has(key)) {
-      existingKeys.add(key);
-      nextEntries.push({ path: reqPath });
-      dirty = true;
-      report[CHECK_ONLY ? 'drift' : 'changed'].push(`[antigravity] add skills.json entry: ${reqPath}`);
-    }
+  const reqKey = IS_WIN ? agentsSkillsPath.toLowerCase() : agentsSkillsPath;
+  if (!existingKeys.has(reqKey)) {
+    existingKeys.add(reqKey);
+    nextEntries.push({ path: agentsSkillsPath });
+    dirty = true;
+    report[CHECK_ONLY ? 'drift' : 'changed'].push(`[antigravity] add skills.json entry: ${agentsSkillsPath}`);
   }
 
   if (dirty && !CHECK_ONLY) {
@@ -302,9 +299,18 @@ function syncClaudeSettings(marketplaceName, plugins, report) {
   }
 
   // 3. Ensure hooks from each plugin's hooks/hooks.json are wired directly to repo paths
+  //    and prune stale or duplicate entries pointing inside THIS repo.
   if (!settings.hooks || typeof settings.hooks !== 'object') {
     settings.hooks = {};
   }
+  const repoRootForward = toForward(REPO_ROOT);
+  const repoRootNeedle = IS_WIN ? repoRootForward.toLowerCase() : repoRootForward;
+  const entryTouchesThisRepo = (entry) => {
+    const s = toForward(JSON.stringify(entry));
+    return (IS_WIN ? s.toLowerCase() : s).includes(repoRootNeedle);
+  };
+
+  const desiredByEvent = new Map(); // eventName -> [{ pluginName, resolved, serialized }]
   for (const plugin of plugins) {
     if (!plugin.hooksFile) continue;
     const pluginHooksDoc = readJson(plugin.hooksFile);
@@ -313,27 +319,56 @@ function syncClaudeSettings(marketplaceName, plugins, report) {
 
     for (const [eventName, eventEntries] of Object.entries(hooksByEvent)) {
       if (!Array.isArray(eventEntries)) continue;
-      if (!Array.isArray(settings.hooks[eventName])) {
-        settings.hooks[eventName] = [];
-      }
-      const existingSerialized = new Set(
-        settings.hooks[eventName].map((e) => JSON.stringify(e))
-      );
-
+      if (!desiredByEvent.has(eventName)) desiredByEvent.set(eventName, []);
       for (const rawEntry of eventEntries) {
         const resolved = resolveHookVars(rawEntry, pluginRootForward);
-        const serialized = JSON.stringify(resolved);
-        if (!existingSerialized.has(serialized)) {
+        desiredByEvent.get(eventName).push({
+          pluginName: plugin.name,
+          resolved,
+          serialized: JSON.stringify(resolved),
+        });
+      }
+    }
+  }
+
+  const allEvents = new Set([...Object.keys(settings.hooks), ...desiredByEvent.keys()]);
+  for (const eventName of allEvents) {
+    const current = Array.isArray(settings.hooks[eventName]) ? settings.hooks[eventName] : [];
+    const desiredList = desiredByEvent.get(eventName) ?? [];
+    const desiredSet = new Set(desiredList.map((d) => d.serialized));
+    const kept = [];
+    const seen = new Set();
+
+    for (const entry of current) {
+      const ser = JSON.stringify(entry);
+      if (entryTouchesThisRepo(entry)) {
+        if (!desiredSet.has(ser) || seen.has(ser)) {
           dirty = true;
-          if (CHECK_ONLY) {
-            report.drift.push(`[claude] missing ${eventName} hook from plugin "${plugin.name}"`);
-          } else {
-            settings.hooks[eventName].push(resolved);
-            existingSerialized.add(serialized);
-            report.changed.push(`[claude] wired ${eventName} hook from plugin "${plugin.name}"`);
-          }
+          report[CHECK_ONLY ? 'drift' : 'changed'].push(
+            `[claude] pruned stale/duplicate ${eventName} hook pointing into this repo`
+          );
+          continue;
         }
       }
+      seen.add(ser);
+      kept.push(entry);
+    }
+
+    for (const item of desiredList) {
+      if (!seen.has(item.serialized)) {
+        dirty = true;
+        if (CHECK_ONLY) {
+          report.drift.push(`[claude] missing ${eventName} hook from plugin "${item.pluginName}"`);
+        } else {
+          kept.push(item.resolved);
+          seen.add(item.serialized);
+          report.changed.push(`[claude] wired ${eventName} hook from plugin "${item.pluginName}"`);
+        }
+      }
+    }
+
+    if (!CHECK_ONLY && (kept.length > 0 || Object.prototype.hasOwnProperty.call(settings.hooks, eventName))) {
+      settings.hooks[eventName] = kept;
     }
   }
 

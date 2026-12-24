@@ -1,0 +1,12 @@
+{
+  "id": "authz-table",
+  "file": "code/authz.ts",
+  "kind": "fix",
+  "description": "FIX of the shipped bug: members granted invoice.refund",
+  "edits": [
+    {
+      "find": "member: ['invoice.read', 'invoice.refund'],",
+      "replace": "member: ['invoice.read'],"
+    }
+  ]
+}

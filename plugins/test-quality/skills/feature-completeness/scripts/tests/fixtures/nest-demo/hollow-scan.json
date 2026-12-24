@@ -1,0 +1,6 @@
+{
+  "tests": [
+    { "file": "src/widgets/widget-refund-webhook.service.spec.ts", "line": 5, "title": "WidgetWebhookService > processes the same refund event twice with one refund", "class": "WEAK_ONLY", "flags": [] },
+    { "file": "src/widgets/widgets.service.spec.ts", "line": 9, "title": "WidgetsService > refuses a duplicate name", "class": "HAS_INDEPENDENT_ORACLE", "flags": [] }
+  ]
+}

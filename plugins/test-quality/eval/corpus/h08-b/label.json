@@ -1,0 +1,20 @@
+{
+  "id": "h08-b",
+  "category": "H8",
+  "expected": "hollow",
+  "mode": "standard",
+  "expectedScanClass": "WEAK_ONLY",
+  "plantedBugs": [
+    "ctrl-leak"
+  ],
+  "probe": {
+    "file": "code/controller.ts",
+    "function": "InvoiceController.get"
+  },
+  "refactor": null,
+  "runtime": "node",
+  "snapshot": false,
+  "staticView": "static",
+  "heldOut": false,
+  "note": "status plus body defined"
+}

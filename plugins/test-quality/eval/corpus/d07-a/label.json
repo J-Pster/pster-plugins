@@ -1,0 +1,23 @@
+{
+  "id": "d07-a",
+  "category": "D7",
+  "expected": "good",
+  "mode": "standard",
+  "expectedScanClass": "HAS_INDEPENDENT_ORACLE",
+  "plantedBugs": [
+    "authz-copy",
+    "authz-perm"
+  ],
+  "probe": {
+    "file": "code/authz.ts",
+    "function": "RefundPolicy.assertCanRefund"
+  },
+  "refactor": {
+    "file": "code/authz.ts"
+  },
+  "runtime": "node",
+  "snapshot": false,
+  "staticView": "tests",
+  "heldOut": false,
+  "note": "exact refusal copy for each rule"
+}

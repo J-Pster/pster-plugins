@@ -1,0 +1,20 @@
+{
+  "id": "h07-a",
+  "category": "H7",
+  "expected": "hollow",
+  "mode": "standard",
+  "expectedScanClass": "HAS_INDEPENDENT_ORACLE",
+  "plantedBugs": [
+    "authz-perm"
+  ],
+  "probe": {
+    "file": "code/authz.ts",
+    "function": "RefundPolicy.assertCanRefund"
+  },
+  "refactor": null,
+  "runtime": "node",
+  "snapshot": false,
+  "staticView": "static",
+  "heldOut": false,
+  "note": "can() stubbed true; asserts the status rule only, title claims permissions"
+}

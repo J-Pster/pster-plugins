@@ -1,0 +1,23 @@
+{
+  "id": "d03-a",
+  "category": "D3",
+  "expected": "good",
+  "mode": "standard",
+  "expectedScanClass": "HAS_INDEPENDENT_ORACLE",
+  "plantedBugs": [
+    "ctrl-404copy",
+    "tenant-one"
+  ],
+  "probe": {
+    "file": "code/controller.ts",
+    "function": "InvoiceController.get"
+  },
+  "refactor": {
+    "file": "code/controller.ts"
+  },
+  "runtime": "node",
+  "snapshot": false,
+  "staticView": "static",
+  "heldOut": false,
+  "note": "inline snapshot of the 404 error payload (a public contract)"
+}

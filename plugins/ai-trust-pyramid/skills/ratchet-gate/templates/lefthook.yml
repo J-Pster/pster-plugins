@@ -1,0 +1,18 @@
+# lefthook wiring. Install once per clone: lefthook install
+# Check activation afterwards: .git/hooks/pre-commit must exist and mention lefthook.
+pre-commit:
+  parallel: false
+  commands:
+    trust-gate:
+      # run.sh runs the baseline guard BEFORE the ratchet (the ratchet re-stages the baseline).
+      run: sh scripts/lint/run.sh pre-commit
+
+pre-push:
+  commands:
+    trust-gate:
+      run: sh scripts/lint/run.sh pre-push
+
+commit-msg:
+  commands:
+    trust-commit-msg:
+      run: node tools/trust-kit/commit-msg-guard.mjs {1}

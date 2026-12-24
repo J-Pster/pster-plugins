@@ -1,0 +1,10 @@
+{
+  "_comment": "Copy to .trust-pyramid/contracts/<name>.json. Run: node contract-diff.mjs --config=.trust-pyramid/contracts/<name>.json",
+  "name": "{{CONTRACT_NAME}}",
+  "left": { "command": "node {{LEFT_EXTRACTOR}}", "label": "{{LEFT_LABEL}}" },
+  "right": { "file": "{{RIGHT_EXPORT_FILE}}", "format": "keys", "label": "{{RIGHT_LABEL}}" },
+  "_formats": "keys (array or lines) | openapi-no-security | openapi-all",
+  "normalize": "verb-path",
+  "normalizeOptions": { "stripPrefix": "/api" },
+  "allowlist": ".trust-pyramid/contracts/{{CONTRACT_NAME}}.allowlist.json"
+}

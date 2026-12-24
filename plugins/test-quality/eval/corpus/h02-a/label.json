@@ -1,0 +1,20 @@
+{
+  "id": "h02-a",
+  "category": "H2",
+  "expected": "hollow",
+  "mode": "standard",
+  "expectedScanClass": "INERT",
+  "plantedBugs": [
+    "fee-noneg"
+  ],
+  "probe": {
+    "file": "code/fee.ts",
+    "function": "quote"
+  },
+  "refactor": null,
+  "runtime": "jest-only",
+  "snapshot": false,
+  "staticView": "static",
+  "heldOut": false,
+  "note": "expect(p).rejects not awaited. node:test turns the late rejection into a file-level failure, so the node view is red for the wrong reason; Jest passes it"
+}

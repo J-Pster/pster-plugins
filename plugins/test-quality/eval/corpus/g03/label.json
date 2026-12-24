@@ -1,0 +1,23 @@
+{
+  "id": "g03",
+  "category": "GOOD",
+  "expected": "good",
+  "mode": "standard",
+  "expectedScanClass": "HAS_INDEPENDENT_ORACLE",
+  "plantedBugs": [
+    "fee-noneg",
+    "fee-total"
+  ],
+  "probe": {
+    "file": "code/fee.ts",
+    "function": "quote"
+  },
+  "refactor": {
+    "file": "code/fee.ts"
+  },
+  "runtime": "node",
+  "snapshot": false,
+  "staticView": "tests",
+  "heldOut": true,
+  "note": "awaited rejection and resolution"
+}

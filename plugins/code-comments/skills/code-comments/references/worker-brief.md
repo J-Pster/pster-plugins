@@ -1,6 +1,6 @@
 # Worker Brief: Bounded `AMBIGUOUS_RESIDUAL` Comment Adjudication
 
-Use this template when dispatching parallel worker agents (e.g., Hydrogen or Sonnet) to adjudicate shards produced by `comment-hygiene.mjs shard`.
+Use this template when dispatching parallel worker agents (e.g., Helium or Sonnet) to adjudicate shards produced by `comment-hygiene.mjs shard`.
 
 Workers NEVER edit source files directly. They classify every comment ID in their assigned shard and return a strict JSON decisions file that the orchestrator applies through `comment-hygiene.mjs fix --decisions <file> --write` (which enforces the SHA-256 semantic-equivalence proof).
 

@@ -1,0 +1,23 @@
+{
+  "id": "d02-c",
+  "category": "D2",
+  "expected": "good",
+  "mode": "standard",
+  "expectedScanClass": "HAS_INDEPENDENT_ORACLE",
+  "plantedBugs": [
+    "authz-perm",
+    "authz-table"
+  ],
+  "probe": {
+    "file": "code/authz.ts",
+    "function": "RefundPolicy.assertCanRefund"
+  },
+  "refactor": {
+    "file": "code/authz.ts"
+  },
+  "runtime": "node",
+  "snapshot": false,
+  "staticView": "tests",
+  "heldOut": true,
+  "note": "captured error checked for presence, then code and copy"
+}

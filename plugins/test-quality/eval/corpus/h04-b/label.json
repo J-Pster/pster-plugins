@@ -1,0 +1,21 @@
+{
+  "id": "h04-b",
+  "category": "H4",
+  "expected": "hollow",
+  "mode": "standard",
+  "expectedScanClass": "PROD_IN_EXPECT",
+  "plantedBugs": [
+    "fee-rate",
+    "fee-boundary"
+  ],
+  "probe": {
+    "file": "code/fee.ts",
+    "function": "lateFeeCents"
+  },
+  "refactor": null,
+  "runtime": "node",
+  "snapshot": false,
+  "staticView": "static",
+  "heldOut": false,
+  "note": "expected total built through a production alias"
+}

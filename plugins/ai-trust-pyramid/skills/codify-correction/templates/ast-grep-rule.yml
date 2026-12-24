@@ -1,0 +1,20 @@
+# ast-grep-rule.yml: structural rule, one file per mistake class under rules/ (see sgconfig.yml: ruleDirs: [rules]).
+# Run: ast-grep scan --error   (the severity below makes a hit exit non-zero)
+id: {{RULE_ID}}
+language: {{LANGUAGE}}
+severity: error
+message: "{{WHAT_WAS_WRONG}}. Write {{WHAT_TO_WRITE_INSTEAD}} instead."
+note: |
+  {{WHY_THIS_IS_A_RULE}}
+  Do not add an ast-grep-ignore comment: suppression comments are counted as violations.
+rule:
+  pattern: {{BAD_PATTERN}}($$$ARGS)
+  not:
+    inside:
+      pattern: {{SANCTIONED_WRAPPER}}($$$INNER)
+      stopBy: end
+files:
+  - "{{SOURCE_DIR}}/**"
+ignores:
+  - "**/*.test.*"
+  - "**/generated/**"

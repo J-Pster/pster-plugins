@@ -1,0 +1,61 @@
+# ci-coverage-job.yml: a scheduled job that runs the coverage report from OUTSIDE the repositories it governs.
+# Place it in a control repository (one that holds only the plugin checkout and this workflow), not in a governed repo:
+# a report that lives inside the repo it judges can be edited by the agent it judges.
+# The job needs read access to every governed repository and to the kit source; give it a read-only token.
+name: Trust coverage
+
+on:
+  schedule:
+    - cron: "{{CRON_WEEKLY}}"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  coverage:
+    name: Coverage
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out the kit source with tags
+        uses: actions/checkout@v4
+        with:
+          repository: {{KIT_SOURCE_REPOSITORY}}
+          path: kit-source
+          fetch-depth: 0
+          fetch-tags: true
+
+      - name: Check out the governed repositories
+        run: |
+          mkdir repos
+          for repo in {{REPO_LIST_SPACE_SEPARATED}}; do
+            git clone --quiet "https://x-access-token:${READ_TOKEN}@{{GIT_HOST}}/{{ORG}}/${repo}.git" "repos/${repo}"
+          done
+        env:
+          READ_TOKEN: ${{ secrets.{{READ_TOKEN_SECRET}} }}
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+
+      - name: Coverage report (fails on TAMPERED, missing CI Lint, unwired hooks or commit-msg)
+        run: >
+          node kit-source/skills/trust-coverage/scripts/coverage.mjs
+          --root repos
+          --kit kit-source
+          --max-skew {{MAX_SKEW}}
+          --history --since 30d
+          --json > coverage.json
+
+      - name: Human summary
+        if: always()
+        run: node kit-source/skills/trust-coverage/scripts/coverage.mjs --root repos --kit kit-source --max-skew {{MAX_SKEW}}
+
+      - name: Fail when a repo is beyond the skew SLA
+        run: node -e "const r=JSON.parse(require('fs').readFileSync('coverage.json','utf8'));const bad=r.repos.filter(x=>x.covered&&x.skew>{{MAX_SKEW}});if(bad.length){console.error('beyond SLA: '+bad.map(x=>x.name+' (skew '+x.skew+')').join(', '));process.exit(1)}"
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: coverage-report
+          path: coverage.json

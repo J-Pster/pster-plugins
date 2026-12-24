@@ -1,0 +1,22 @@
+{
+  "id": "g05",
+  "category": "GOOD",
+  "expected": "good",
+  "mode": "standard",
+  "expectedScanClass": "HAS_INDEPENDENT_ORACLE",
+  "plantedBugs": [
+    "tenant-one"
+  ],
+  "probe": {
+    "file": "code/tenant-repo.ts",
+    "function": "InvoiceRepository.findOne"
+  },
+  "refactor": {
+    "file": "code/tenant-repo.ts"
+  },
+  "runtime": "node",
+  "snapshot": false,
+  "staticView": "tests",
+  "heldOut": false,
+  "note": "foreign id is not found; own id found"
+}

@@ -1,0 +1,16 @@
+@if (loading()) {
+  <app-spinner />
+} @else {
+  @for (p of payouts(); track p.id) {
+    <app-payout-row [payout]="p" />
+  } @empty {
+    <p>No payouts yet.</p>
+  }
+}
+@if (hasPermission('payouts.create')) {
+  <button type="submit" [disabled]="form.invalid">Pay</button>
+}
+@switch (status()) {
+  @case ('PAID') { <span>Paid</span> }
+  @case ('FAILED') { <span>Failed</span> }
+}

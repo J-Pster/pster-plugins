@@ -1,0 +1,22 @@
+{
+  "id": "g07",
+  "category": "GOOD",
+  "expected": "good",
+  "mode": "standard",
+  "expectedScanClass": "HAS_INDEPENDENT_ORACLE",
+  "plantedBugs": [
+    "authz-table"
+  ],
+  "probe": {
+    "file": "code/authz.ts",
+    "function": "TablePermissions.can"
+  },
+  "refactor": {
+    "file": "code/authz.ts"
+  },
+  "runtime": "node",
+  "snapshot": false,
+  "staticView": "tests",
+  "heldOut": false,
+  "note": "role table rows; \"TODO weak\" comment"
+}

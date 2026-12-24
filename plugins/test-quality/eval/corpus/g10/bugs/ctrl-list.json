@@ -1,0 +1,12 @@
+{
+  "id": "ctrl-list",
+  "file": "code/controller.ts",
+  "kind": "bug",
+  "description": "listOpen returns nothing",
+  "edits": [
+    {
+      "find": "    return this.reader.listOpen(organizationId);\n",
+      "replace": "    await this.reader.listOpen(organizationId);\n    return [];\n"
+    }
+  ]
+}

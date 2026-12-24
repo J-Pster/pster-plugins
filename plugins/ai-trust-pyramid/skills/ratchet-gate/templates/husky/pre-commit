@@ -1,0 +1,1 @@
+exec sh scripts/lint/run.sh pre-commit

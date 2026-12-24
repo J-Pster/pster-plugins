@@ -1,0 +1,20 @@
+{
+  "id": "h08-c",
+  "category": "H8",
+  "expected": "hollow",
+  "mode": "standard",
+  "expectedScanClass": "WEAK_ONLY",
+  "plantedBugs": [
+    "ctrl-404copy"
+  ],
+  "probe": {
+    "file": "code/controller.ts",
+    "function": "InvoiceController.get"
+  },
+  "refactor": null,
+  "runtime": "node",
+  "snapshot": false,
+  "staticView": "tests",
+  "heldOut": true,
+  "note": "404 status only; the user-facing copy is the contract and is unchecked"
+}

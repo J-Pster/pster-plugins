@@ -1,0 +1,26 @@
+{
+  "rules": [
+    {
+      "id": "autopay-skips-disputed-invoice",
+      "rule": "Autopay never charges an invoice that is in dispute.",
+      "tier": 1,
+      "level": "integration",
+      "examples": [
+        "invoice DISPUTED, autopay run -> no charge created, invoice status unchanged",
+        "invoice OPEN, autopay run -> one charge for the invoice balance"
+      ],
+      "questions": []
+    },
+    {
+      "id": "late-fee-once-per-period",
+      "rule": "A late fee is applied at most once per billing period.",
+      "tier": 1,
+      "level": "integration",
+      "examples": [
+        "period overdue, job runs twice -> one late fee",
+        "period paid on the due date -> no late fee"
+      ],
+      "questions": ["Is the due date inclusive in the association's time zone or in UTC?"]
+    }
+  ]
+}

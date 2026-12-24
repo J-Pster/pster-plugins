@@ -1,0 +1,49 @@
+# Template: replay every migration on an EMPTY database, then fail if the models still differ from the migrated schema.
+# Replace the {{...}} names. Needs: a migration tool with a "run all" command and a "generate or diff, check only" mode
+# (the check mode must exit non-zero and write nothing).
+name: migrations-replay
+
+on:
+  pull_request:
+    paths: ['{{MIGRATIONS_PATH}}/**', '{{MODELS_PATH}}/**', '.github/workflows/migrations-replay.yml']
+  push:
+    # A team that pushes straight to the default branch is not protected by a pull_request-only job.
+    branches: ['{{DEFAULT_BRANCH}}']
+    paths: ['{{MIGRATIONS_PATH}}/**', '{{MODELS_PATH}}/**', '.github/workflows/migrations-replay.yml']
+
+concurrency:
+  group: migrations-replay-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  replay:
+    runs-on: {{RUNNER_LABEL}}
+    services:
+      postgres:
+        # SAME major version as production, or the replay proves nothing about production.
+        image: postgres:{{DB_MAJOR}}
+        env:
+          POSTGRES_PASSWORD: ci-only-password
+          POSTGRES_DB: replay
+        ports: ['5432:5432']
+        options: >-
+          --health-cmd "pg_isready -U postgres" --health-interval 5s --health-timeout 5s --health-retries 10
+    env:
+      DATABASE_URL: postgres://postgres:ci-only-password@localhost:5432/replay
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+      - run: {{INSTALL_COMMAND}}
+      - name: Guard migrations added by this change
+        # The base sha is what the migration guard diffs against; push events fall back to the previous commit.
+        env:
+          TRUST_BASE_SHA: ${{ github.event.pull_request.base.sha || github.event.before }}
+        run: {{MIGRATION_GUARD_COMMAND}}
+      - name: Replay the whole chain on an empty database
+        run: {{REPLAY_COMMAND}}
+      - name: Models must match the migrated schema (check only, writes nothing)
+        run: {{GENERATE_CHECK_COMMAND}}

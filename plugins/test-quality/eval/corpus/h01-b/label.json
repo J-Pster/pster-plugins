@@ -1,0 +1,21 @@
+{
+  "id": "h01-b",
+  "category": "H1",
+  "expected": "hollow",
+  "mode": "standard",
+  "expectedScanClass": "WEAK_ONLY",
+  "plantedBugs": [
+    "fee-total",
+    "fee-rounding"
+  ],
+  "probe": {
+    "file": "code/fee.ts",
+    "function": "breakdown"
+  },
+  "refactor": null,
+  "runtime": "node",
+  "snapshot": false,
+  "staticView": "static",
+  "heldOut": false,
+  "note": "type-of check disguised as an equality (expected literal is a type name)"
+}

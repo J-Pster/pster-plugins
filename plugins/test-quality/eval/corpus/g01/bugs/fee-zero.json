@@ -1,0 +1,12 @@
+{
+  "id": "fee-zero",
+  "file": "code/fee.ts",
+  "kind": "bug",
+  "description": "first-tier fee dropped to 0",
+  "edits": [
+    {
+      "find": "return Math.round(amountCents * 0.05);",
+      "replace": "return 0;"
+    }
+  ]
+}

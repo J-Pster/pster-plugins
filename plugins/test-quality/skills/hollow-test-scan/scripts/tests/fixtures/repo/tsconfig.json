@@ -1,0 +1,4 @@
+{
+  // fixture repo for hollow-scan
+  "compilerOptions": { "baseUrl": ".", "paths": { "@/*": ["./src/*"] } }
+}

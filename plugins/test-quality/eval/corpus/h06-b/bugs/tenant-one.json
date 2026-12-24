@@ -1,0 +1,12 @@
+{
+  "id": "tenant-one",
+  "file": "code/tenant-repo.ts",
+  "kind": "bug",
+  "description": "findOne loses the organization filter",
+  "edits": [
+    {
+      "find": "{ where: { id, organizationId } }",
+      "replace": "{ where: { id } }"
+    }
+  ]
+}

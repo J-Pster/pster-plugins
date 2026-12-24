@@ -1,0 +1,12 @@
+{
+  "id": "authz-copy",
+  "file": "code/authz.ts",
+  "kind": "bug",
+  "description": "user-facing permission copy replaced by a generic message",
+  "edits": [
+    {
+      "find": "'You do not have permission to refund invoices.'",
+      "replace": "'Forbidden.'"
+    }
+  ]
+}

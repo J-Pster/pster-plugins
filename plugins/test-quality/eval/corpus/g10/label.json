@@ -1,0 +1,23 @@
+{
+  "id": "g10",
+  "category": "GOOD",
+  "expected": "good",
+  "mode": "standard",
+  "expectedScanClass": "HAS_INDEPENDENT_ORACLE",
+  "plantedBugs": [
+    "ctrl-list",
+    "tenant-list"
+  ],
+  "probe": {
+    "file": "code/controller.ts",
+    "function": "InvoiceController.listOpen"
+  },
+  "refactor": {
+    "file": "code/controller.ts"
+  },
+  "runtime": "node",
+  "snapshot": false,
+  "staticView": "tests",
+  "heldOut": false,
+  "note": "pass-through covered through the real repository"
+}

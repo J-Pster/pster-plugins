@@ -1,0 +1,12 @@
+{
+  "id": "authz-org",
+  "file": "code/authz.ts",
+  "kind": "bug",
+  "description": "cross-organization check removed",
+  "edits": [
+    {
+      "find": "    if (actor.organizationId !== invoice.organizationId) {\n      throw new ForbiddenError('You cannot refund an invoice from another association.');\n    }\n",
+      "replace": ""
+    }
+  ]
+}

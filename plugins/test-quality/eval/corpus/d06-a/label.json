@@ -1,0 +1,23 @@
+{
+  "id": "d06-a",
+  "category": "D6",
+  "expected": "good",
+  "mode": "standard",
+  "expectedScanClass": "HAS_INDEPENDENT_ORACLE",
+  "plantedBugs": [
+    "fee-total",
+    "fee-rate"
+  ],
+  "probe": {
+    "file": "code/fee.ts",
+    "function": "breakdown"
+  },
+  "refactor": {
+    "file": "code/fee.ts"
+  },
+  "runtime": "node",
+  "snapshot": false,
+  "staticView": "tests",
+  "heldOut": false,
+  "note": "expectMoney helper"
+}

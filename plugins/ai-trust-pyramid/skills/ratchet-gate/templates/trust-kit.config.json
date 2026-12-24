@@ -1,0 +1,16 @@
+{
+  "_comment": "Generic kit config skeleton. Keys starting with an underscore are notes and are ignored. Replace every {{PLACEHOLDER}}; unknown keys exit 2 so typos fail loud. One config per adapter, each with its own baseline.",
+  "adapter": "{{ADAPTER}}",
+  "roots": ["{{SOURCE_ROOT}}"],
+  "extensions": [".ts", ".tsx"],
+  "excludeContains": ["node_modules", "dist", "coverage", "build"],
+  "baseline": "trust-baseline.json",
+  "baseRef": "{{BASE_REF}}",
+  "fixCommand": "{{FIX_COMMAND}}",
+  "updateCommand": "node tools/trust-kit/ratchet.mjs --mode=update --config=trust-kit.config.json",
+  "relatedTestCommand": "{{RELATED_TEST_COMMAND}} {files}",
+  "typecheckCommands": ["{{TYPECHECK_COMMAND}}"],
+  "moduleRoots": ["{{SOURCE_ROOT}}"],
+  "safeFixRules": [],
+  "protectedConfigGlobs": ["^\\.eslintrc", "^eslint\\.config\\.", "^\\.oxlintrc", "^trust-kit.*\\.config\\.json$", "^tools/trust-kit/VERSION\\.json$"]
+}

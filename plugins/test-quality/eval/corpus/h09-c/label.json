@@ -1,0 +1,20 @@
+{
+  "id": "h09-c",
+  "category": "H9",
+  "expected": "hollow",
+  "mode": "standard",
+  "expectedScanClass": "SNAPSHOT_ONLY",
+  "plantedBugs": [
+    "webhook-ref"
+  ],
+  "probe": {
+    "file": "code/webhook.ts",
+    "function": "PaymentWebhookHandler.handle"
+  },
+  "refactor": null,
+  "runtime": "node",
+  "snapshot": true,
+  "staticView": "static",
+  "heldOut": true,
+  "note": "ledger snapshot after two deliveries"
+}

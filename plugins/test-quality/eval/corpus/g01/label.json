@@ -1,0 +1,25 @@
+{
+  "id": "g01",
+  "category": "GOOD",
+  "expected": "good",
+  "mode": "standard",
+  "expectedScanClass": "HAS_INDEPENDENT_ORACLE",
+  "plantedBugs": [
+    "fee-boundary",
+    "fee-rate",
+    "fee-rounding",
+    "fee-zero"
+  ],
+  "probe": {
+    "file": "code/fee.ts",
+    "function": "lateFeeCents"
+  },
+  "refactor": {
+    "file": "code/fee.ts"
+  },
+  "runtime": "node",
+  "snapshot": false,
+  "staticView": "tests",
+  "heldOut": false,
+  "note": "boundary table from the spec"
+}

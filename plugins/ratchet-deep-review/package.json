@@ -1,0 +1,14 @@
+{
+  "name": "ratchet-deep-review",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Claude Code plugin: deep review of frozen lint-baseline entries as bug and vulnerability candidates.",
+  "license": "MIT",
+  "engines": { "node": ">=20" },
+  "scripts": {
+    "test": "node --test",
+    "validate": "node ../ai-trust-pyramid/tools/validate.mjs --root .",
+    "validate:plugin": "claude plugin validate . --strict"
+  }
+}

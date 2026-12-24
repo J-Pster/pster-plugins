@@ -1,0 +1,24 @@
+# go-arch-lint.yml: Go package dependency rules (file name: .go-arch-lint.yml at the module root).
+# Run: go-arch-lint check
+# Verify keys against the go-arch-lint README for the version you install (version 3 schema shown); unverified until then.
+version: 3
+workdir: internal
+allow:
+  depOnAnyVendor: false
+components:
+  handler:    { in: handler/** }
+  service:    { in: service/** }
+  repository: { in: repository/** }
+  model:      { in: model/** }
+commonComponents:
+  - model
+deps:
+  handler:
+    mayDependOn: [service]
+  service:
+    mayDependOn: [repository]
+  repository:
+    mayDependOn: []
+excludeFiles:
+  - "^.*_test\.go$"
+  - "^.*/generated/.*$"

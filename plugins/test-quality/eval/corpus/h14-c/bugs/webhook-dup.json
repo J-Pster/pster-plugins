@@ -1,0 +1,12 @@
+{
+  "id": "webhook-dup",
+  "file": "code/webhook.ts",
+  "kind": "bug",
+  "description": "duplicate deliveries are applied again",
+  "edits": [
+    {
+      "find": "    if (this.seen.has(event.id)) return 'duplicate';\n",
+      "replace": ""
+    }
+  ]
+}

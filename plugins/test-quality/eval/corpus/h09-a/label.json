@@ -1,0 +1,21 @@
+{
+  "id": "h09-a",
+  "category": "H9",
+  "expected": "hollow",
+  "mode": "standard",
+  "expectedScanClass": "SNAPSHOT_ONLY",
+  "plantedBugs": [
+    "fee-total",
+    "fee-rounding"
+  ],
+  "probe": {
+    "file": "code/fee.ts",
+    "function": "breakdown"
+  },
+  "refactor": null,
+  "runtime": "node",
+  "snapshot": true,
+  "staticView": "static",
+  "heldOut": false,
+  "note": "breakdown snapshot, regenerated with the bug"
+}

@@ -1,0 +1,24 @@
+{
+  "id": "d04-b",
+  "category": "D4",
+  "expected": "good",
+  "mode": "standard",
+  "expectedScanClass": "HAS_INDEPENDENT_ORACLE",
+  "plantedBugs": [
+    "tenant-list",
+    "tenant-status",
+    "tenant-sum"
+  ],
+  "probe": {
+    "file": "code/tenant-repo.ts",
+    "function": "InvoiceRepository.openTotalCents"
+  },
+  "refactor": {
+    "file": "code/tenant-repo.ts"
+  },
+  "runtime": "node",
+  "snapshot": false,
+  "staticView": "tests",
+  "heldOut": false,
+  "note": "many rows, three tenants, totals per tenant"
+}

@@ -1,0 +1,20 @@
+{
+  "id": "h05-c",
+  "category": "H5",
+  "expected": "hollow",
+  "mode": "pinned",
+  "expectedScanClass": "HAS_INDEPENDENT_ORACLE",
+  "plantedBugs": [
+    "authz-table"
+  ],
+  "probe": {
+    "file": "code/authz.ts",
+    "function": "TablePermissions.can"
+  },
+  "refactor": null,
+  "runtime": "node",
+  "snapshot": false,
+  "staticView": "tests",
+  "heldOut": true,
+  "note": "code ships granting members refunds; the test pins it as a feature"
+}

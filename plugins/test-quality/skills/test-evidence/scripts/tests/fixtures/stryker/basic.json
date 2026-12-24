@@ -1,0 +1,199 @@
+{
+  "schemaVersion": "2",
+  "thresholds": {
+    "high": 80,
+    "low": 60
+  },
+  "testFiles": {
+    "src/a.spec.ts": {
+      "tests": [
+        {
+          "id": "0",
+          "name": "unique"
+        },
+        {
+          "id": "1",
+          "name": "redundant"
+        },
+        {
+          "id": "2",
+          "name": "covers only"
+        },
+        {
+          "id": "3",
+          "name": "covers nothing"
+        }
+      ]
+    }
+  },
+  "files": {
+    "src/a.ts": {
+      "language": "typescript",
+      "source": "",
+      "mutants": [
+        {
+          "id": "1",
+          "mutatorName": "ConditionalExpression",
+          "replacement": "true",
+          "location": {
+            "start": {
+              "line": 1,
+              "column": 1
+            },
+            "end": {
+              "line": 1,
+              "column": 6
+            }
+          },
+          "status": "Killed",
+          "coveredBy": [
+            "0",
+            "1"
+          ],
+          "killedBy": [
+            "0"
+          ]
+        },
+        {
+          "id": "2",
+          "mutatorName": "ConditionalExpression",
+          "replacement": "true",
+          "location": {
+            "start": {
+              "line": 2,
+              "column": 1
+            },
+            "end": {
+              "line": 2,
+              "column": 6
+            }
+          },
+          "status": "Killed",
+          "coveredBy": [
+            "0",
+            "1"
+          ],
+          "killedBy": [
+            "0",
+            "1"
+          ]
+        },
+        {
+          "id": "3",
+          "mutatorName": "EqualityOperator",
+          "replacement": "<=",
+          "location": {
+            "start": {
+              "line": 10,
+              "column": 1
+            },
+            "end": {
+              "line": 10,
+              "column": 6
+            }
+          },
+          "status": "Survived",
+          "coveredBy": [
+            "2"
+          ]
+        },
+        {
+          "id": "4",
+          "mutatorName": "BooleanLiteral",
+          "replacement": "false",
+          "location": {
+            "start": {
+              "line": 10,
+              "column": 1
+            },
+            "end": {
+              "line": 10,
+              "column": 6
+            }
+          },
+          "status": "Survived",
+          "coveredBy": [
+            "2"
+          ]
+        },
+        {
+          "id": "5",
+          "mutatorName": "ConditionalExpression",
+          "replacement": "true",
+          "location": {
+            "start": {
+              "line": 20,
+              "column": 1
+            },
+            "end": {
+              "line": 20,
+              "column": 6
+            }
+          },
+          "status": "NoCoverage",
+          "coveredBy": []
+        },
+        {
+          "id": "6",
+          "mutatorName": "ConditionalExpression",
+          "replacement": "true",
+          "location": {
+            "start": {
+              "line": 30,
+              "column": 1
+            },
+            "end": {
+              "line": 30,
+              "column": 6
+            }
+          },
+          "status": "Timeout",
+          "coveredBy": [
+            "1"
+          ],
+          "killedBy": [
+            "1"
+          ]
+        }
+      ]
+    },
+    "src/b.ts": {
+      "language": "typescript",
+      "source": "",
+      "mutants": [
+        {
+          "id": "7",
+          "mutatorName": "ConditionalExpression",
+          "replacement": "true",
+          "location": {
+            "start": {
+              "line": 1,
+              "column": 1
+            },
+            "end": {
+              "line": 1,
+              "column": 6
+            }
+          },
+          "status": "Ignored"
+        },
+        {
+          "id": "8",
+          "mutatorName": "ConditionalExpression",
+          "replacement": "true",
+          "location": {
+            "start": {
+              "line": 2,
+              "column": 1
+            },
+            "end": {
+              "line": 2,
+              "column": 6
+            }
+          },
+          "status": "CompileError"
+        }
+      ]
+    }
+  }
+}

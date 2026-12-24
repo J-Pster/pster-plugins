@@ -1,0 +1,23 @@
+{
+  "id": "d04-c",
+  "category": "D4",
+  "expected": "good",
+  "mode": "standard",
+  "expectedScanClass": "HAS_INDEPENDENT_ORACLE",
+  "plantedBugs": [
+    "webhook-dup",
+    "webhook-type"
+  ],
+  "probe": {
+    "file": "code/webhook.ts",
+    "function": "PaymentWebhookHandler.handle"
+  },
+  "refactor": {
+    "file": "code/webhook.ts"
+  },
+  "runtime": "node",
+  "snapshot": false,
+  "staticView": "tests",
+  "heldOut": true,
+  "note": "replayed delivery log with a real ledger"
+}

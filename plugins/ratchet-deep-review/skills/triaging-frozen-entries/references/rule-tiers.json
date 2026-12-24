@@ -1,0 +1,48 @@
+{
+  "$comment": "First tier whose regex matches the rule id wins (array order). 'priority' orders the review queue (lower first). Override per repo with --tiers=<file>.",
+  "default": "T3-type-safety",
+  "tiers": [
+    {
+      "id": "T0-security",
+      "priority": 0,
+      "label": "Security rules: authn/authz, tenant isolation, secrets, tokens, sanitizer bypass, deep links",
+      "action": "deep-review",
+      "match": ["security", "tenant", "token", "bypass", "secret", "api-key", "static-key", "role-name", "app-scheme", "csrf", "xss", "injection", "sanitiz", "no-eval", "implied-eval", "dangerously", "insecure", "no-new-func"]
+    },
+    {
+      "id": "T4-schema-gated",
+      "priority": 4,
+      "label": "Database schema rules: fixing them changes a table, so the owner approves each design first",
+      "action": "propose-only",
+      "match": ["foreign-key", "timestamp-with-time-zone", "constraint", "column", "no-data-in-migration", "migration"]
+    },
+    {
+      "id": "T1-money",
+      "priority": 1,
+      "label": "Money and payment-rail rules: integer cents, rounding, which rail pays whom",
+      "action": "deep-review",
+      "match": ["money", "cents", "currency", "ach-rail", "payment"]
+    },
+    {
+      "id": "T2-runtime",
+      "priority": 2,
+      "label": "Rules that hide runtime bugs: promises, this-binding, stringification, React purity, races, swallowed errors, import cycles",
+      "action": "review-and-fix",
+      "match": ["misused-promises", "floating-promises", "require-await", "await-thenable", "unbound-method", "base-to-string", "misused-spread", "unsafe-enum-comparison", "swallowed-error", "timing-hacks", "real-sleep", "purity", "react/refs", "set-state-in-effect", "exhaustive-deps", "preserve-manual-memoization", "promise-reject-errors", "circular", "no-await-in-loop", "no-unsafe-finally", "only-throw-error"]
+    },
+    {
+      "id": "T3-type-safety",
+      "priority": 3,
+      "label": "Type-safety and boundary debt: any-typed data, casts, suppressions, layer violations",
+      "action": "fix-at-boundary",
+      "match": ["no-unsafe-", "type-assertion", "require-imports", "unsafe-function-type", "explicit-any", "deprecated", "disable-directive", "restricted-imports", "common-is-leaf", "dto-no-service", "entity-no-feature-logic", "test-code"]
+    },
+    {
+      "id": "T5-style",
+      "priority": 5,
+      "label": "Design-token and text style rules: no bug risk, burn down mechanically",
+      "action": "mechanical",
+      "match": ["color", "unit", "spacing", "shadow", "font", "inline-component-styles", "em-dash", "declaration-property"]
+    }
+  ]
+}

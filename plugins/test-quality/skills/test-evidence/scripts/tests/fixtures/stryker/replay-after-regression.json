@@ -1,0 +1,257 @@
+{
+  "schemaVersion": "2",
+  "thresholds": {
+    "high": 80,
+    "low": 60
+  },
+  "testFiles": {
+    "src/r.spec.ts": {
+      "tests": [
+        {
+          "id": "0",
+          "name": "first"
+        },
+        {
+          "id": "1",
+          "name": "second"
+        }
+      ]
+    }
+  },
+  "files": {
+    "src/r.ts": {
+      "language": "typescript",
+      "source": "",
+      "mutants": [
+        {
+          "id": "1",
+          "mutatorName": "ConditionalExpression",
+          "replacement": "true",
+          "location": {
+            "start": {
+              "line": 1,
+              "column": 1
+            },
+            "end": {
+              "line": 1,
+              "column": 6
+            }
+          },
+          "status": "Killed",
+          "coveredBy": [
+            "0",
+            "1"
+          ],
+          "killedBy": [
+            "0"
+          ]
+        },
+        {
+          "id": "2",
+          "mutatorName": "ConditionalExpression",
+          "replacement": "true",
+          "location": {
+            "start": {
+              "line": 2,
+              "column": 1
+            },
+            "end": {
+              "line": 2,
+              "column": 6
+            }
+          },
+          "status": "Killed",
+          "coveredBy": [
+            "0",
+            "1"
+          ],
+          "killedBy": [
+            "1"
+          ]
+        },
+        {
+          "id": "3",
+          "mutatorName": "ConditionalExpression",
+          "replacement": "true",
+          "location": {
+            "start": {
+              "line": 3,
+              "column": 1
+            },
+            "end": {
+              "line": 3,
+              "column": 6
+            }
+          },
+          "status": "Survived",
+          "coveredBy": [
+            "0",
+            "1"
+          ],
+          "killedBy": []
+        },
+        {
+          "id": "4",
+          "mutatorName": "ConditionalExpression",
+          "replacement": "true",
+          "location": {
+            "start": {
+              "line": 4,
+              "column": 1
+            },
+            "end": {
+              "line": 4,
+              "column": 6
+            }
+          },
+          "status": "Killed",
+          "coveredBy": [
+            "0",
+            "1"
+          ],
+          "killedBy": [
+            "1"
+          ]
+        },
+        {
+          "id": "5",
+          "mutatorName": "ConditionalExpression",
+          "replacement": "true",
+          "location": {
+            "start": {
+              "line": 5,
+              "column": 1
+            },
+            "end": {
+              "line": 5,
+              "column": 6
+            }
+          },
+          "status": "Killed",
+          "coveredBy": [
+            "0",
+            "1"
+          ],
+          "killedBy": [
+            "0"
+          ]
+        },
+        {
+          "id": "6",
+          "mutatorName": "ConditionalExpression",
+          "replacement": "true",
+          "location": {
+            "start": {
+              "line": 6,
+              "column": 1
+            },
+            "end": {
+              "line": 6,
+              "column": 6
+            }
+          },
+          "status": "Killed",
+          "coveredBy": [
+            "0",
+            "1"
+          ],
+          "killedBy": [
+            "1"
+          ]
+        },
+        {
+          "id": "7",
+          "mutatorName": "ConditionalExpression",
+          "replacement": "true",
+          "location": {
+            "start": {
+              "line": 7,
+              "column": 1
+            },
+            "end": {
+              "line": 7,
+              "column": 6
+            }
+          },
+          "status": "Killed",
+          "coveredBy": [
+            "0",
+            "1"
+          ],
+          "killedBy": [
+            "0"
+          ]
+        },
+        {
+          "id": "8",
+          "mutatorName": "ConditionalExpression",
+          "replacement": "true",
+          "location": {
+            "start": {
+              "line": 8,
+              "column": 1
+            },
+            "end": {
+              "line": 8,
+              "column": 6
+            }
+          },
+          "status": "Killed",
+          "coveredBy": [
+            "0",
+            "1"
+          ],
+          "killedBy": [
+            "1"
+          ]
+        },
+        {
+          "id": "9",
+          "mutatorName": "ConditionalExpression",
+          "replacement": "true",
+          "location": {
+            "start": {
+              "line": 9,
+              "column": 1
+            },
+            "end": {
+              "line": 9,
+              "column": 6
+            }
+          },
+          "status": "Killed",
+          "coveredBy": [
+            "0",
+            "1"
+          ],
+          "killedBy": [
+            "0"
+          ]
+        },
+        {
+          "id": "10",
+          "mutatorName": "ConditionalExpression",
+          "replacement": "true",
+          "location": {
+            "start": {
+              "line": 10,
+              "column": 1
+            },
+            "end": {
+              "line": 10,
+              "column": 6
+            }
+          },
+          "status": "Killed",
+          "coveredBy": [
+            "0",
+            "1"
+          ],
+          "killedBy": [
+            "0"
+          ]
+        }
+      ]
+    }
+  }
+}

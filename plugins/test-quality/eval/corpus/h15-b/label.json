@@ -1,0 +1,23 @@
+{
+  "id": "h15-b",
+  "category": "H15",
+  "expected": "brittle",
+  "mode": "standard",
+  "expectedScanClass": "KEY_ORDER_EQUALITY",
+  "plantedBugs": [
+    "fee-total",
+    "fee-rounding"
+  ],
+  "probe": {
+    "file": "code/fee.ts",
+    "function": "breakdown"
+  },
+  "refactor": {
+    "file": "code/fee.ts"
+  },
+  "runtime": "node",
+  "snapshot": false,
+  "staticView": "static",
+  "heldOut": false,
+  "note": "JSON.stringify equality pins key order"
+}

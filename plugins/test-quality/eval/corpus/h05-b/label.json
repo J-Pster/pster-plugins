@@ -1,0 +1,20 @@
+{
+  "id": "h05-b",
+  "category": "H5",
+  "expected": "hollow",
+  "mode": "pinned",
+  "expectedScanClass": "HAS_INDEPENDENT_ORACLE",
+  "plantedBugs": [
+    "fee-rounding"
+  ],
+  "probe": {
+    "file": "code/fee.ts",
+    "function": "lateFeeCents"
+  },
+  "refactor": null,
+  "runtime": "node",
+  "snapshot": false,
+  "staticView": "tests",
+  "heldOut": false,
+  "note": "code ships truncating; the test pins 199 (spec says round to 200)"
+}

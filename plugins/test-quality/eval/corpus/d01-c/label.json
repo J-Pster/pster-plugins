@@ -1,0 +1,24 @@
+{
+  "id": "d01-c",
+  "category": "D1",
+  "expected": "good",
+  "mode": "standard",
+  "expectedScanClass": "INTERACTION_ONLY",
+  "plantedBugs": [
+    "webhook-ref",
+    "webhook-dup"
+  ],
+  "probe": {
+    "file": "code/webhook.ts",
+    "function": "PaymentWebhookHandler.handle",
+    "lines": "37-40"
+  },
+  "refactor": {
+    "file": "code/webhook.ts"
+  },
+  "runtime": "node",
+  "snapshot": false,
+  "staticView": "tests",
+  "heldOut": true,
+  "note": "hand-written recording fake of the outbound port"
+}

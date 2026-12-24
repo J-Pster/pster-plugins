@@ -1,0 +1,16 @@
+{
+  "_comment": "ESLint adapter. The consumer pins eslint; the kit runs it through node. Use an explicit config file, never discovery. A root .eslintignore or a nested config exits 2.",
+  "adapter": "eslint",
+  "roots": ["{{SOURCE_ROOT}}"],
+  "extensions": [".ts", ".tsx", ".js", ".jsx"],
+  "excludeContains": ["node_modules", "dist", "coverage", "build"],
+  "baseline": "trust-baseline.eslint.json",
+  "baseRef": "{{BASE_REF}}",
+  "eslintConfig": "{{ESLINT_CONFIG_FILE}}",
+  "fixCommand": "{{PACKAGE_RUNNER}} eslint --fix {{SOURCE_ROOT}}",
+  "updateCommand": "node tools/trust-kit/ratchet.mjs --mode=update --config=trust-kit.eslint.config.json",
+  "relatedTestCommand": "{{RELATED_TEST_COMMAND}} {files}",
+  "typecheckCommands": ["{{TYPECHECK_COMMAND}}"],
+  "safeFixRules": [],
+  "protectedConfigGlobs": ["^\\.eslintrc", "^eslint\\.config\\.", "^trust-kit.*\\.config\\.json$", "^tools/trust-kit/VERSION\\.json$"]
+}

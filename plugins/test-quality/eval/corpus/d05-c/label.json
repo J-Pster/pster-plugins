@@ -1,0 +1,25 @@
+{
+  "id": "d05-c",
+  "category": "D5",
+  "expected": "good",
+  "mode": "standard",
+  "expectedScanClass": "HAS_INDEPENDENT_ORACLE",
+  "plantedBugs": [
+    "authz-perm",
+    "authz-org",
+    "authz-status",
+    "authz-table"
+  ],
+  "probe": {
+    "file": "code/authz.ts",
+    "function": "RefundPolicy.assertCanRefund"
+  },
+  "refactor": {
+    "file": "code/authz.ts"
+  },
+  "runtime": "node",
+  "snapshot": false,
+  "staticView": "tests",
+  "heldOut": true,
+  "note": "exhaustive model-based check: expected computed by the test model"
+}

@@ -1,0 +1,9 @@
+{
+  "name": "ai-trust-pyramid",
+  "displayName": "AI Trust Pyramid",
+  "version": "0.3.3",
+  "description": "Make AI coding agents trustworthy in any repo: audit prose rules, install a shrink-only ratchet gate, convert corrections into deterministic checks, add verification and an agent guard, burn legacy down.",
+  "author": { "name": "ai-trust-pyramid maintainers" },
+  "license": "MIT",
+  "keywords": ["trust-pyramid", "lint", "ratchet", "baseline", "agent-guard", "verification", "hooks", "ai-agents"]
+}

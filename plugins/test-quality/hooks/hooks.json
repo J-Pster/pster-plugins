@@ -1,0 +1,78 @@
+{
+  "description": "test-quality: blind test writer path guard (agent-scoped), hollow-test feedback after test edits, and a one-shot format gate on the blind writer's report.",
+  "hooks": {
+    "PreToolUse": [
+      {
+        "matcher": "Read|Glob|Grep|Edit|Write",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node",
+            "args": ["${CLAUDE_PLUGIN_ROOT}/hooks/blind-writer-guard.mjs"],
+            "timeout": 10,
+            "onFailure": "block"
+          }
+        ]
+      }
+    ],
+    "PostToolUse": [
+      {
+        "matcher": "Edit|Write",
+        "hooks": [
+          {
+            "type": "command",
+            "if": "Edit(//**/*spec.*)",
+            "command": "node",
+            "args": ["${CLAUDE_PLUGIN_ROOT}/hooks/spec-edit-feedback.mjs"],
+            "timeout": 15
+          },
+          {
+            "type": "command",
+            "if": "Edit(//**/*.test.*)",
+            "command": "node",
+            "args": ["${CLAUDE_PLUGIN_ROOT}/hooks/spec-edit-feedback.mjs"],
+            "timeout": 15
+          },
+          {
+            "type": "command",
+            "if": "Write(//**/*spec.*)",
+            "command": "node",
+            "args": ["${CLAUDE_PLUGIN_ROOT}/hooks/spec-edit-feedback.mjs"],
+            "timeout": 15
+          },
+          {
+            "type": "command",
+            "if": "Write(//**/*.test.*)",
+            "command": "node",
+            "args": ["${CLAUDE_PLUGIN_ROOT}/hooks/spec-edit-feedback.mjs"],
+            "timeout": 15
+          }
+        ]
+      },
+      {
+        "matcher": "MultiEdit",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node",
+            "args": ["${CLAUDE_PLUGIN_ROOT}/hooks/spec-edit-feedback.mjs"],
+            "timeout": 15
+          }
+        ]
+      }
+    ],
+    "SubagentStop": [
+      {
+        "matcher": "^test-quality:blind-test-writer$",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node",
+            "args": ["${CLAUDE_PLUGIN_ROOT}/hooks/blind-writer-stop-gate.mjs"],
+            "timeout": 10
+          }
+        ]
+      }
+    ]
+  }
+}

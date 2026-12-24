@@ -85,6 +85,30 @@
       "source": "./plugins/frontend-performance",
       "description": "Frontend performance auditing, bundle retain-chain analysis, Angular/SPA runtime scanning, and Core Web Vitals budgets.",
       "category": "development"
+    },
+    {
+      "name": "ai-trust-pyramid",
+      "source": "./plugins/ai-trust-pyramid",
+      "description": "AI trust pyramid toolkit: turn prose rules for AI coding agents into architecture, deterministic lint checks, shrink-only baselines, verification, and PreToolUse/Stop guard hooks.",
+      "category": "development"
+    },
+    {
+      "name": "ratchet-deep-review",
+      "source": "./plugins/ratchet-deep-review",
+      "description": "Deep review of entries frozen in shrink-only lint baselines as bug and vulnerability candidates: risk-tiered triage with independent refuting verifiers and a validated ledger, variant hunting, and root-cause fixes with regression tests.",
+      "category": "development"
+    },
+    {
+      "name": "test-quality",
+      "source": "./plugins/test-quality",
+      "description": "Unified test quality doctrine and evidence-based test-suite auditing: unit and integration test authoring, break-probe mutation proofs, hollow-oracle scans, feature completeness, protection maps, Stryker/kill-matrix audits, verdict rubrics, and test security audits.",
+      "category": "development"
+    },
+    {
+      "name": "postgres-architect",
+      "source": "./plugins/postgres-architect",
+      "description": "Enterprise PostgreSQL 16-18 architecture, schema design, zero-downtime migrations, indexing/MVCC tuning, deterministic migration and entity scanners, ratchet debt triage, and fresh-context read-only review agents.",
+      "category": "development"
     }
   ]
 }

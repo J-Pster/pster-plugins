@@ -1,0 +1,37 @@
+# Mark the pipeline as required in the project's merge request settings ("Pipelines must succeed").
+# That setting cannot be verified from the repo: record it in .trust-pyramid/ledger.md.
+Lint:
+  stage: test
+  image: node:22
+  variables:
+    GIT_DEPTH: "0"   # the guard needs history to find the base commit
+  rules:
+    - if: $CI_PIPELINE_SOURCE == "merge_request_event"
+    - if: $CI_COMMIT_BRANCH == "{{MAIN_BRANCH}}"
+  interruptible: true
+  # The image is node only. A gate that runs an external tool (ruff, golangci-lint, ...) needs a script line that
+  # installs it, or `ratchet --mode=check` exits 2.
+  script:
+    - {{INSTALL_COMMAND}}
+    - node tools/trust-kit/verify-vendor.mjs
+    - {{RULE_TEST_COMMAND}}
+    - |
+      set -e
+      # Merge request pipelines compare with the MR diff base; branch pipelines (pushes to the main branch)
+      # compare with the previous tip. CI_COMMIT_BEFORE_SHA is all-zero for the first push of a new branch:
+      # the guard then exits 2 (loud, safe). Recover by running a pipeline with the variable TRUST_BASE_SHA=<sha> (it wins
+      # over the automatic base); never loosen anything.
+      # An unset base fails here, so the guard never silently compares HEAD with itself.
+      export TRUST_BASE_SHA="${TRUST_BASE_SHA:-${CI_MERGE_REQUEST_DIFF_BASE_SHA:-${CI_COMMIT_BEFORE_SHA:?no base sha for this pipeline}}}"
+      ran=0
+      for cfg in trust-kit.config.json trust-kit.*.config.json; do
+        [ -f "$cfg" ] || continue
+        [ "$cfg" = "trust-kit.commit.config.json" ] && continue
+        ran=$((ran + 1))
+        node tools/trust-kit/guard-baseline.mjs --mode=ci --config="$cfg"
+        node tools/trust-kit/ratchet.mjs --mode=check --config="$cfg"
+      done
+      if [ "$ran" -eq 0 ]; then
+        echo "trust-gate: no trust-kit*.config.json found. Nothing to run is an error, not a pass." >&2
+        exit 2
+      fi

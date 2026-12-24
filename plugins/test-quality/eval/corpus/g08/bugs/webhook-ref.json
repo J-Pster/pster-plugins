@@ -1,0 +1,12 @@
+{
+  "id": "webhook-ref",
+  "file": "code/webhook.ts",
+  "kind": "bug",
+  "description": "ledger reference is the organization id, not the event id",
+  "edits": [
+    {
+      "find": "event.amountCents, event.id)",
+      "replace": "event.amountCents, event.organizationId)"
+    }
+  ]
+}

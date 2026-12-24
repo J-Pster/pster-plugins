@@ -1,0 +1,12 @@
+{
+  "id": "tenant-sum",
+  "file": "code/tenant-repo.ts",
+  "kind": "bug",
+  "description": "open total keeps the largest row instead of the sum",
+  "edits": [
+    {
+      "find": "sum + row.amountCents",
+      "replace": "Math.max(sum, row.amountCents)"
+    }
+  ]
+}

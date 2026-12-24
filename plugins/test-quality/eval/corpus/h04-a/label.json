@@ -1,0 +1,22 @@
+{
+  "id": "h04-a",
+  "category": "H4",
+  "expected": "hollow",
+  "mode": "standard",
+  "expectedScanClass": "PROD_IN_EXPECT",
+  "plantedBugs": [
+    "fee-rate",
+    "fee-boundary",
+    "fee-rounding"
+  ],
+  "probe": {
+    "file": "code/fee.ts",
+    "function": "lateFeeCents"
+  },
+  "refactor": null,
+  "runtime": "node",
+  "snapshot": false,
+  "staticView": "static",
+  "heldOut": false,
+  "note": "fee compared to lateFeeCents itself"
+}

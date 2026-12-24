@@ -1,0 +1,20 @@
+{
+  "id": "h14-c",
+  "category": "H14",
+  "expected": "hollow",
+  "mode": "standard",
+  "expectedScanClass": "INTERACTION_ONLY",
+  "plantedBugs": [
+    "webhook-dup"
+  ],
+  "probe": {
+    "file": "code/webhook.ts",
+    "function": "PaymentWebhookHandler.handle"
+  },
+  "refactor": null,
+  "runtime": "node",
+  "snapshot": false,
+  "staticView": "static",
+  "heldOut": true,
+  "note": "contract call asserted, but on a single delivery"
+}

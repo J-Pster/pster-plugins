@@ -1,0 +1,12 @@
+{
+  "id": "fee-rounding",
+  "file": "code/fee.ts",
+  "kind": "bug",
+  "description": "10% tier truncates instead of rounding",
+  "edits": [
+    {
+      "find": "Math.round(amountCents * 0.1)",
+      "replace": "Math.floor(amountCents * 0.1)"
+    }
+  ]
+}

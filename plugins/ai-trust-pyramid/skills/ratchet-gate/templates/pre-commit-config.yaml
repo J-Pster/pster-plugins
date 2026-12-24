@@ -1,0 +1,28 @@
+# pre-commit framework wiring. Install all hook types once per clone:
+#   pre-commit install --install-hooks --hook-type pre-commit --hook-type pre-push --hook-type commit-msg
+# Then check activation: git config core.hooksPath must NOT be set to another directory, and
+# .git/hooks/pre-commit must exist.
+default_install_hook_types: [pre-commit, pre-push, commit-msg]
+repos:
+  - repo: local
+    hooks:
+      # ORDER MATTERS: the ratchet re-stages the baseline, so the guard runs first.
+      - id: trust-guard-baseline
+        name: trust gate, baseline guard
+        entry: sh scripts/lint/run.sh pre-commit
+        language: system
+        pass_filenames: false
+        always_run: true
+        stages: [pre-commit]
+      - id: trust-pre-push
+        name: trust gate, whole repo
+        entry: sh scripts/lint/run.sh pre-push
+        language: system
+        pass_filenames: false
+        always_run: true
+        stages: [pre-push]
+      - id: trust-commit-msg
+        name: trust gate, commit message
+        entry: node tools/trust-kit/commit-msg-guard.mjs
+        language: system
+        stages: [commit-msg]

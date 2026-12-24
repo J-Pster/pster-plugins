@@ -1,0 +1,16 @@
+{
+  "id": "tenant-coldstart",
+  "file": "code/tenant-repo.ts",
+  "kind": "bug",
+  "description": "race on cold start: the first listOpen in a process returns nothing",
+  "edits": [
+    {
+      "find": "export class InvoiceRepository {\n",
+      "replace": "let warmedUp = false;\nexport class InvoiceRepository {\n"
+    },
+    {
+      "find": "  async listOpen(organizationId: string): Promise<Invoice[]> {\n",
+      "replace": "  async listOpen(organizationId: string): Promise<Invoice[]> {\n    if (!warmedUp) {\n      warmedUp = true;\n      return [];\n    }\n"
+    }
+  ]
+}
