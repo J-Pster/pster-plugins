@@ -28,6 +28,10 @@ node scripts/sync-local.mjs
 
 ## Scripts
 
+- **Deterministic contrast & multi-panel resilience auditor** (Node 20+, zero dependencies; WCAG 2.1, APCA-W3, CIELAB/OKLCH surface steps, and TN/VA/glare stress test):
+  ```bash
+  node plugins/ui-design/skills/ui-design/scripts/contrast-audit.mjs --tokens path/to/_themes.scss [--theme light|dark|all] [--pair "<fg>:<bg>[:<role>]"] [--map <spec.json>] [--gamma 1.8] [--glare 0.05] [--suggest] [--json] [--fail-on fail|warn|never]
+  ```
 - **Static UI slop & wiring linter** (Node 22+, zero dependencies):
   ```bash
   node plugins/ui-design/skills/ui-review/scripts/ui-slop-check.mjs [--git] [--json] [--fail-on error|warning|never] [--posture strict|creative|studio] [--radius 4,8,12] [--allow-gradients] [--snapshot <file>] [--compare-wiring <file>] <files...>

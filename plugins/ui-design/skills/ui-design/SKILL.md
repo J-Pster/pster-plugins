@@ -9,7 +9,7 @@ Craft interfaces that feel engineered for their specific product, never assemble
 
 **Read references on demand** (do not dump all of them into context for a small change):
 - `references/studio-craft.md` - Craft Posture spectrum (`Strict System` vs `Creative-Within-Rules` vs `Concept-First Studio`), Allowed vs. Forbidden Creative-Within-Rules matrix, 4 Default AI Looks & Overcorrection Trap, concept-first worldbuilding & color-commitment grammars, Signature Move x Frequency Gate, Swap Test & Silhouette/Squint Test, and full Studio Loop.
-- `references/surfaces-and-type.md` - concentric radii, optical alignment, OKLCH shadows vs borders, tonal surface ladders, machined top bevels, pure black/white image outlines, hit areas, typography rendering, zero-shift interactive typography, dark-mode 3-axis compensation, OKLCH contrast math, and compact telemetry widgets.
+- `references/surfaces-and-type.md` - concentric radii, optical alignment, OKLCH shadows vs borders, tonal surface ladders, light-mode anti-white-on-white separation, multi-panel resilience (OLED/IPS/VA/TN), deterministic WCAG/APCA/CIELAB contrast math (`scripts/contrast-audit.mjs`), hit areas, typography rendering, and compact telemetry widgets.
 - `references/icons-and-navigation.md` - icon stroke weights, `currentColor`, RTL flipping, Navigation Laws (back, sheets vs modals vs routes, one-way doors), optimistic vs authoritative state updates, header dropdown a11y (Disclosure vs. Menubar), and pointer-safe hover corridors.
 - `references/steering-moves.md` - playbooks for `bolder`, `quieter`/`distill`, `polish` (4-way drift triage), `clarify`, `colorize`, and mobile-web / iOS / Android native baselines.
 
@@ -78,6 +78,7 @@ These rules hold across every surface unless the product contract explicitly dem
    - No generic 4-card KPI dashboard header (`Total Revenue / Active Users / Conversion Rate`) unless those are the real primary task metrics.
    - No side-stripe `border-l-4` accent bars on rounded cards.
    - No stacking a 1px solid border under a wide soft shadow on the same surface - declare elevation once (border OR layered shadow).
+   - **No "2000s ERP / Wireframe Light Mode" overcorrection:** never fix white-on-white by stacking 3+ competing mid-grays, darkening the root light canvas below `L* 95.5`, using steel-blue neutral chrome (`OKLCH C > 0.006 @ H 230-275deg`), or slapping `>= 3:1` SC 1.4.11 input borders onto text-labeled secondary buttons.
    - **Check model priors & 4 Default AI Looks (Rule of 3):** if the screen shares 3+ traits with the Paper Edition (serif + 1 italic accent word + mono eyebrows), Launch Page (black + purple glow + tilted screenshot), Generic Dashboard (4 KPI sparkline cards), Dark Dev Tool (grid + terminal mock + pulsing dot), or the Studio Portfolio overcorrection (off-white + giant headline + numbered mono labels + header clock), return to the concept (`references/studio-craft.md`). Avoid reflex fonts (*Inter-as-display, Space Grotesk, Plus Jakarta Sans, Fraunces, Playfair Display, Syne, DM Sans, Outfit*) when creating a new brand identity - if an existing repo already uses one, preserve it.
 9. **Nothing jumps.** Keep row and button dimensions stable across state changes (swap copy in place; reserve label width instead of growing/shrinking buttons when saving).
 10. **No duplicate information.** Never place a progress bar beside an item that already displays progress, or repeat a count already visible in the header.
@@ -115,6 +116,7 @@ When building chat, copilots, tool execution, traces or approval workflows:
 
 ## 5. Before Calling It Done
 
-1. Run the static slop linter from `ui-review` (`ui-slop-check.mjs --posture strict|creative|studio`) matching the chosen Craft Posture on changed files.
-2. Check surfaces, alignment, states and dark mode against `references/surfaces-and-type.md`.
-3. For non-trivial UI work, verify the real rendered output across desktop and mobile viewports (and run `ui-review` / `ui-qa` when shipping significant changes).
+1. Run the deterministic contrast auditor (`node "${CLAUDE_SKILL_DIR}/scripts/contrast-audit.mjs" --tokens <theme-file> --theme all --suggest`) on light and dark tokens to verify text (WCAG + APCA), calibrated surface separation (`surface-bordered dL* >= 3.5 / L* >= 95.5`, `surface-borderless dL* >= 5.0`, `surface-tint dL* >= 2.2`), SC 1.4.11 borders scoped to entry controls (`button-border` `1.45-2.3:1`), light neutral chroma caps (`OKLCH C <= 0.005`), and degraded-display resilience (TN/VA + 5% glare).
+2. Run the static slop linter from `ui-review` (`ui-slop-check.mjs --posture strict|creative|studio`) matching the chosen Craft Posture on changed files.
+3. Check surfaces, alignment, states and dark mode against `references/surfaces-and-type.md`.
+4. For non-trivial UI work, verify the real rendered output across desktop and mobile viewports (and run `ui-review` / `ui-qa` when shipping significant changes).

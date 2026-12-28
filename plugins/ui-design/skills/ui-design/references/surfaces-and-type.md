@@ -7,7 +7,7 @@
 - [4. Neutral Inset Image Outlines](#4-neutral-inset-image-outlines)
 - [5. Minimum Hit Areas & Collision Rule](#5-minimum-hit-areas--collision-rule)
 - [6. Typography Rendering & Scale](#6-typography-rendering--scale)
-- [7. Dark Mode & OKLCH Contrast Discipline](#7-dark-mode--oklch-contrast-discipline)
+- [7. Dark Mode, Light Surface Separation & Deterministic Contrast](#7-dark-mode-light-surface-separation--deterministic-contrast)
 - [8. Compact Telemetry & Live Status Widgets](#8-compact-telemetry--live-status-widgets)
 
 Concrete visual-craft details that separate polished interfaces from default templates. Adapt syntax to the project's existing styling system (Tailwind, plain CSS, CSS Modules, etc.).
@@ -38,13 +38,13 @@ Geometric centering often looks off-balance to human eyes. Adjust by `1-2px` whe
 
 Declare elevation **once** - never stack a heavy 1px solid border under a wide soft shadow.
 
-- **OKLCH Tonal Surface Ladder:** separate hierarchy through calibrated luminance steps with subtle brand-hue chroma (`0.005-0.01`) instead of pure `#000`/`#fff` or heavy borders:
+- **OKLCH Tonal Surface Ladder:** separate hierarchy through calibrated luminance steps with tightly tapered neutral chroma (`C <= 0.0045` on light surfaces) instead of pure `#000`/`#fff` or heavy borders. In **flat / shadowless light themes** (where blurred drop shadows are forbidden on inline surfaces), use the **bright neutral sweet spot** (`L* 95.8-96.5`, `delta-L* >= 3.5`, e.g., `#f3f4f6`) for hairline-bordered cards so cards survive TN/VA glare without turning the page overcast, and reserve `delta-L* >= 5.0` (`#e9ebee`) for borderless trays and active nav pills. Where blurred shadows are banned, a **zero-blur 1px bottom contact ledge** (`box-shadow: 0 1px 0 rgba(24, 26, 31, 0.05)`) seats white cards crisply with zero halo:
   ```css
   :root {
-    --brand-h: 250; /* replace with product hue */
-    --surface-0: oklch(0.985 0.005 var(--brand-h)); /* page canvas */
-    --surface-1: oklch(0.965 0.007 var(--brand-h)); /* grouped band / sidebar */
-    --surface-2: oklch(0.995 0.003 var(--brand-h)); /* raised card / popover */
+    --brand-h: 260; /* replace with product hue */
+    --surface-0: oklch(0.967 0.003 var(--brand-h)); /* bright neutral canvas (#f3f4f6, L* 96.2) */
+    --surface-1: oklch(0.940 0.004 var(--brand-h)); /* borderless tray / active pill (#e9ebee) */
+    --surface-2: oklch(1.000 0.000 0);              /* raised data card / table row / input (#fff) */
     --dark-0:    oklch(0.145 0.008 var(--brand-h)); /* dark canvas (never #000) */
     --dark-1:    oklch(0.185 0.009 var(--brand-h)); /* dark card / sidebar */
     --dark-2:    oklch(0.230 0.010 var(--brand-h)); /* dark popover / elevated panel */
@@ -127,12 +127,37 @@ Tailwind: `outline outline-1 -outline-offset-1 outline-black/10 dark:outline-whi
   - **Skip on:** static display headlines, phone numbers, postal codes, version strings (note: in fonts like Inter, `tabular-nums` alters the glyph shape of `1`).
 - **Prevent gradient banding:** when fading text/content into dark surfaces, test for CSS mask banding; prefer multi-stop eased gradients (`0%`, `19%`, `34%`, `47%`, `56.5%`, `65%`, `73%`, `80.2%`, `86.1%`, `91%`, `95.2%`, `98.2%`, `100%`) over harsh 2-stop linear fades.
 
-## 7. Dark Mode & OKLCH Contrast Discipline
+## 7. Dark Mode, Light Surface Separation & Deterministic Contrast
 
 - **Set `color-scheme: dark` on `<html>`** for dark themes (fixes native scrollbars, date pickers and controls), and explicitly style `<select>` `background-color` + `color` to avoid Windows white-on-white dark-mode bugs.
 - **`:root` token pairing pitfall:** if you override any color token on `:root`, pair it with a dark-mode override too - a light-theme `:root` ink override leaks onto dark surfaces and produces dark-on-dark text.
 - **Three-axis dark-mode typography compensation:** light text on dark backgrounds blooms optically. Compensate gently across all three axes: slightly more line-height, a touch more letter-spacing (`+0.005em` to `+0.01em`), and avoiding ultra-thin weights (`< 400` on body).
-- **OKLCH contrast tuning:** when deriving `--muted` or `--accent-ink` tokens, mix toward `--ink` (in OKLCH) until contrast hits `>= 4.6:1` on **both** `--bg` and `--surface` (prefer APCA perceptual contrast check when available). Taper chroma as lightness approaches extremes (`L > 0.9` or `L < 0.2`) so pastel highlights and dark fills never look muddy or neon.
+- **Modern anti-"2000s ERP" light-mode doctrine (4 laws):**
+  1. **Max 2 primary shell planes:** pick either **Pattern A** (unified tinted chrome `#f7f7f8` + `#ffffff` canvas) OR **Pattern B** (unified `#ffffff` topbar + sidebar framing a bright neutral `#f3f4f6` canvas + `#ffffff` cards). Never stack 3-4 competing mid-grays across topbar, sidebar, canvas, and trays, and never darken the root light canvas below `L* 95.5` (overcast gray cliff).
+  2. **High-lightness chroma taper:** cap light neutral surfaces at `OKLCH C <= 0.005` and structural borders/active pills at `C <= 0.008`. Never copy dark-mode blue-graphite chroma (`C = 0.011-0.025`) straight into light mode - at `L* > 90`, steel-blue chroma reads as dated Windows XP / 2003 ERP chrome.
+  3. **Accurate WCAG SC 1.4.11 role splitting:** reserve `>= 3.0:1` resting borders strictly for form entry controls (`<input>`, `<textarea>`, `<select>`, checkboxes, radios) where the border defines the interactive hit target. Text-labeled secondary/toolbar buttons are normatively exempt under SC 1.4.11; style them with `1.45:1-2.00:1` resting borders + `#ffffff` surface + crisp `>= 4.5:1` ink + fill-led hover transitions so toolbars stay calm instead of turning into a dark wireframe cage.
+  4. **Quiet data-table headers (`thead`):** tint `thead` lighter than `--bg` (`L* 97-98`, `dL* 2.2-3.0` off `#ffffff`, e.g., `#f6f7f9`), set header copy to muted `12px` `600`-weight ink (`>= 5.5:1`, `APCA Lc >= 75` on `thead`), and separate `tbody` rows with translucent `border-subtle` hairlines (`~1.18:1`).
+- **Multi-panel hardware resilience (OLED, IPS, VA, TN, mobile glare):** high-contrast OLED/Retina dev laptops mask low-contrast failures. Office VA monitors suffer off-axis gamma shift; budget TN panels wash out all grays above ~`#f6f7f8` when tilted; bright office/outdoor glare lifts luminance by ~5%. Validate every token pair both at calibrated sRGB **and** under degraded display math (`gamma = 1.8`, `glare = 0.05`).
+- **Role-calibrated deterministic contrast floors** (verify with `scripts/contrast-audit.mjs`, never eyeball):
+
+| Role | Nominal floor (calibrated sRGB) | Ceiling / Anti-2000s guard | Degraded floor (`gamma=1.8`, `glare=0.05`) |
+|---|---|---|---|
+| `text` (12-17px body) | WCAG `>= 4.5:1`, APCA `|Lc| >= 75` (warn `60-74`) | - | WCAG `>= 3.3:1` |
+| `text-muted` (labels, metadata, `thead`, links) | WCAG `>= 4.5:1` on `--panel`, `--surface-muted`, and `--bg`, APCA `|Lc| >= 60` | - | WCAG `>= 3.2:1` |
+| `control-border` (entry controls ONLY: inputs, selects, textareas, checkboxes; SC 1.4.11) | WCAG `>= 3.0:1` on `--panel` and `--bg` | - | WCAG `>= 2.2:1` |
+| `button-border` (text-labeled secondary/toolbar buttons; SC 1.4.11 exempt) | WCAG `>= 1.45:1`, APCA `|Lc| >= 20` | Warn if `> 2.30:1` or `OKLCH C > 0.008` | WCAG `>= 1.30:1` |
+| `border` (cards, tables, shell dividers in flat UI) | WCAG `>= 1.32:1`, APCA `|Lc| >= 16`, CIELAB `dL* >= 10.5` | Warn if `> 1.85:1` or `OKLCH C > 0.008` | WCAG `>= 1.22:1` |
+| `border-subtle` (table row hairlines, internal rules) | WCAG `>= 1.15:1`, CIELAB `dL* >= 6.0` | - | WCAG `>= 1.10:1` |
+| `surface-bordered` (light canvas vs bordered `#fff` card) | CIELAB `dL* >= 3.5`, OKLCH `dL >= 0.030` | Warn if `L* < 95.5` or `OKLCH C > 0.005` | CIELAB `dL* >= 2.5` |
+| `surface-borderless` (Kanban trays, active nav pills) | CIELAB `dL* >= 5.0`, OKLCH `dL >= 0.044` | Warn if `OKLCH C > 0.006` | CIELAB `dL* >= 3.5` |
+| `surface-tint` (hairline-bounded `thead`, recessed summary wells) | CIELAB `dL* >= 2.2`, OKLCH `dL >= 0.019` | Warn if `OKLCH C > 0.005` | CIELAB `dL* >= 1.6` |
+
+- **Run the deterministic auditor** (zero dependencies; supports `--suggest` OKLCH binary search for nearest passing hex):
+  ```bash
+  node "${CLAUDE_SKILL_DIR}/scripts/contrast-audit.mjs" --tokens path/to/_themes.scss --theme light --suggest
+  node "${CLAUDE_SKILL_DIR}/scripts/contrast-audit.mjs" --pair "#f3f4f6:#ffffff:surface-bordered" --pair "#d0d3d8:#ffffff:button-border" --json
+  ```
+- **OKLCH contrast tuning:** when deriving `--muted` or `--accent-ink` tokens, mix toward `--ink` (in OKLCH) until contrast clears the table above on **both** `--bg` and `--surface`. Taper chroma as lightness approaches extremes (`L > 0.9` or `L < 0.2`) so pastel highlights and dark fills never look muddy or neon.
 
 ## 8. Compact Telemetry & Live Status Widgets
 
