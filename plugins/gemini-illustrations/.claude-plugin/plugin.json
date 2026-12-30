@@ -1,0 +1,11 @@
+{
+  "name": "gemini-illustrations",
+  "displayName": "Gemini Illustrations",
+  "version": "1.0.0",
+  "description": "Generate consistent, editorial technical DIY manuals, shopping flat-lays, architecture explainers, and step-by-step diagram series with Gemini image generation (Nano Banana), locked material specs, deterministic manifest parity checks, and mandatory visual QA.",
+  "author": { "name": "João Pster", "url": "https://github.com/J-Pster" },
+  "homepage": "https://github.com/J-Pster/pster-plugins",
+  "repository": "https://github.com/J-Pster/pster-plugins",
+  "license": "MIT",
+  "keywords": ["illustrations", "diagrams", "gemini", "nano-banana", "diy", "manuals", "visual-guides", "consistency"]
+}

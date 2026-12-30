@@ -39,6 +39,7 @@ Or add the plugin marketplace directly in Claude Code:
 | [ratchet-deep-review](plugins/ratchet-deep-review) | Deep review of entries frozen in shrink-only lint baselines as bug and vulnerability candidates: risk-tiered triage with independent refuting verifiers, variant hunting, and root-cause fixes with regression tests. | `/plugin install ratchet-deep-review@pster-plugins` |
 | [test-quality](plugins/test-quality) | Unified test quality doctrine and evidence-based test-suite auditing: unit/integration authoring, break-probe mutation proofs, hollow-oracle scans, feature completeness, protection maps, Stryker/kill-matrix audits, verdict rubrics, and test security audits, with blind test-writer, skeptic, and survivor-judge agents. | `/plugin install test-quality@pster-plugins` |
 | [postgres-architect](plugins/postgres-architect) | Enterprise PostgreSQL 16-18 architecture, schema design, zero-downtime migrations, indexing/MVCC tuning, deterministic migration/entity scanners, ratchet debt triage, and fresh-context read-only review agents. | `/plugin install postgres-architect@pster-plugins` |
+| [gemini-illustrations](plugins/gemini-illustrations) | Consistent editorial technical DIY manuals, shopping flat-lays, and step-by-step diagram series (`/create-illustration`) powered by Gemini image generation with locked material registries, deterministic manifest/image validation, and mandatory visual QA. | `/plugin install gemini-illustrations@pster-plugins` |
 
 ## Installation
 

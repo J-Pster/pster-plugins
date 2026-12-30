@@ -109,6 +109,12 @@
       "source": "./plugins/postgres-architect",
       "description": "Enterprise PostgreSQL 16-18 architecture, schema design, zero-downtime migrations, indexing/MVCC tuning, deterministic migration and entity scanners, ratchet debt triage, and fresh-context read-only review agents.",
       "category": "development"
+    },
+    {
+      "name": "gemini-illustrations",
+      "source": "./plugins/gemini-illustrations",
+      "description": "Generate consistent, editorial technical DIY manuals, shopping flat-lays, architecture explainers, and step-by-step diagram series with Gemini image generation (Nano Banana), locked material specs, deterministic manifest parity checks, and mandatory visual QA.",
+      "category": "design"
     }
   ]
 }
