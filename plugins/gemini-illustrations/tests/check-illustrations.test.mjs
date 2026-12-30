@@ -191,3 +191,28 @@ test('CLI exits 0 in --plan-only mode on a valid manifest and emits JSON', () =>
     assert.equal(parsed.mode, 'plan-only');
   });
 });
+
+test('CLI executes main() when invoked through a symlinked skill directory', () => {
+  withTempDir((dir) => {
+    const manifestPath = path.join(dir, 'manifest.json');
+    fs.writeFileSync(
+      manifestPath,
+      JSON.stringify({
+        title: 'Symlink Check',
+        aspectRatio: '16:9',
+        materials: [{ id: 'tape', label: 'Silver tape', visualSpec: 'silver duct tape roll' }],
+        panels: [{ file: '01-materiais.jpg', kind: 'inventory', materialIds: ['tape'] }],
+      })
+    );
+    const skillLink = path.join(dir, 'create-illustration-link');
+    fs.symlinkSync(path.resolve(__dirname, '../skills/create-illustration'), skillLink, 'dir');
+    const symlinkCli = path.join(skillLink, 'scripts', 'check-illustrations.mjs');
+
+    const stdout = execFileSync(process.execPath, [symlinkCli, '--manifest', manifestPath, '--plan-only', '--json'], {
+      encoding: 'utf8',
+    });
+    const parsed = JSON.parse(stdout);
+    assert.equal(parsed.ok, true);
+    assert.equal(parsed.mode, 'plan-only');
+  });
+});
